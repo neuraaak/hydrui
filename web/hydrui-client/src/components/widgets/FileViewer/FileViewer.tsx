@@ -46,6 +46,9 @@ export interface FileViewerProps {
 
   navigateLeft?: (() => void) | undefined;
   navigateRight?: (() => void) | undefined;
+
+  // Replaces the zoom that a double tap does on a touch screen.
+  onDoubleTap?: (() => void) | undefined;
 }
 
 const FileViewerImpl: React.FC<FileViewerProps> = ({
@@ -60,6 +63,7 @@ const FileViewerImpl: React.FC<FileViewerProps> = ({
   onAnnotationDirtyChange,
   navigateLeft,
   navigateRight,
+  onDoubleTap,
 }) => {
   const {
     autopreviewFileTypes,
@@ -93,6 +97,7 @@ const FileViewerImpl: React.FC<FileViewerProps> = ({
         onAnnotationDirtyChange={onAnnotationDirtyChange}
         navigateLeft={navigateLeft}
         navigateRight={navigateRight}
+        onDoubleTap={onDoubleTap}
       />
     </MediaPlaceholder>
   );

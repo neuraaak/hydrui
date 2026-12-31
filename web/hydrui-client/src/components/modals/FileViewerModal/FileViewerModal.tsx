@@ -25,6 +25,7 @@ import PushButton from "@/components/widgets/PushButton/PushButton";
 import { ContentUpdateAction } from "@/constants/contentUpdates";
 import { useFavourite } from "@/hooks/useFavourite";
 import { useShortcut } from "@/hooks/useShortcut";
+import { useVideoGestures } from "@/hooks/useVideoGestures";
 import { client } from "@/store/apiStore";
 import { usePageActions } from "@/store/pageStore";
 import { useToastActions } from "@/store/toastStore";
@@ -259,6 +260,19 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
   const previewRef = useRef<HTMLDivElement>(null);
   const { canFavourite, isFavourite, toggleFavourite } = useFavourite(fileData);
 
+  // Each double tap gets a new key, to play the animation again.
+  const [heart, setHeart] = useState({ key: 0, liked: false });
+  const handleDoubleTap = () => {
+    setHeart(({ key }) => ({ key: key + 1, liked: !isFavourite }));
+    void toggleFavourite();
+  };
+  const gestures = {
+    navigateLeft: hasPrevious ? handlePrevious : undefined,
+    navigateRight: hasNext ? handleNext : undefined,
+    onDoubleTap: canFavourite ? handleDoubleTap : undefined,
+  };
+  const scrub = useVideoGestures(previewRef, gestures);
+
   const handleFavouriteKey = (event: KeyboardEvent) => {
     if (!event.repeat) void toggleFavourite();
   };
@@ -460,10 +474,31 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 showAnnotations={showAnnotations}
                 onUpdateAnnotationState={handleUpdateAnnotationState}
                 onAnnotationDirtyChange={setHasUnsavedAnnotationChanges}
-                navigateLeft={hasPrevious ? handlePrevious : undefined}
-                navigateRight={hasNext ? handleNext : undefined}
+                {...gestures}
               />
             </div>
+
+            {heart.key > 0 && (
+              <HeartIcon
+                key={heart.key}
+                fill={heart.liked ? "currentColor" : "none"}
+                className="file-viewer-modal-heart"
+                onAnimationEnd={() => setHeart({ key: 0, liked: false })}
+              />
+            )}
+            {scrub && (
+              <div className="file-viewer-modal-scrub">
+                <span className="file-viewer-modal-scrub-time">
+                  {formatDuration(Math.floor(scrub.time))} /{" "}
+                  {formatDuration(Math.floor(scrub.duration))}
+                </span>
+                <div className="file-viewer-modal-scrub-track">
+                  <div
+                    style={{ width: `${(scrub.time / scrub.duration) * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {fileData && !panelsHidden && (

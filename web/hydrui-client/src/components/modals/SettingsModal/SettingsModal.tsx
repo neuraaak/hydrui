@@ -1,9 +1,12 @@
-import { MinusIcon, XMarkIcon } from "@heroicons/react/24/solid";
-import { CircleStackIcon } from "@heroicons/react/24/solid";
-import { TrashIcon } from "@heroicons/react/24/solid";
-import { ArrowDownTrayIcon } from "@heroicons/react/24/solid";
-import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
-import { PencilIcon } from "@heroicons/react/24/solid";
+import {
+  DatabaseIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  MinusIcon,
+  PencilIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary } from "react-error-boundary";
@@ -88,7 +91,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
                 className="settings-modal-close-button"
                 aria-label="Close"
               >
-                <XMarkIcon className="settings-modal-close-icon" />
+                <XIcon className="settings-modal-close-icon" />
               </button>
             </div>
 
@@ -1081,7 +1084,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
             {tagModelNames.map((name) => (
               <div className="settings-list-row" key={name}>
                 <div className="settings-model-row-name">
-                  <CircleStackIcon width="24" height="24"></CircleStackIcon>
+                  <DatabaseIcon width="24" height="24"></DatabaseIcon>
                   {name}
                   {tagModels[name]?.url
                     ? tagModels[name].modelPath
@@ -1098,7 +1101,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
                         title="Clear all cached files"
                         disabled={isLoading}
                       >
-                        <TrashIcon />
+                        <Trash2Icon />
                       </button>
                     ) : (
                       <button
@@ -1107,7 +1110,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
                         title="Download model into cache"
                         disabled={isLoading || isServerMode}
                       >
-                        <ArrowDownTrayIcon />
+                        <DownloadIcon />
                       </button>
                     )
                   ) : undefined}
@@ -1170,10 +1173,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
           >
             <div style={{ display: "flex", gap: "8px" }}>
               Model Downloads
-              <ArrowTopRightOnSquareIcon
-                width="20"
-                height="20"
-              ></ArrowTopRightOnSquareIcon>
+              <ExternalLinkIcon width="20" height="20"></ExternalLinkIcon>
             </div>
           </a>
         </div>

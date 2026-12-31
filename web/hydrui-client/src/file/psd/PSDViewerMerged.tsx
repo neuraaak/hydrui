@@ -14,6 +14,7 @@ export function MergedPSDViewer({
   onAnnotationDirtyChange,
   navigateLeft,
   navigateRight,
+  onDoubleTap,
 }: ViewerProps) {
   const fileUrl = client.getFileUrl(fileData.file_id);
   const [mergedUrl, setMergedUrl] = useState<string>();
@@ -44,6 +45,7 @@ export function MergedPSDViewer({
       onAnnotationDirtyChange={onAnnotationDirtyChange}
       navigateLeft={navigateLeft}
       navigateRight={navigateRight}
+      onDoubleTap={onDoubleTap}
     />
   );
 }

@@ -1,4 +1,4 @@
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -230,7 +230,7 @@ const TranscriptModalContent: React.FC<TranscriptModalContentProps> = ({
                 title="Close"
                 autoFocus
               >
-                <XMarkIcon />
+                <XIcon />
               </button>
             </header>
 

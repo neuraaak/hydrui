@@ -596,7 +596,7 @@
   width: 14px;
   height: 14px;
   border-radius: 7px;
-  background-color: var(--color-on-accent);
+  background-color: var(--color-on-solid);
   transition: transform var(--default-transition-duration);
 }
 
@@ -667,8 +667,8 @@
 }
 
 .appearance-theme-preview-midnight {
-  --preview-background: #0e1218;
-  --preview-panel: #171c25;
+  --preview-background: #0b0e14;
+  --preview-panel: #12161f;
   --preview-tile: #283142;
   --preview-tag-1: #ff8078;
   --preview-tag-2: #55d364;
@@ -677,7 +677,7 @@
 
 .appearance-theme-preview-black {
   --preview-background: #000;
-  --preview-panel: #121212;
+  --preview-panel: #0e0e0e;
   --preview-tile: #2b2b2b;
   --preview-tag-1: #ff8078;
   --preview-tag-2: #55d364;
@@ -685,7 +685,7 @@
 }
 
 .appearance-theme-preview-light {
-  --preview-background: #e8ebf0;
+  --preview-background: #eff1f4;
   --preview-panel: #fff;
   --preview-tile: #e1e6ee;
   --preview-tag-1: #c0272d;
@@ -727,7 +727,7 @@
 }
 
 .appearance-theme-preview-files span:first-child {
-  background-color: #2f66e0;
+  background-color: #ff9040;
 }
 
 .appearance-row {

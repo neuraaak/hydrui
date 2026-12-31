@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon } from "@heroicons/react/24/solid";
+import { MinusIcon, PlusIcon } from "lucide-react";
 import React from "react";
 
 import "./index.css";

@@ -1,9 +1,4 @@
-import {
-  FolderIcon,
-  MagnifyingGlassIcon,
-  Square2StackIcon,
-} from "@heroicons/react/24/outline";
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { CopyIcon, FolderIcon, SearchIcon, XIcon } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 import PageView from "@/components/widgets/PageView/PageView";
@@ -22,9 +17,9 @@ interface TabRowProps {
 }
 
 const TAB_ICONS = {
-  search: MagnifyingGlassIcon,
+  search: SearchIcon,
   hydrus: FolderIcon,
-  virtual: Square2StackIcon,
+  virtual: CopyIcon,
 };
 
 function TabIcon({ type }: Readonly<{ type: Tab["type"] }>) {
@@ -259,7 +254,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
                     : undefined
                 }
               >
-                <XMarkIcon className="tab-close-icon" />
+                <XIcon className="tab-close-icon" />
               </button>
             )}
           </div>

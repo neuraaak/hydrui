@@ -2,11 +2,11 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   EyeIcon,
-  EyeSlashIcon,
+  EyeOffIcon,
   FolderIcon,
   FolderOpenIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  XIcon,
+} from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -70,7 +70,7 @@ const LayersPanel: React.FC<LayersPanelProps> = ({
           {isCollapsed ? (
             <ChevronRightIcon className="layers-panel-toggle-icon" />
           ) : (
-            <XMarkIcon className="layers-panel-toggle-icon" />
+            <XIcon className="layers-panel-toggle-icon" />
           )}
         </button>
       </div>
@@ -267,7 +267,7 @@ const LayerItem: React.FC<LayerItemProps> = ({
           {isVisible ? (
             <EyeIcon className="layers-visibility-icon" />
           ) : (
-            <EyeSlashIcon className="layers-visibility-icon" />
+            <EyeOffIcon className="layers-visibility-icon" />
           )}
         </button>
 

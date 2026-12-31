@@ -1,11 +1,11 @@
 import {
-  ArrowsPointingInIcon,
-  ArrowsPointingOutIcon,
+  Maximize2Icon,
+  Minimize2Icon,
   PauseIcon,
   PlayIcon,
-  SpeakerWaveIcon,
-  SpeakerXMarkIcon,
-} from "@heroicons/react/24/solid";
+  Volume2Icon,
+  VolumeXIcon,
+} from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { StreamFile } from "./StreamFile";
@@ -266,7 +266,11 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
-                {isPlaying ? <PauseIcon /> : <PlayIcon />}
+                {isPlaying ? (
+                  <PauseIcon fill="currentColor" />
+                ) : (
+                  <PlayIcon fill="currentColor" />
+                )}
               </button>
 
               <div className="player-chrome-volume-group">
@@ -275,11 +279,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
                   onClick={() => (player.muted = !isMuted)}
                   aria-label={player.muted ? "Unmute" : "Mute"}
                 >
-                  {isMuted || volume === 0 ? (
-                    <SpeakerXMarkIcon />
-                  ) : (
-                    <SpeakerWaveIcon />
-                  )}
+                  {isMuted || volume === 0 ? <VolumeXIcon /> : <Volume2Icon />}
                 </button>
                 <input
                   type="range"
@@ -303,11 +303,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
               className="player-chrome-control-btn"
               aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
             >
-              {isFullscreen ? (
-                <ArrowsPointingInIcon />
-              ) : (
-                <ArrowsPointingOutIcon />
-              )}
+              {isFullscreen ? <Minimize2Icon /> : <Maximize2Icon />}
             </button>
           </div>
         </div>

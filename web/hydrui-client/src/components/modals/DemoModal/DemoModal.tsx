@@ -1,4 +1,4 @@
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React from "react";
 
@@ -34,7 +34,7 @@ const DemoModal: React.FC<DemoModalProps> = ({ onClose }) => {
                   className="demo-modal-close-button"
                   aria-label="Close"
                 >
-                  <XMarkIcon className="demo-modal-close-icon" />
+                  <XIcon className="demo-modal-close-icon" />
                 </button>
               </div>
 

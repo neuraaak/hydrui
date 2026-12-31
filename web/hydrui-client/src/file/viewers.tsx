@@ -22,6 +22,7 @@ viewers.set(ViewerName.HydruiImageViewer, {
     onAnnotationDirtyChange,
     navigateLeft,
     navigateRight,
+    onDoubleTap,
   }) {
     const fileUrl = client.getFileUrl(fileData.file_id);
     return (
@@ -33,6 +34,7 @@ viewers.set(ViewerName.HydruiImageViewer, {
         onAnnotationDirtyChange={onAnnotationDirtyChange}
         navigateLeft={navigateLeft}
         navigateRight={navigateRight}
+        onDoubleTap={onDoubleTap}
       />
     );
   },
@@ -131,6 +133,7 @@ viewers.set(ViewerName.HydrusRenderer, {
     onAnnotationDirtyChange,
     navigateLeft,
     navigateRight,
+    onDoubleTap,
   }) {
     const renderUrl = client.getFileRenderUrl(fileData.file_id);
     return (
@@ -142,6 +145,7 @@ viewers.set(ViewerName.HydrusRenderer, {
         onAnnotationDirtyChange={onAnnotationDirtyChange}
         navigateLeft={navigateLeft}
         navigateRight={navigateRight}
+        onDoubleTap={onDoubleTap}
       />
     );
   },

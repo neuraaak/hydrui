@@ -32,7 +32,7 @@ export default defineConfig({
         name: "Tucana",
         short_name: "Tucana",
         description: "A web client for Hydrus",
-        theme_color: "#0e1218",
+        theme_color: "#0b0e14",
         icons: [
           {
             src: "icon-192x192.png",
@@ -47,6 +47,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globPatterns: ["**/*.{js,css,html,woff2}"],
         // There are some big Wasm files, but they compress nicely.
         // It is what it is.
         maximumFileSizeToCacheInBytes: 30 * 1024 ** 2,

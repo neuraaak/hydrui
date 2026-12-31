@@ -1,9 +1,9 @@
 import {
-  ArrowLeftEndOnRectangleIcon,
-  Cog6ToothIcon,
-  InformationCircleIcon,
-  ViewColumnsIcon,
-} from "@heroicons/react/24/outline";
+  InfoIcon,
+  LogOutIcon,
+  PanelLeftIcon,
+  SettingsIcon,
+} from "lucide-react";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import AboutModal from "@/components/modals/AboutModal/AboutModal";
@@ -146,7 +146,7 @@ const MainScreen = () => {
         {
           id: "settings",
           label: "Settings",
-          icon: <Cog6ToothIcon />,
+          icon: <SettingsIcon />,
           onClick: () => setShowSettingsModal(true),
         },
         {
@@ -157,7 +157,7 @@ const MainScreen = () => {
         {
           id: "logout",
           label: "Log out",
-          icon: <ArrowLeftEndOnRectangleIcon />,
+          icon: <LogOutIcon />,
           onClick: async () => {
             setCredentials("", "");
             if (isServerMode) {
@@ -176,7 +176,7 @@ const MainScreen = () => {
         {
           id: "about",
           label: "About Tucana",
-          icon: <InformationCircleIcon />,
+          icon: <InfoIcon />,
           onClick: () => setShowAboutModal(true),
         },
       ],
@@ -194,7 +194,7 @@ const MainScreen = () => {
           aria-pressed={!sidebarWidth.hidden}
           onClick={handleDoubleClick}
         >
-          <ViewColumnsIcon />
+          <PanelLeftIcon />
         </button>
         <button
           type="button"
@@ -203,7 +203,7 @@ const MainScreen = () => {
           title="Settings"
           onClick={() => setShowSettingsModal(true)}
         >
-          <Cog6ToothIcon />
+          <SettingsIcon />
         </button>
       </MenuBar>
       <div className="main-screen-content">

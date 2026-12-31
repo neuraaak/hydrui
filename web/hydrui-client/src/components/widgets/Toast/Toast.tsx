@@ -1,4 +1,4 @@
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { XIcon } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 
 import PushButton from "@/components/widgets/PushButton/PushButton";
@@ -120,7 +120,7 @@ export const Toast: React.FC<ToastProps> = ({
             className="toast-close-button"
             aria-label="Close notification"
           >
-            <XMarkIcon className="toast-close-icon" />
+            <XIcon className="toast-close-icon" />
           </button>
         ) : null}
       </div>

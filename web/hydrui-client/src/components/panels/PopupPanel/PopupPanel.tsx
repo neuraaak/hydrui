@@ -1,10 +1,10 @@
 import {
+  AppWindowIcon,
   ChevronDownIcon,
   ChevronUpIcon,
-  ExclamationCircleIcon,
-  WindowIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  CircleAlertIcon,
+  XIcon,
+} from "lucide-react";
 import React, { useEffect } from "react";
 
 import { JobStatus } from "@/api/types";
@@ -101,7 +101,7 @@ const PopupPanel: React.FC = () => {
         }`}
       >
         {error ? (
-          <ExclamationCircleIcon className="popup-collapsed-icon" />
+          <CircleAlertIcon className="popup-collapsed-icon" />
         ) : (
           <ChevronUpIcon className="popup-collapsed-icon" />
         )}
@@ -120,7 +120,7 @@ const PopupPanel: React.FC = () => {
         <h3 className="popup-panel-title">
           {error ? (
             <span className="popup-panel-error-title">
-              <ExclamationCircleIcon className="popup-collapsed-icon" />
+              <CircleAlertIcon className="popup-collapsed-icon" />
               Connection Error
             </span>
           ) : (
@@ -172,7 +172,7 @@ const PopupPanel: React.FC = () => {
                             className="popup-job-action-button"
                             title="Open in new tab"
                           >
-                            <WindowIcon className="popup-job-action-icon" />
+                            <AppWindowIcon className="popup-job-action-icon" />
                           </button>
                         )}
                         <button
@@ -180,7 +180,7 @@ const PopupPanel: React.FC = () => {
                           className="popup-job-action-button"
                           title="Dismiss"
                         >
-                          <XMarkIcon className="popup-job-action-icon" />
+                          <XIcon className="popup-job-action-icon" />
                         </button>
                       </>
                     )}

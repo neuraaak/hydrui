@@ -33,7 +33,7 @@
 
 .popup-collapsed-button-error {
   background-color: var(--color-red-600);
-  color: var(--color-on-accent);
+  color: var(--color-on-solid);
 }
 
 .popup-collapsed-icon {

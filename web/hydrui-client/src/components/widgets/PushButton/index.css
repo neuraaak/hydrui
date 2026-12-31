@@ -49,7 +49,7 @@
 
 .push-button.danger {
   background-color: var(--color-red-600);
-  color: var(--color-on-accent);
+  color: var(--color-on-solid);
 }
 
 .push-button.danger:disabled {

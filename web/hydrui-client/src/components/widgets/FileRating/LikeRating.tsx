@@ -1,5 +1,4 @@
-import { HeartIcon as HeartOutlineIcon } from "@heroicons/react/24/outline";
-import { HeartIcon } from "@heroicons/react/24/solid";
+import { HeartIcon } from "lucide-react";
 import React from "react";
 
 import "./index.css";
@@ -43,9 +42,9 @@ const LikeRating: React.FC<LikeRatingProps> = ({
       aria-label={value === null ? "Not rated" : value ? "Liked" : "Disliked"}
     >
       {value === null ? (
-        <HeartOutlineIcon className="rating-icon" />
-      ) : (
         <HeartIcon className="rating-icon" />
+      ) : (
+        <HeartIcon fill="currentColor" className="rating-icon" />
       )}
       {isLoading && (
         <div className="rating-loading-spinner">

@@ -36,8 +36,8 @@
 .toast-info {
   background-color: color-mix(in oklab, var(--color-gray-700) 50%, transparent);
   backdrop-filter: blur(var(--blur-xs));
-  border: 1px solid var(--color-blue-500);
-  color: var(--color-blue-100);
+  border: 1px solid var(--color-info);
+  color: var(--color-gray-100);
 }
 
 .toast-success {
@@ -129,7 +129,7 @@
 }
 
 .toast-progress-bar-info {
-  background-color: var(--color-blue-500);
+  background-color: var(--color-info);
 }
 
 .toast-progress-bar-success {

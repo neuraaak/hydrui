@@ -31,6 +31,7 @@ default-src 'none';
 script-src 'self' 'wasm-unsafe-eval';
 worker-src 'self' blob:;
 style-src 'self' 'unsafe-inline';
+font-src 'self' data:;
 connect-src *;
 img-src * data: blob:;
 media-src * data: blob:;
@@ -43,7 +44,7 @@ base-uri 'self';
 If you want to apply this header with nginx, you could use the following directive:
 
 ```nginx
-add_header Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src *; img-src * data: blob:; media-src * data: blob:; frame-ancestors 'none'; base-uri 'self';";
+add_header Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src *; img-src * data: blob:; media-src * data: blob:; frame-ancestors 'none'; base-uri 'self';";
 ```
 
 You can add an [`add_header`](https://nginx.org/en/docs/http/ngx_http_headers_module.html) directive in an `http`, `server` or `location` block.

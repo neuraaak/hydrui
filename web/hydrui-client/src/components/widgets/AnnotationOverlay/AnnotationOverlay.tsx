@@ -1,10 +1,10 @@
 import {
-  ChatBubbleBottomCenterTextIcon,
-  DocumentTextIcon,
+  FileTextIcon,
+  MessageSquareTextIcon,
   PlusIcon,
   SparklesIcon,
-  TrashIcon,
-} from "@heroicons/react/24/solid";
+  Trash2Icon,
+} from "lucide-react";
 import React, {
   useCallback,
   useEffect,
@@ -552,7 +552,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
           className={`annotation-toolbar-button ${visible ? "active" : ""}`}
           disabled={annotations.length === 0 && !editing}
         >
-          <ChatBubbleBottomCenterTextIcon />
+          <MessageSquareTextIcon />
         </button>
         {editing ? (
           <>
@@ -591,7 +591,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
                 title="View latest transcription transcript"
                 className="annotation-toolbar-button"
               >
-                <DocumentTextIcon />
+                <FileTextIcon />
               </button>
             )}
             <button
@@ -786,7 +786,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
             }}
             onPointerDown={stopEventPropagation}
           >
-            <TrashIcon />
+            <Trash2Icon />
           </button>
         </div>
       )}

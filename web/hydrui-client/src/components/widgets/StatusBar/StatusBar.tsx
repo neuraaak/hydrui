@@ -1,4 +1,4 @@
-import { PauseIcon, PlayIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { PauseIcon, PlayIcon, XIcon } from "lucide-react";
 import React from "react";
 
 import { SELECTION_ACTIONS_ID } from "@/components/widgets/PageView/SelectionActions";
@@ -62,9 +62,12 @@ const StatusBar: React.FC = () => {
             title={isLoadingPaused ? "Resume loading" : "Pause loading"}
           >
             {isLoadingPaused ? (
-              <PlayIcon className="status-bar-pause-icon" />
+              <PlayIcon fill="currentColor" className="status-bar-pause-icon" />
             ) : (
-              <PauseIcon className="status-bar-pause-icon" />
+              <PauseIcon
+                fill="currentColor"
+                className="status-bar-pause-icon"
+              />
             )}
           </button>
         )}
@@ -88,7 +91,7 @@ const StatusBar: React.FC = () => {
                   className="status-bar-cancel-button"
                   title="Cancel loading"
                 >
-                  <XMarkIcon className="status-bar-cancel-icon" />
+                  <XIcon className="status-bar-cancel-icon" />
                 </button>
               </span>
             ) : searchStatus === "initial" ? (
@@ -130,7 +133,7 @@ const StatusBar: React.FC = () => {
                     className="status-bar-cancel-button"
                     title="Cancel loading"
                   >
-                    <XMarkIcon className="status-bar-cancel-icon" />
+                    <XIcon className="status-bar-cancel-icon" />
                   </button>
                 </span>
               ) : error ? (

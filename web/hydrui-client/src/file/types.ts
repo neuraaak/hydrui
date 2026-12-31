@@ -13,6 +13,9 @@ export interface ViewerProps {
 
   navigateLeft?: (() => void) | undefined;
   navigateRight?: (() => void) | undefined;
+
+  // Replaces the zoom that a double tap does on a touch screen.
+  onDoubleTap?: (() => void) | undefined;
 }
 
 export interface FileViewer {

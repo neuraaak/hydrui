@@ -35,7 +35,7 @@ kbd,
 samp,
 pre {
   font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
   font-feature-settings: normal;
   font-variation-settings: normal;
@@ -294,13 +294,20 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-family:
-    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
     "Segoe UI Symbol", "Noto Color Emoji";
   line-height: 1.5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Icons take the size their container or class gives them, not Lucide's 24px. */
+:where(.lucide) {
+  width: 100%;
+  height: auto;
+  stroke-width: 1.75;
 }
 
 .hidden {

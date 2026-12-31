@@ -1,11 +1,11 @@
-import { BarsArrowDownIcon } from "@heroicons/react/24/outline";
-import { BarsArrowUpIcon } from "@heroicons/react/24/outline";
 import {
-  BoltIcon,
-  ExclamationCircleIcon,
-  MagnifyingGlassIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/solid";
+  ArrowDownWideNarrowIcon,
+  ArrowUpNarrowWideIcon,
+  CircleAlertIcon,
+  SearchIcon,
+  XIcon,
+  ZapIcon,
+} from "lucide-react";
 import React, {
   KeyboardEvent,
   useCallback,
@@ -441,13 +441,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             title="Search"
             aria-label="Search"
           >
-            <MagnifyingGlassIcon className="page-search-button-icon" />
+            <SearchIcon className="page-search-button-icon" />
           </button>
         )}
 
         {/* Render icon to signify error */}
         {searchError && (
-          <ExclamationCircleIcon className="page-search-bar-error-icon" />
+          <CircleAlertIcon className="page-search-bar-error-icon" />
         )}
 
         {/* Render tag pills */}
@@ -469,7 +469,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                   }}
                   className="page-search-tag-remove"
                 >
-                  <XMarkIcon className="page-search-tag-remove-icon" />
+                  <XIcon className="page-search-tag-remove-icon" />
                 </button>
               </div>
             ),
@@ -521,9 +521,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 }
               >
                 {searchAscending ? (
-                  <BarsArrowDownIcon className="page-sort-direction-icon" />
+                  <ArrowDownWideNarrowIcon className="page-sort-direction-icon" />
                 ) : (
-                  <BarsArrowUpIcon className="page-sort-direction-icon" />
+                  <ArrowUpNarrowWideIcon className="page-sort-direction-icon" />
                 )}
               </button>
 
@@ -540,7 +540,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                     : "Auto-search disabled (click to enable)"
                 }
               >
-                <BoltIcon className="page-auto-search-button-icon" />
+                <ZapIcon className="page-auto-search-button-icon" />
               </button>
             </>
           )}

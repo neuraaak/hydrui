@@ -1,8 +1,4 @@
-import {
-  PlusCircleIcon as PlusCircleOutlineIcon,
-  StarIcon as StarOutlineIcon,
-} from "@heroicons/react/24/outline";
-import { PlusCircleIcon, StarIcon } from "@heroicons/react/24/solid";
+import { CirclePlusIcon, StarIcon } from "lucide-react";
 import React, { useState } from "react";
 
 import "./index.css";
@@ -44,9 +40,7 @@ const StarRating: React.FC<StarRatingProps> = ({
     ? (loadingValue ?? 0)
     : (hoverValue ?? value ?? 0);
 
-  const SolidIcon = starShape === "circle" ? PlusCircleIcon : StarIcon;
-  const OutlineIcon =
-    starShape === "circle" ? PlusCircleOutlineIcon : StarOutlineIcon;
+  const RatingIcon = starShape === "circle" ? CirclePlusIcon : StarIcon;
 
   return (
     <div className="star-rating-container">
@@ -60,11 +54,14 @@ const StarRating: React.FC<StarRatingProps> = ({
           disabled={readOnly || isLoading}
           aria-label={`Rate ${rating} out of ${maxStars} stars`}
         >
-          {rating <= displayValue ? (
-            <SolidIcon className="rating-icon" />
-          ) : (
-            <OutlineIcon className="rating-icon" />
-          )}
+          <RatingIcon
+            className="rating-icon"
+            fill={
+              rating <= displayValue && starShape !== "circle"
+                ? "currentColor"
+                : "none"
+            }
+          />
           {isLoading && rating === value && (
             <div className="rating-loading-spinner">
               <div className="rating-spinner"></div>

@@ -2,6 +2,11 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { FileMetadata } from "@/api/types";
 import AnnotationOverlay from "@/components/widgets/AnnotationOverlay/AnnotationOverlay";
+import {
+  createDoubleTapDetector,
+  isSwipe,
+  swipeThreshold as touchSwipeThreshold,
+} from "@/utils/gestures";
 
 // NOTE: This code is cursed. It's just not very good. I'm sorry. It needs to
 // be scrapped and rewritten from the ground up, but I have not had a chance.
@@ -25,6 +30,9 @@ interface ImageViewerProps {
 
   navigateLeft?: (() => void) | undefined;
   navigateRight?: (() => void) | undefined;
+
+  // Replaces the zoom that a double tap does on a touch screen.
+  onDoubleTap?: (() => void) | undefined;
 }
 
 interface TouchInfo {
@@ -53,6 +61,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
   onAnnotationDirtyChange,
   navigateLeft,
   navigateRight,
+  onDoubleTap,
 }) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -62,7 +71,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
   const [edgeTranslationX, setEdgeTranslationX] = useState(0);
   const [touchInfo, setTouchInfo] = useState<TouchInfo | null>(null);
   const [pinchInfo, setPinchInfo] = useState<PinchInfo | null>(null);
-  const [lastTapTime, setLastTapTime] = useState(0);
+  const [isDoubleTap] = useState(createDoubleTapDetector);
   const [lastClickTime, setLastClickTime] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [transitionDirection, setTransitionDirection] = useState<
@@ -192,9 +201,10 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
     }
   };
 
-  // Handle double tap to zoom
+  // Handle double tap, which zooms by default
   const handleDoubleTap = (x: number, y: number) => {
-    handleZoomAtPoint(x, y);
+    if (onDoubleTap) onDoubleTap();
+    else handleZoomAtPoint(x, y);
   };
 
   // Handle double click to zoom
@@ -403,14 +413,6 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
       return;
     }
 
-    // Check for double tap
-    if (currentTime - lastTapTime < 300 && e.touches.length === 1) {
-      handleDoubleTap(touch.clientX, touch.clientY);
-      setLastTapTime(0); // Reset to prevent triple tap
-    } else {
-      setLastTapTime(currentTime);
-    }
-
     // Single touch for panning or edge navigation
     if (e.touches.length === 1) {
       setTouchInfo({
@@ -458,7 +460,9 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
       const deltaY = touch.clientY - touchInfo.lastY;
 
       // Check for edge navigation with swipe
-      const swipeThreshold = 200;
+      const swipeThreshold = touchSwipeThreshold(
+        containerRef.current?.clientWidth ?? 0,
+      );
 
       if (scale <= 1) {
         setEdgeTranslationX((x) => x + deltaX);
@@ -577,24 +581,44 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
     }
   };
 
+  // Change the file if the swipe that just ended was long or fast enough
+  const finishSwipe = () => {
+    if (isTransitioning) {
+      (transitionDirection === "right" ? navigateLeft : navigateRight)?.();
+      setIsTransitioning(false);
+    } else if (touchInfo && !pinchInfo && scale <= 1) {
+      const dx = touchInfo.lastX - touchInfo.startX;
+      const width = containerRef.current?.clientWidth ?? 0;
+      if (isSwipe(dx, width, Date.now() - touchInfo.startTime)) {
+        (dx > 0 ? navigateLeft : navigateRight)?.();
+      }
+    }
+    setEdgeTranslationX(0);
+  };
+
+  const checkDoubleTap = (touch: React.Touch) => {
+    if (!touchInfo || pinchInfo) return;
+    const { startX: x, startY: y, startTime: time } = touchInfo;
+    const end = { x: touch.clientX, y: touch.clientY, time: Date.now() };
+    if (isDoubleTap({ x, y, time }, end)) handleDoubleTap(end.x, end.y);
+  };
+
   const handleTouchEnd = (e: React.TouchEvent) => {
     e.preventDefault();
+    finishSwipe();
+    if (e.changedTouches[0]) checkDoubleTap(e.changedTouches[0]);
 
-    if (isTransitioning) {
-      if (transitionDirection === "right" && navigateLeft) {
-        navigateLeft();
-      } else if (transitionDirection === "left" && navigateRight) {
-        navigateRight();
-      }
-      setIsTransitioning(false);
-    } else {
-      setEdgeTranslationX(0);
-    }
-
-    // If pinch or pan ended, keep current position and scale
-    if (e.touches.length === 0) {
+    const remaining = e.touches[0];
+    if (!remaining) {
+      // If pinch or pan ended, keep current position and scale
       setTouchInfo(null);
       setPinchInfo(null);
+      // Pinching out past the fit view comes back to it
+      if (scale < 1) handleImageLoad();
+    } else if (e.touches.length === 1 && touchInfo) {
+      // Continue from the finger that is left, not from the pinch center
+      const { clientX, clientY } = remaining;
+      setTouchInfo({ ...touchInfo, lastX: clientX, lastY: clientY });
     }
   };
 

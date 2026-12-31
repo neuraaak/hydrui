@@ -1,12 +1,12 @@
 import {
-  ArchiveBoxIcon,
-  ArchiveBoxXMarkIcon,
-  ArrowDownTrayIcon,
-  ArrowsPointingOutIcon,
-  EllipsisHorizontalIcon,
+  ArchiveIcon,
+  ArchiveRestoreIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  Maximize2Icon,
   TagIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
+  XIcon,
+} from "lucide-react";
 import { createPortal } from "react-dom";
 
 // Element of the status bar in which the page shows the selection actions.
@@ -37,7 +37,7 @@ function SelectionActions({
     <>
       <span className="selection-actions-count">{count} selected</span>
       <button type="button" onClick={onOpen}>
-        <ArrowsPointingOutIcon />
+        <Maximize2Icon />
         <span>Open</span>
       </button>
       <button type="button" onClick={() => onAction("edit-tags")}>
@@ -46,21 +46,21 @@ function SelectionActions({
       </button>
       {archived ? (
         <button type="button" onClick={() => onAction("unarchive")}>
-          <ArchiveBoxXMarkIcon />
+          <ArchiveRestoreIcon />
           <span>Re-inbox</span>
         </button>
       ) : (
         <button type="button" onClick={() => onAction("archive")}>
-          <ArchiveBoxIcon />
+          <ArchiveIcon />
           <span>Archive</span>
         </button>
       )}
       <button type="button" onClick={() => onAction("download")}>
-        <ArrowDownTrayIcon />
+        <DownloadIcon />
         <span>Download</span>
       </button>
       <button type="button" onClick={onMore}>
-        <EllipsisHorizontalIcon />
+        <EllipsisIcon />
         <span>More</span>
       </button>
       <button
@@ -69,7 +69,7 @@ function SelectionActions({
         title="Clear selection"
         aria-label="Clear selection"
       >
-        <XMarkIcon />
+        <XIcon />
       </button>
     </>,
     container,

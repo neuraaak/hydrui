@@ -1,26 +1,26 @@
 import {
-  ArchiveBoxIcon,
-  ArchiveBoxXMarkIcon,
-  ArrowPathIcon,
-  ArrowTopRightOnSquareIcon,
-  ArrowUpTrayIcon,
-  ArrowUturnDownIcon,
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
-  DocumentIcon,
-  ExclamationCircleIcon,
+  CircleAlertIcon,
+  CircleMinusIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  FileIcon,
   LinkIcon,
-  MagnifyingGlassIcon,
-  MinusCircleIcon,
-  PencilSquareIcon,
   PlusIcon,
-  ShareIcon,
+  RefreshCwIcon,
+  SearchIcon,
+  Share2Icon,
+  SquarePenIcon,
   TagIcon,
-  TrashIcon,
-  WrenchScrewdriverIcon,
-} from "@heroicons/react/24/outline";
-import { ArrowDownTrayIcon } from "@heroicons/react/24/solid";
+  Trash2Icon,
+  Undo2Icon,
+  UploadIcon,
+  WrenchIcon,
+} from "lucide-react";
 import React, {
   useCallback,
   useEffect,
@@ -331,7 +331,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     {
       id: "import-url",
       label: "Import URL",
-      icon: <ArrowUpTrayIcon />,
+      icon: <UploadIcon />,
       onClick: () => {
         setShowImportUrlsModal(true);
       },
@@ -339,7 +339,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     {
       id: "refresh",
       label: "Refresh",
-      icon: <ArrowPathIcon />,
+      icon: <RefreshCwIcon />,
       onClick: () => {
         refreshPage(pageKey, pageType);
       },
@@ -367,7 +367,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     {
       id: "utilities",
       label: "Utilities",
-      icon: <WrenchScrewdriverIcon />,
+      icon: <WrenchIcon />,
       items: [...viewUtilityMenuItems],
     },
     {
@@ -809,7 +809,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "open-new-tab",
         label: "Open in New Tab",
-        icon: <ArrowTopRightOnSquareIcon />,
+        icon: <ExternalLinkIcon />,
         onClick: () => {
           window.open(client.getFileUrl(fileId), "_blank");
         },
@@ -830,7 +830,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "find-similar",
         label: "Find Similar",
-        icon: <MagnifyingGlassIcon />,
+        icon: <SearchIcon />,
         items: [
           {
             id: "similar-0",
@@ -909,7 +909,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "remove-files",
         label: "Remove files",
-        icon: <MinusCircleIcon />,
+        icon: <CircleMinusIcon />,
         disabled: pageType === "hydrus",
         onClick: () => {
           removeFilesFromPage(pageKey, pageType, selectedFiles);
@@ -923,12 +923,12 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "share",
         label: "Share",
-        icon: <ShareIcon />,
+        icon: <Share2Icon />,
         items: [
           {
             id: "copy-image",
             label: `Copy Image`,
-            icon: <ArrowUpTrayIcon />,
+            icon: <UploadIcon />,
             onClick: async () => {
               const toast = addToast(
                 "Copying image to clipboard (Fetching and rendering...)",
@@ -1039,7 +1039,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           {
             id: "download",
             label: `Download${selectedFiles.length > 1 ? " all as ZIP" : ""}`,
-            icon: <ArrowDownTrayIcon />,
+            icon: <DownloadIcon />,
             onClick: async () => {
               const files = metadataLoadController
                 ? await metadataLoadController.demandFetchMetadata(
@@ -1168,7 +1168,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "edit-notes",
         label: "Edit Notes",
-        icon: <PencilSquareIcon />,
+        icon: <SquarePenIcon />,
         onClick: async () => {
           const currentIndex = fileIdToIndex.get(fileId);
           if (currentIndex === undefined) return;
@@ -1185,30 +1185,30 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "manage",
         label: "Manage",
-        icon: <DocumentIcon />,
+        icon: <FileIcon />,
         items: [
           {
             id: "archive",
             label: "Archive",
-            icon: <ArchiveBoxIcon />,
+            icon: <ArchiveIcon />,
             onClick: () => archiveFilesById(selectedFiles),
           },
           {
             id: "unarchive",
             label: "Re-inbox",
-            icon: <ArchiveBoxXMarkIcon />,
+            icon: <ArchiveRestoreIcon />,
             onClick: () => unarchiveFilesById(selectedFiles),
           },
           {
             id: "delete",
             label: "Delete",
-            icon: <TrashIcon />,
+            icon: <Trash2Icon />,
             onClick: () => deleteFilesById(selectedFiles),
           },
           {
             id: "undelete",
             label: "Undelete",
-            icon: <ArrowUturnDownIcon />,
+            icon: <Undo2Icon />,
             onClick: () => undeleteFilesById(selectedFiles),
           },
         ],
@@ -1221,7 +1221,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       {
         id: "utilities",
         label: "Utilities",
-        icon: <WrenchScrewdriverIcon />,
+        icon: <WrenchIcon />,
         items: [
           {
             id: "sauce-nao",
@@ -1773,7 +1773,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
               {pageType === "search" ? (
                 !searchTags.length ? (
                   <>
-                    <MagnifyingGlassIcon className="files-grid-empty-icon" />
+                    <SearchIcon className="files-grid-empty-icon" />
                     <div>Start your search</div>
                     <div className="files-grid-empty-text">
                       Add tags above to find files
@@ -1781,7 +1781,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                   </>
                 ) : searchStatus === "initial" ? (
                   <>
-                    <MagnifyingGlassIcon className="files-grid-empty-icon" />
+                    <SearchIcon className="files-grid-empty-icon" />
                     <div>
                       Edit the search query or press the search button to start
                     </div>
@@ -1791,7 +1791,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                   </>
                 ) : searchError ? (
                   <>
-                    <ExclamationCircleIcon className="files-grid-error-icon" />
+                    <CircleAlertIcon className="files-grid-error-icon" />
                     <div>Error loading search results</div>
                     <div className="files-grid-empty-text">
                       Error: {searchError}
@@ -1799,7 +1799,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                   </>
                 ) : (
                   <>
-                    <MagnifyingGlassIcon className="files-grid-empty-icon" />
+                    <SearchIcon className="files-grid-empty-icon" />
                     <div>No search results</div>
                     <div className="files-grid-empty-text">
                       Try different tags

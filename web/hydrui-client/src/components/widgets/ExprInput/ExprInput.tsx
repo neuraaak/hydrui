@@ -1,6 +1,4 @@
-import { BookmarkIcon } from "@heroicons/react/24/solid";
-import { ClockIcon } from "@heroicons/react/24/solid";
-import { TrashIcon } from "@heroicons/react/24/solid";
+import { BookmarkIcon, ClockIcon, Trash2Icon } from "lucide-react";
 import React, { useCallback, useRef, useState } from "react";
 
 import { Suggestions, getSuggestions } from "@/utils/script/infer";
@@ -230,7 +228,7 @@ const ExprInput: React.FC<ExprInputProps> = ({
             setPopupView(popupView === "bookmarks" ? null : "bookmarks")
           }
         >
-          <BookmarkIcon className="expr-save-icon" />
+          <BookmarkIcon fill="currentColor" className="expr-save-icon" />
         </button>
         <span
           ref={measureRef}
@@ -238,7 +236,7 @@ const ExprInput: React.FC<ExprInputProps> = ({
             position: "absolute",
             visibility: "hidden",
             whiteSpace: "pre",
-            fontFamily: "monospace",
+            fontFamily: '"JetBrains Mono Variable", monospace',
             fontSize: "0.875rem",
             padding: "0.5rem",
           }}
@@ -290,7 +288,7 @@ const ExprInput: React.FC<ExprInputProps> = ({
                             title="Remove bookmark"
                             onClick={() => removeBookmark(name)}
                           >
-                            <TrashIcon className="expr-delete-icon" />
+                            <Trash2Icon className="expr-delete-icon" />
                           </button>
                         </div>
                       ),

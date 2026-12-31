@@ -30,10 +30,10 @@ describe("AppearanceSettings", () => {
     const root = document.documentElement;
 
     screen.getByRole("radio", { name: "Midnight", checked: true });
-    screen.getByRole("radio", { name: "Compact", checked: true });
-    screen.getByRole("radio", { name: "Subtle", checked: true });
+    screen.getByRole("radio", { name: "Normal", checked: true });
+    screen.getByRole("radio", { name: "Medium", checked: true });
     expect(root.dataset["theme"]).toBe("midnight");
-    expect(root.style.getPropertyValue("--row-height")).toBe("24px");
+    expect(root.style.getPropertyValue("--row-height")).toBe("28px");
   });
 
   it("applies a choice immediately and keeps the other ones", () => {
@@ -45,7 +45,7 @@ describe("AppearanceSettings", () => {
     screen.getByRole("radio", { name: "Light", checked: true });
     expect(root.dataset["theme"]).toBe("light");
     expect(root.dataset["density"]).toBe("comfortable");
-    expect(root.dataset["corners"]).toBe("subtle");
+    expect(root.dataset["corners"]).toBe("medium");
     expect(root.style.getPropertyValue("--row-height")).toBe("32px");
   });
 
@@ -57,6 +57,6 @@ describe("AppearanceSettings", () => {
         .actions.setAppearance({ corners: "round" });
     });
 
-    expect(document.documentElement.dataset["corners"]).toBe("subtle");
+    expect(document.documentElement.dataset["corners"]).toBe("medium");
   });
 });

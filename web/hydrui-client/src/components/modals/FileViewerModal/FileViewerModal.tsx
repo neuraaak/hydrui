@@ -1,17 +1,16 @@
 import {
-  ArchiveBoxIcon,
-  ArchiveBoxXMarkIcon,
-  ArrowDownTrayIcon,
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   ArrowLeftIcon,
-  ArrowTopRightOnSquareIcon,
-  ChatBubbleBottomCenterTextIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  HeartIcon as HeartOutlineIcon,
-  InformationCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { HeartIcon } from "@heroicons/react/24/solid";
+  DownloadIcon,
+  ExternalLinkIcon,
+  HeartIcon,
+  InfoIcon,
+  MessageSquareTextIcon,
+  XIcon,
+} from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -26,6 +25,7 @@ import PushButton from "@/components/widgets/PushButton/PushButton";
 import { ContentUpdateAction } from "@/constants/contentUpdates";
 import { useFavourite } from "@/hooks/useFavourite";
 import { useShortcut } from "@/hooks/useShortcut";
+import { useVideoGestures } from "@/hooks/useVideoGestures";
 import { client } from "@/store/apiStore";
 import { usePageActions } from "@/store/pageStore";
 import { useToastActions } from "@/store/toastStore";
@@ -260,6 +260,19 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
   const previewRef = useRef<HTMLDivElement>(null);
   const { canFavourite, isFavourite, toggleFavourite } = useFavourite(fileData);
 
+  // Each double tap gets a new key, to play the animation again.
+  const [heart, setHeart] = useState({ key: 0, liked: false });
+  const handleDoubleTap = () => {
+    setHeart(({ key }) => ({ key: key + 1, liked: !isFavourite }));
+    void toggleFavourite();
+  };
+  const gestures = {
+    navigateLeft: hasPrevious ? handlePrevious : undefined,
+    navigateRight: hasNext ? handleNext : undefined,
+    onDoubleTap: canFavourite ? handleDoubleTap : undefined,
+  };
+  const scrub = useVideoGestures(previewRef, gestures);
+
   const handleFavouriteKey = (event: KeyboardEvent) => {
     if (!event.repeat) void toggleFavourite();
   };
@@ -359,9 +372,12 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 className="file-viewer-modal-action-button file-viewer-modal-favourite-button"
               >
                 {isFavourite ? (
-                  <HeartIcon className="file-viewer-modal-small-icon" />
+                  <HeartIcon
+                    fill="currentColor"
+                    className="file-viewer-modal-small-icon"
+                  />
                 ) : (
-                  <HeartOutlineIcon className="file-viewer-modal-small-icon" />
+                  <HeartIcon className="file-viewer-modal-small-icon" />
                 )}
               </button>
             )}
@@ -376,7 +392,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 }
                 className="file-viewer-modal-action-button"
               >
-                <ChatBubbleBottomCenterTextIcon className="file-viewer-modal-small-icon" />
+                <MessageSquareTextIcon className="file-viewer-modal-small-icon" />
               </button>
             )}
             {fileData && (
@@ -392,7 +408,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 aria-pressed={!panelsHidden}
                 className="file-viewer-modal-action-button file-viewer-modal-panels-button"
               >
-                <InformationCircleIcon className="file-viewer-modal-small-icon" />
+                <InfoIcon className="file-viewer-modal-small-icon" />
               </button>
             )}
             <a
@@ -402,7 +418,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               className="file-viewer-modal-action-button"
               title="Open in new tab"
             >
-              <ArrowTopRightOnSquareIcon className="file-viewer-modal-small-icon" />
+              <ExternalLinkIcon className="file-viewer-modal-small-icon" />
             </a>
             <a
               href={`${client.getFileUrl(fileId, true)}`}
@@ -410,14 +426,14 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               className="file-viewer-modal-action-button"
               title="Download"
             >
-              <ArrowDownTrayIcon className="file-viewer-modal-small-icon" />
+              <DownloadIcon className="file-viewer-modal-small-icon" />
             </a>
             <button
               onClick={handleClose}
               className="file-viewer-modal-action-button"
               title="Close"
             >
-              <XMarkIcon className="file-viewer-modal-small-icon" />
+              <XIcon className="file-viewer-modal-small-icon" />
             </button>
           </div>
         </div>
@@ -458,10 +474,31 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 showAnnotations={showAnnotations}
                 onUpdateAnnotationState={handleUpdateAnnotationState}
                 onAnnotationDirtyChange={setHasUnsavedAnnotationChanges}
-                navigateLeft={hasPrevious ? handlePrevious : undefined}
-                navigateRight={hasNext ? handleNext : undefined}
+                {...gestures}
               />
             </div>
+
+            {heart.key > 0 && (
+              <HeartIcon
+                key={heart.key}
+                fill={heart.liked ? "currentColor" : "none"}
+                className="file-viewer-modal-heart"
+                onAnimationEnd={() => setHeart({ key: 0, liked: false })}
+              />
+            )}
+            {scrub && (
+              <div className="file-viewer-modal-scrub">
+                <span className="file-viewer-modal-scrub-time">
+                  {formatDuration(Math.floor(scrub.time))} /{" "}
+                  {formatDuration(Math.floor(scrub.duration))}
+                </span>
+                <div className="file-viewer-modal-scrub-track">
+                  <div
+                    style={{ width: `${(scrub.time / scrub.duration) * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {fileData && !panelsHidden && (
@@ -472,11 +509,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 onClick={handleToggleArchived}
                 className="file-viewer-modal-archive-button"
               >
-                {fileData.is_inbox ? (
-                  <ArchiveBoxIcon />
-                ) : (
-                  <ArchiveBoxXMarkIcon />
-                )}
+                {fileData.is_inbox ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
                 {fileData.is_inbox ? "Archive" : "Re-inbox"}
               </button>
             </div>

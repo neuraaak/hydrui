@@ -7,12 +7,13 @@ Numbered reusable workflows, one responsibility each, numbered by dependency ord
 01-ci            ← lint, types, audit, licenses, web and Go tests, build
 02-tag-sync      ← orchestrator: CI gate → immutable vX.Y.Z tag + GitHub release
 03-publish       ← binaries on the release, image on ghcr.io/neuraaak/hydrui
+07-weekly-audit  ← dependency audit every Monday, outside the cascade
 nix              ← flake checks, outside the chain
 ```
 
-There is no `04-docs`: this fork does not host the documentation site.
+The chain follows the shared `00`–`07` architecture; this repo uses `00`–`03` and `07`. There is no `04-docs`: this fork does not host the documentation site.
 
-Only `02-tag-sync` (push to `master`), `01-ci` and `nix` (pull requests) and manual dispatches start a run. `nix` also runs on pushes to `master`.
+Only `02-tag-sync` (push to `master`), `01-ci` and `nix` (pull requests), `07-weekly-audit` (schedule) and manual dispatches start a run. `nix` also runs on pushes to `master`.
 
 ## `01-ci` jobs
 
@@ -24,6 +25,11 @@ Only `02-tag-sync` (push to `master`), `01-ci` and `nix` (pull requests) and man
 | `test`       | `pnpm test:ci`                                      | Linux, Windows |
 | `go`         | golangci-lint (Linux only), `go test ./...`         | Linux, Windows |
 | `build`      | `pnpm build:server`, then checks generated Go files | Linux          |
+| `result`     | Checks the result of the six jobs above             | Linux          |
+
+`security` never gates the other jobs, but it counts in `result`: a known high advisory turns `CI result` red and blocks the tag until it is fixed. `07-weekly-audit` runs the same scan every Monday, to report a new advisory even when the code does not change.
+
+**CI result** is the only status check to require in the branch rules of `master`. It fails if one of these jobs fails, is cancelled or is skipped. The `nix` workflow is separate and does not count in it.
 
 ## Release modes
 

@@ -302,13 +302,7 @@ const MenuList: React.FC<MenuListProps> = ({
     >
       {items.map((item) => {
         if (item.divider) {
-          return (
-            <div
-              key={item.id}
-              className="my-1 border-t border-line"
-              role="separator"
-            />
-          );
+          return <hr key={item.id} className="my-1 border-line" />;
         }
 
         const isOpen = isSubmenuOpen(item.id);
@@ -318,7 +312,7 @@ const MenuList: React.FC<MenuListProps> = ({
         return (
           <div
             key={item.id}
-            className={`relative flex min-h-[calc(var(--row-height)+4px)] items-center rounded-field px-2.5 text-sm outline-hidden focus:outline-hidden ${isActive ? "bg-primary" : ""} ${item.disabled ? "cursor-not-allowed text-content-faint" : isActive ? "cursor-pointer text-primary-content" : "cursor-pointer text-base-content"}`}
+            className={`relative flex min-h-[calc(var(--row-height)+4px)] items-center rounded-field px-2.5 text-sm outline-hidden focus:outline-hidden ${isActive ? "bg-primary text-primary-content" : "text-base-content"} ${item.disabled ? "cursor-not-allowed text-content-faint!" : "cursor-pointer"}`}
             role="menuitem"
             aria-haspopup={!!item.items}
             aria-expanded={item.items ? isOpen : undefined}

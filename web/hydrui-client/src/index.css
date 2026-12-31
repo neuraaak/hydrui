@@ -35,11 +35,6 @@
 @utility input {
   background-color: var(--color-base-300);
   --input-color: var(--color-edge);
-
-  &:focus,
-  &:focus-within {
-    --input-color: var(--color-primary-edge);
-  }
 }
 
 @utility select {
@@ -48,21 +43,11 @@
   overflow-clip-margin: content-box;
   background-color: var(--color-base-300);
   --input-color: var(--color-edge);
-
-  &:focus,
-  &:focus-within {
-    --input-color: var(--color-primary-edge);
-  }
 }
 
 @utility textarea {
   background-color: var(--color-base-300);
   --input-color: var(--color-edge);
-
-  &:focus,
-  &:focus-within {
-    --input-color: var(--color-primary-edge);
-  }
 }
 
 @utility tab {
@@ -81,8 +66,14 @@
   background-color: var(--color-track);
   color: var(--color-white);
   vertical-align: middle;
+}
 
-  &:checked {
+@layer utilities {
+  :is(.input, .select, .textarea):is(:focus, :focus-within) {
+    --input-color: var(--color-primary-edge);
+  }
+
+  .toggle:checked {
     background-color: var(--color-primary);
   }
 }

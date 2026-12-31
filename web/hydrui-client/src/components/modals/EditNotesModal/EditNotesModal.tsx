@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { MinusIcon, SquarePenIcon, XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -199,7 +200,7 @@ const EditNotesModal: React.FC<EditNotesModalProps> = ({ file, onClose }) => {
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-50">
-        <div className="modal-backdrop" onClick={handleClose} />
+        <ModalBackdrop onClick={handleClose} />
 
         <div className="modal-box flex h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col p-0">
           {/* Header */}

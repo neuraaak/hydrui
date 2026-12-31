@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { FocusTrap } from "focus-trap-react";
 import React from "react";
 
@@ -28,7 +29,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-60 overflow-y-auto">
-        <div className="modal-backdrop" onClick={onCancel} />
+        <ModalBackdrop onClick={onCancel} />
 
         <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-md overflow-visible p-0">
           {/* Header */}

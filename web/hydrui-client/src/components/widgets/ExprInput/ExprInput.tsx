@@ -281,10 +281,10 @@ const ExprInput: React.FC<ExprInputProps> = ({
                 <div className="mb-2 h-25 overflow-y-auto rounded-field bg-base-200 p-2">
                   {Object.entries(savedExpressions).length > 0 ? (
                     Object.entries(savedExpressions).map(
-                      ([name, expression], index) => (
+                      ([name, expression]) => (
                         <div
                           className="flex w-full overflow-x-hidden rounded-field p-1 text-left text-sm break-keep text-ellipsis hover:bg-base-100"
-                          key={index}
+                          key={name}
                         >
                           <button
                             className="grow text-left"

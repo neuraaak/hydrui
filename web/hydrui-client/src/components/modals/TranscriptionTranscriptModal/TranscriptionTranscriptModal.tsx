@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -214,7 +215,7 @@ const TranscriptModalContent: React.FC<TranscriptModalContentProps> = ({
         onTouchEnd={stopPropagation}
         onWheel={stopPropagation}
       >
-        <div className="modal-backdrop" onClick={close} />
+        <ModalBackdrop onClick={close} />
         <div
           className="modal-box flex h-[min(54rem,calc(100vh-2rem))] w-[calc(100%-2rem)] max-w-[76rem] flex-col overflow-hidden border border-edge p-0"
           role="dialog"

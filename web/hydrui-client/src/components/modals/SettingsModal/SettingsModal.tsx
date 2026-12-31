@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import {
   DatabaseIcon,
   DownloadIcon,
@@ -78,7 +79,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-50">
         {/* Backdrop */}
-        <div className="modal-backdrop" onClick={onClose} />
+        <ModalBackdrop onClick={onClose} />
 
         {/* Modal */}
         <div className="modal-box grid h-[min(680px,calc(100dvh-2rem))] w-[calc(100%-2rem)] max-w-[900px] grid-cols-[200px_1fr] grid-rows-[auto_1fr_auto] overflow-hidden border border-edge p-0 shadow-popup max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:grid-cols-[1fr_auto] max-sm:grid-rows-[auto_auto_1fr_auto] max-sm:rounded-none max-sm:border-none">
@@ -596,10 +597,7 @@ function EagerLoadPagesSettings(): React.JSX.Element {
           </p>
         </div>
       ) : (
-        <ul
-          className="flex max-h-[200px] min-h-[100px] flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1"
-          role="list"
-        >
+        <ul className="flex max-h-[200px] min-h-[100px] flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1">
           {savedKeys.map((key) => {
             let label = pageNames.get(key) ?? key;
             if (

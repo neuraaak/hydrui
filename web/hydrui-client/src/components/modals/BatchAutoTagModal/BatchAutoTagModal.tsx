@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -192,7 +193,7 @@ const BatchAutoTagModal: React.FC<BatchAutoTagModalProps> = ({
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-50 overflow-y-auto">
-        <div className="modal-backdrop" onClick={onClose} />
+        <ModalBackdrop onClick={onClose} />
 
         <div className="modal-box my-4 flex max-h-none w-[calc(100%-2rem)] max-w-4xl flex-col overflow-visible p-0">
           {/* Header */}

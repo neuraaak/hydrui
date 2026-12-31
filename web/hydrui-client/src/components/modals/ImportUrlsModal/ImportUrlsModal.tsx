@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { MinusIcon, XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -174,7 +175,7 @@ const ImportUrlsModal: React.FC<ImportUrlModalProps> = ({
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-50 overflow-y-auto">
-        <div className="modal-backdrop" onClick={onClose} />
+        <ModalBackdrop onClick={onClose} />
 
         <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-4xl overflow-visible p-0">
           {/* Header */}
@@ -192,10 +193,14 @@ const ImportUrlsModal: React.FC<ImportUrlModalProps> = ({
           <div>
             {/* URL input */}
             <div className="flex flex-col gap-4 p-4">
-              <label className="mb-2 block text-sm font-medium text-content-soft">
+              <label
+                htmlFor="import-urls"
+                className="mb-2 block text-sm font-medium text-content-soft"
+              >
                 URLs (one per line)
               </label>
               <textarea
+                id="import-urls"
                 className="textarea h-32 w-full"
                 placeholder="Enter URLs here..."
                 onChange={(e) => handleUrlInput(e.target.value)}

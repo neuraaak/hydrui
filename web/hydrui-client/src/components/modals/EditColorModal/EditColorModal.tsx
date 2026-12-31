@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useState } from "react";
 
@@ -63,7 +64,7 @@ const EditColorModal: React.FC<EditColorProps> = ({ namespace, onClose }) => {
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-60 overflow-y-auto">
-        <div className="modal-backdrop" onClick={onClose} />
+        <ModalBackdrop onClick={onClose} />
         <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-md overflow-visible p-0">
           {/* Header */}
           <div className="border-b border-base-300 p-4">

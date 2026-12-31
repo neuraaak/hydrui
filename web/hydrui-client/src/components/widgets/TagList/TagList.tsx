@@ -691,9 +691,14 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
         tabIndex={0}
         style={startsGroup ? { marginTop: TAG_GROUP_GAP } : undefined}
       >
-        <div className="grow truncate" onClick={handleClick}>
+        <button
+          type="button"
+          className="grow truncate text-left"
+          tabIndex={-1}
+          onClick={handleClick}
+        >
           <TagLabel tag={tag} selected={selectedTags.includes(tag)} />
-        </div>
+        </button>
         <span
           className={`text-xs ${selectedTags.includes(tag) ? "" : "text-content-muted"}`}
         >

@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 /// <reference types="vite/client" />
 import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
@@ -23,7 +24,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div className="modal-open modal z-50 overflow-y-auto">
         {/* Backdrop */}
-        <div className="modal-backdrop" onClick={onClose} />
+        <ModalBackdrop onClick={onClose} />
 
         {/* Modal */}
         <div className="modal-box w-[calc(100%-2rem)] max-w-lg overflow-hidden">

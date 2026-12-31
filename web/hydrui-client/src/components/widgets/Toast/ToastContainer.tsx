@@ -11,9 +11,8 @@ const ToastContainer: React.FC = () => {
   } = useToastStore();
 
   return (
-    <div
+    <section
       className="fixed top-20 right-6 z-100 flex flex-col gap-2"
-      role="region"
       aria-label="Notifications"
     >
       {toasts.map((toast) => (
@@ -26,7 +25,7 @@ const ToastContainer: React.FC = () => {
           onTimeUpdate={updateToastTime}
         />
       ))}
-    </div>
+    </section>
   );
 };
 

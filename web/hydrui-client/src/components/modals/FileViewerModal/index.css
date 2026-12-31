@@ -75,14 +75,14 @@
   justify-content: center;
   width: 40px;
   height: 64px;
-  color: var(--color-on-accent);
+  color: var(--color-on-solid);
   background-color: var(--color-overlay);
   border-radius: var(--radius-sm);
   z-index: 10;
 }
 
 .file-viewer-modal-nav-button:hover {
-  background-color: #171c25;
+  background-color: #12161f;
 }
 
 .file-viewer-modal-prev-button {

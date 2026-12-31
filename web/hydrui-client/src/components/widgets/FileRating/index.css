@@ -85,7 +85,7 @@
 }
 
 .like-rating-button.disliked {
-  color: var(--color-blue-500);
+  color: var(--color-info);
 }
 
 .incdec-rating-container {

@@ -122,7 +122,7 @@ export const usePreferencesStore = create<PreferencesState>()(
   persist(
     (set) => ({
       // Theme, density and corners of the interface
-      appearance: { theme: "midnight", density: "compact", corners: "subtle" },
+      appearance: { theme: "midnight", density: "normal", corners: "medium" },
 
       // Tag color preferences with defaults
       tagColors: {

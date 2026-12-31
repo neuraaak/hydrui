@@ -1,7 +1,9 @@
 import { PauseIcon, PlayIcon, XMarkIcon } from "@heroicons/react/24/solid";
 import React from "react";
 
+import { SELECTION_ACTIONS_ID } from "@/components/widgets/PageView/SelectionActions";
 import { usePageStore } from "@/store/pageStore";
+import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
 import { formatFileSize } from "@/utils/format";
 
@@ -9,6 +11,10 @@ import "./index.css";
 
 const StatusBar: React.FC = () => {
   const { searchTags, searchStatus } = useSearchStore();
+  const {
+    thumbnailSize,
+    actions: { setThumbnailSize },
+  } = usePreferencesStore();
   const {
     loadedFiles,
     isLoadingFiles,
@@ -156,9 +162,24 @@ const StatusBar: React.FC = () => {
           )}
       </div>
 
+      <div id={SELECTION_ACTIONS_ID} className="selection-actions"></div>
+
       {fileStats.totalSize > 0 && (
-        <div>Total size: {formatFileSize(fileStats.totalSize)}</div>
+        <div className="status-bar-total-size">
+          {formatFileSize(fileStats.totalSize)}
+        </div>
       )}
+      <input
+        type="range"
+        className="status-bar-thumbnail-size"
+        aria-label="Thumbnail size"
+        title="Thumbnail size"
+        min={60}
+        max={400}
+        step={10}
+        value={thumbnailSize}
+        onChange={(e) => setThumbnailSize(Number(e.currentTarget.value))}
+      />
     </div>
   );
 };

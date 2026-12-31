@@ -1,4 +1,9 @@
-import { MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import {
+  FolderIcon,
+  MagnifyingGlassIcon,
+  Square2StackIcon,
+} from "@heroicons/react/24/outline";
+import { XMarkIcon } from "@heroicons/react/24/solid";
 import React, { useEffect, useState } from "react";
 
 import PageView from "@/components/widgets/PageView/PageView";
@@ -226,13 +231,14 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
             onClick={(e) => handleTabClick(index, e)}
             onKeyDown={(e) => handleTabKeyDown(index, e)}
           >
-            {tab.type === "search" && (
+            {tab.type === "search" ? (
               <MagnifyingGlassIcon className="tab-item-icon" />
+            ) : tab.type === "virtual" ? (
+              <Square2StackIcon className="tab-item-icon" />
+            ) : (
+              <FolderIcon className="tab-item-icon" />
             )}
             <span className={tab.closeable ? "tab-item-label" : undefined}>
-              {tab.type === "virtual" && (
-                <span className="tab-virtual-indicator">[V]</span>
-              )}
               {tab.name}
             </span>
             {tab.closeable && (

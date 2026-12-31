@@ -5,6 +5,7 @@ import {
   ArrowTopRightOnSquareIcon,
   ArrowUpTrayIcon,
   ArrowUturnDownIcon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   DocumentIcon,
@@ -54,9 +55,11 @@ import { usePageStore } from "@/store/pageStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
 import { useToastStore } from "@/store/toastStore";
+import { GRID_GAP } from "@/utils/appearance";
 import { isServerMode } from "@/utils/modes";
 
 import { PageSearchBar } from "./PageSearchBar";
+import SelectionActions from "./SelectionActions";
 import { Thumbnail } from "./Thumbnail";
 import "./index.css";
 import {
@@ -71,7 +74,6 @@ import {
 // render view. This combats scroll jank at the cost of making rendering more
 // expensive.
 const SCROLL_SLACK = 200;
-const GAP_SIZE = 16;
 
 // Referentially stable empty array.
 const EMPTY_ARRAY: never[] = [];
@@ -110,8 +112,13 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     pageType,
   } = usePageStore();
 
-  const { thumbnailSize, useVirtualViewport, allowTokenPassing } =
-    usePreferencesStore();
+  const {
+    thumbnailSize,
+    useVirtualViewport,
+    allowTokenPassing,
+    appearance: { density },
+  } = usePreferencesStore();
+  const gapSize = GRID_GAP[density];
 
   const {
     actions: { addToast, removeToast, updateToastProgress },
@@ -382,7 +389,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       selectionIndex,
       columns: gridDimensions.cols,
       itemSize: thumbnailSize,
-      gapSize: GAP_SIZE,
+      gapSize,
       scrollTop: grid.scrollTop,
       viewportHeight: grid.clientHeight,
     });
@@ -392,7 +399,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         ? currentOverflow
         : nextOverflow,
     );
-  }, [gridDimensions.cols, selectionIndex, thumbnailSize]);
+  }, [gapSize, gridDimensions.cols, selectionIndex, thumbnailSize]);
 
   const scrollToSelectionEdge = useCallback(
     (edge: "top" | "bottom") => {
@@ -405,7 +412,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           selectionIndex,
           columns: gridDimensions.cols,
           itemSize: thumbnailSize,
-          gapSize: GAP_SIZE,
+          gapSize,
         },
         grid.clientHeight,
       );
@@ -423,6 +430,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       }
     },
     [
+      gapSize,
       gridDimensions.cols,
       selectionIndex,
       thumbnailSize,
@@ -448,9 +456,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           Math.ceil(
             (-SCROLL_SLACK +
               gridRef.current.scrollTop -
-              GAP_SIZE -
+              gapSize -
               actualItemHeight) /
-              (actualItemHeight + GAP_SIZE),
+              (actualItemHeight + gapSize),
           ),
         ),
       );
@@ -462,8 +470,8 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
             (SCROLL_SLACK +
               gridRef.current.scrollTop +
               gridRef.current.parentElement!.clientHeight -
-              GAP_SIZE) /
-              (actualItemHeight + GAP_SIZE),
+              gapSize) /
+              (actualItemHeight + gapSize),
           ),
         ),
       );
@@ -471,7 +479,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       const bottomRows = maxRow - lastRow;
       const firstIndex = firstRow * cols;
       const lastIndex = Math.min((lastRow + 1) * cols, filesLength);
-      const viewHeight = rows * (thumbnailSize + GAP_SIZE) + GAP_SIZE;
+      const viewHeight = rows * (thumbnailSize + gapSize) + gapSize;
       setRenderView((currentView) => {
         if (
           currentView.firstIndex === firstIndex &&
@@ -491,14 +499,14 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         };
       });
     },
-    [useVirtualViewport],
+    [gapSize, useVirtualViewport],
   );
 
   useLayoutEffect(() => {
     const calculateDimensions = () => {
       if (!gridRef.current) return;
-      const width = gridRef.current.clientWidth - 32; // Account for container padding
-      const cols = Math.max(1, Math.floor(width / (thumbnailSize + GAP_SIZE)));
+      const width = gridRef.current.clientWidth - 2 * gapSize; // Account for container padding
+      const cols = Math.max(1, Math.floor(width / (thumbnailSize + gapSize)));
       const rows = Math.ceil(fileIds.length / cols);
       setGridDimensions({ cols, rows });
       handleRecalculateRenderView(
@@ -531,6 +539,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     };
   }, [
     fileIds.length,
+    gapSize,
     handleRecalculateRenderView,
     thumbnailSize,
     updateSelectionOverflow,
@@ -711,21 +720,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
 
     if (event.ctrlKey || event.metaKey) {
       // Toggle selection with Ctrl/Cmd
-      if (isFileSelected(fileId)) {
-        setSelectedFiles(
-          pageKey,
-          selectedFiles.filter((id) => id !== fileId),
-          { offerRestore: false },
-        );
-        if (activeFileId === fileId) {
-          setActiveFileId(pageKey, null);
-        }
-      } else {
-        addSelectedFiles(pageKey, [fileId]);
-        if (!activeFileId) {
-          setActiveFileId(pageKey, fileId);
-        }
-      }
+      toggleFileSelection(fileId);
     } else if (event.shiftKey && selectedFiles.length > 0 && activeFileId) {
       // Select range with Shift
       const currentIndex = fileIdToIndex.get(fileId);
@@ -760,6 +755,24 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     showContextMenu(event, viewMenuWithUtilityItems);
   };
 
+  const toggleFileSelection = (fileId: number) => {
+    if (isFileSelected(fileId)) {
+      setSelectedFiles(
+        pageKey,
+        selectedFiles.filter((id) => id !== fileId),
+        { offerRestore: false },
+      );
+      if (activeFileId === fileId) {
+        setActiveFileId(pageKey, null);
+      }
+    } else {
+      addSelectedFiles(pageKey, [fileId]);
+      if (!activeFileId) {
+        setActiveFileId(pageKey, fileId);
+      }
+    }
+  };
+
   const handleFileContextMenu = (event: React.MouseEvent, fileId: number) => {
     event.preventDefault();
     event.stopPropagation();
@@ -781,7 +794,18 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     );
 
     // Show context menu
-    showContextMenu(event, [
+    showContextMenu(
+      event,
+      getFileMenuItems(fileId, selectedFiles, selectedFileMetadata),
+    );
+  };
+
+  const getFileMenuItems = (
+    fileId: number,
+    selectedFiles: number[],
+    selectedFileMetadata: FileMetadata[],
+  ): MenuItem[] => {
+    return [
       {
         id: "open-new-tab",
         label: "Open in New Tab",
@@ -1299,7 +1323,26 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         label: "",
       },
       ...viewMenuItems,
-    ]);
+    ];
+  };
+
+  // File that the actions on the whole selection start from
+  const primaryFileId =
+    activeFileId && isFileSelected(activeFileId)
+      ? activeFileId
+      : selectedFiles[0];
+
+  const runSelectionAction = (id: string) => {
+    if (primaryFileId === undefined) return;
+    const items = getFileMenuItems(
+      primaryFileId,
+      selectedFiles,
+      loadedFiles.filter((f) => isFileSelected(f.file_id)),
+    );
+    items
+      .flatMap((item) => [item, ...(item.items ?? [])])
+      .find((item) => item.id === id)
+      ?.onClick?.();
   };
 
   const longPressHandlers = useLongPress((event) => {
@@ -1542,8 +1585,8 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         Math.max(
           0,
           Math.ceil(
-            (selectionRect.top - GAP_SIZE - thumbnailSize) /
-              (thumbnailSize + GAP_SIZE),
+            (selectionRect.top - gapSize - thumbnailSize) /
+              (thumbnailSize + gapSize),
           ),
         ),
       );
@@ -1552,14 +1595,14 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         Math.max(
           0,
           Math.floor(
-            (selectionRect.top + selectionRect.height - GAP_SIZE) /
-              (thumbnailSize + GAP_SIZE),
+            (selectionRect.top + selectionRect.height - gapSize) /
+              (thumbnailSize + gapSize),
           ),
         ),
       );
-      const gridWidth = grid.clientWidth - GAP_SIZE * 2;
+      const gridWidth = grid.clientWidth - gapSize * 2;
       const extraWidth =
-        gridWidth - cols * thumbnailSize - (cols - 1) * GAP_SIZE;
+        gridWidth - cols * thumbnailSize - (cols - 1) * gapSize;
       const horizontalGutter = extraWidth / cols / 2;
       const firstFileIndex = firstRow * cols;
       const lastFileIndex = Math.min((lastRow + 1) * cols, fileIds.length);
@@ -1572,11 +1615,10 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         const row = Math.floor(i / cols);
         const col = i % cols;
         const fileLeft =
-          GAP_SIZE +
+          gapSize +
           horizontalGutter +
-          col *
-            (thumbnailSize + horizontalGutter + GAP_SIZE + horizontalGutter);
-        const fileTop = GAP_SIZE + row * (thumbnailSize + GAP_SIZE);
+          col * (thumbnailSize + horizontalGutter + gapSize + horizontalGutter);
+        const fileTop = gapSize + row * (thumbnailSize + gapSize);
         const fileRight = fileLeft + thumbnailSize;
         const fileBottom = fileTop + thumbnailSize;
         const intersects = !(
@@ -1635,6 +1677,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       activeFileByPage,
       selectedFilesByPage,
       gridDimensions,
+      gapSize,
       thumbnailSize,
     ],
   );
@@ -1685,7 +1728,8 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           className="files-grid"
           style={{
             gridTemplateColumns: `repeat(${gridDimensions.cols}, minmax(${thumbnailSize}px, 1fr))`,
-            gap: `${GAP_SIZE}px`,
+            gap: `${gapSize}px`,
+            padding: `${gapSize}px`,
             cursor: isDragging ? "crosshair" : undefined,
           }}
           onMouseDown={handleMouseDown}
@@ -1795,7 +1839,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                     height: `${thumbnailSize}px`,
                     marginTop:
                       useVirtualViewport && i < gridDimensions.cols
-                        ? renderView.topRows * (thumbnailSize + GAP_SIZE)
+                        ? renderView.topRows * (thumbnailSize + gapSize)
                         : 0,
                   }}
                   onClick={(e) => handleFileClick(fileId, e)}
@@ -1814,7 +1858,25 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                   aria-label={`File ${fileId}`}
                   {...longPressHandlers}
                 >
-                  <Thumbnail fileId={fileId} className="thumbnail-wrapper" />
+                  <Thumbnail
+                    fileId={fileId}
+                    fileData={loadedFiles[fileIndex]}
+                    className="thumbnail-wrapper"
+                  />
+                  <button
+                    type="button"
+                    className="file-item-checkbox"
+                    tabIndex={-1}
+                    aria-label={`${isSelected ? "Deselect" : "Select"} file ${fileId}`}
+                    aria-pressed={isSelected}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFileSelection(fileId);
+                    }}
+                    onDoubleClick={(e) => e.stopPropagation()}
+                  >
+                    <CheckIcon />
+                  </button>
                 </div>
               );
             })
@@ -1823,7 +1885,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
             style={{
               pointerEvents: "none",
               paddingBottom: useVirtualViewport
-                ? renderView.bottomRows * (thumbnailSize + GAP_SIZE)
+                ? renderView.bottomRows * (thumbnailSize + gapSize)
                 : 0,
             }}
           ></div>
@@ -1856,6 +1918,23 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         )}
       </div>
 
+      {primaryFileId !== undefined && (
+        <SelectionActions
+          count={selectedFiles.length}
+          archived={selectedFiles.every(
+            (id) =>
+              loadedFiles[fileIdToIndex.get(id) ?? -1]?.is_inbox === false,
+          )}
+          onOpen={() => handleFileDoubleClick(primaryFileId)}
+          onAction={runSelectionAction}
+          onMore={(event) => handleFileContextMenu(event, primaryFileId)}
+          onClear={() => {
+            clearSelectedFiles(pageKey);
+            setActiveFileId(pageKey, null);
+          }}
+        />
+      )}
+
       {modalIndex !== -1 && fileIds[modalIndex] && (
         <FileViewerModal
           fileId={fileIds[modalIndex]}
@@ -1865,6 +1944,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           onNext={handleModalNext}
           hasPrevious={modalHasPrevious}
           hasNext={modalHasNext}
+          position={`${modalIndex + 1} of ${fileIds.length}`}
         />
       )}
 

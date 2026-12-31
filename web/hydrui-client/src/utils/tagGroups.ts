@@ -1,0 +1,72 @@
+// Namespaces shown first in tag lists. Other namespaces follow alphabetically.
+const FIRST_NAMESPACES = ["creator", "character", "series", "person", "studio"];
+
+// Namespaces shown last, after the tags without a namespace.
+const LAST_NAMESPACES = ["meta", "rating"];
+
+export function getNamespace(tag: string): string {
+  return tag.substring(0, Math.max(0, tag.indexOf(":")));
+}
+
+function getRank(namespace: string): number {
+  const first = FIRST_NAMESPACES.indexOf(namespace);
+  if (first !== -1) return first;
+  const last = LAST_NAMESPACES.indexOf(namespace);
+  if (last !== -1) return FIRST_NAMESPACES.length + 2 + last;
+  return FIRST_NAMESPACES.length + (namespace === "" ? 1 : 0);
+}
+
+// Puts the tags of a namespace together, and keeps their order inside of it.
+export function groupByNamespace<T extends { value: string }>(tags: T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const tag of tags) {
+    const namespace = getNamespace(tag.value);
+    const group = groups.get(namespace);
+    if (group) {
+      group.push(tag);
+    } else {
+      groups.set(namespace, [tag]);
+    }
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => getRank(a) - getRank(b) || a.localeCompare(b))
+    .flatMap(([, group]) => group);
+}
+
+// Returns the top position of every row, and the total height as last item.
+// Every namespace after the first one is preceded by a gap.
+export function getRowOffsets(
+  tags: { value: string }[],
+  rowHeight: number,
+  groupGap: number,
+): number[] {
+  const offsets: number[] = [];
+  let top = 0;
+  let previousNamespace: string | undefined;
+  for (const { value } of tags) {
+    const namespace = getNamespace(value);
+    if (previousNamespace !== undefined && namespace !== previousNamespace) {
+      top += groupGap;
+    }
+    offsets.push(top);
+    top += rowHeight;
+    previousNamespace = namespace;
+  }
+  offsets.push(top);
+  return offsets;
+}
+
+// Returns the number of offsets that are lower than the position.
+export function countOffsetsBelow(offsets: number[], position: number): number {
+  let low = 0;
+  let high = offsets.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (offsets[middle]! < position) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
+}

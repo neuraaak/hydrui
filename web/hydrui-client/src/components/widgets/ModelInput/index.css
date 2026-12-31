@@ -52,6 +52,7 @@
 
 .model-input-suggestion-item.selected {
   background-color: var(--color-blue-600);
+  color: var(--color-on-accent);
 }
 
 .model-input-suggestion-note {

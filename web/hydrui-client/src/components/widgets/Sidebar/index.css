@@ -5,12 +5,17 @@
 }
 
 .sidebar-divider {
-  height: 12px;
-  border-top: 1px solid var(--color-gray-700);
-  border-bottom: 1px solid var(--color-gray-700);
+  height: var(--gutter);
+  flex-shrink: 0;
   cursor: ns-resize;
 }
 
-.sidebar-divider:hover {
-  background-color: var(--color-gray-700);
+.sidebar-divider-handle {
+  display: block;
+  height: 100%;
+  opacity: 0;
+}
+
+.sidebar-divider-handle:hover {
+  opacity: 1;
 }

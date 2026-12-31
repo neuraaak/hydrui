@@ -99,9 +99,10 @@ const MenuBarItem: React.FC<MenuBarItemProps> = ({
 
 interface MenuBarProps {
   menus: MenuBarMenu[];
+  children?: React.ReactNode;
 }
 
-const MenuBar: React.FC<MenuBarProps> = ({ menus }) => {
+const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
   const {
     isOpen: isContextMenuOpen,
     actions: { closeMenu },
@@ -198,6 +199,9 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus }) => {
 
   return (
     <div className="menu-bar">
+      <svg className="menu-bar-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l5.5 5.5a8 7.5 0 1 1-11 0z" />
+      </svg>
       {menus.map((menu, index) => (
         <MenuBarItem
           data-menu-item={index}
@@ -209,6 +213,7 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus }) => {
           onClick={() => handleMenuClick(index)}
         />
       ))}
+      {children && <div className="menu-bar-actions">{children}</div>}
     </div>
   );
 };

@@ -2,6 +2,7 @@ import {
   ArrowLeftEndOnRectangleIcon,
   Cog6ToothIcon,
   InformationCircleIcon,
+  ViewColumnsIcon,
 } from "@heroicons/react/24/outline";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
@@ -32,7 +33,10 @@ const MainScreen = () => {
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showDemoModal, setShowDemoModal] = useState(isDemoMode);
   const [sidebarWidth, setSidebarWidth] = useState({
-    hidden: useUIStateStore.getState().sidebarHidden,
+    // The side panel covers the files on a phone, so it starts closed there.
+    hidden:
+      useUIStateStore.getState().sidebarHidden ||
+      window.matchMedia("(max-width: 640px)").matches,
     percent: useUIStateStore.getState().sidebarWidthPercent,
     pixels: 0,
     lastX: -1,
@@ -181,7 +185,27 @@ const MainScreen = () => {
 
   return (
     <div className="main-screen" ref={mainRef}>
-      <MenuBar menus={menus} />
+      <MenuBar menus={menus}>
+        <button
+          type="button"
+          className="menu-bar-action"
+          aria-label="Side panel"
+          title={sidebarWidth.hidden ? "Show side panel" : "Hide side panel"}
+          aria-pressed={!sidebarWidth.hidden}
+          onClick={handleDoubleClick}
+        >
+          <ViewColumnsIcon />
+        </button>
+        <button
+          type="button"
+          className="menu-bar-action"
+          aria-label="Settings"
+          title="Settings"
+          onClick={() => setShowSettingsModal(true)}
+        >
+          <Cog6ToothIcon />
+        </button>
+      </MenuBar>
       <div className="main-screen-content">
         {sidebarWidth.hidden ? undefined : (
           <div

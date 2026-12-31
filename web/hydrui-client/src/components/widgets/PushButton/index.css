@@ -1,10 +1,14 @@
 .push-button {
-  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.875rem;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
   border-radius: var(--radius-md);
   color: var(--color-white);
   cursor: pointer;
+  min-height: var(--control-height);
 }
 
 .push-button:disabled {
@@ -13,7 +17,7 @@
 
 .push-button.primary {
   background-color: var(--color-blue-600);
-  color: var(--color-white);
+  color: var(--color-on-accent);
 }
 
 .push-button.primary:hover {
@@ -30,12 +34,12 @@
 }
 
 .push-button.secondary {
-  background-color: var(--color-gray-600);
+  background-color: var(--color-gray-700);
   color: var(--color-white);
 }
 
 .push-button.secondary:hover {
-  background-color: var(--color-gray-700);
+  background-color: var(--color-hover);
 }
 
 .push-button.secondary:disabled {
@@ -45,7 +49,7 @@
 
 .push-button.danger {
   background-color: var(--color-red-600);
-  color: var(--color-white);
+  color: var(--color-on-accent);
 }
 
 .push-button.danger:disabled {

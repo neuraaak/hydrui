@@ -18,7 +18,17 @@ import {
 import { getFileDomains, getFileTimeImported } from "./fileMetadata";
 import "./index.css";
 
-const FilePreview: React.FC = () => {
+interface FilePreviewProps {
+  // Shows this file instead of the active one.
+  fileId?: number;
+  // Shows only the metadata and the ratings.
+  detailsOnly?: boolean;
+}
+
+const FilePreview: React.FC<FilePreviewProps> = ({
+  fileId,
+  detailsOnly = false,
+}) => {
   const {
     activePageKey,
     activeFileByPage,
@@ -31,9 +41,8 @@ const FilePreview: React.FC = () => {
   const [updatingServices, setUpdatingServices] = useState<Set<string>>(
     new Set(),
   );
-  const activeFileId = activePageKey
-    ? activeFileByPage[activePageKey]
-    : undefined;
+  const activeFileId =
+    fileId ?? (activePageKey ? activeFileByPage[activePageKey] : undefined);
   const activeFileIndex = activeFileId
     ? (fileIdToIndex.get(activeFileId) ?? -1)
     : -1;
@@ -115,51 +124,53 @@ const FilePreview: React.FC = () => {
 
   return (
     <div className="file-preview-container">
-      <div className="file-preview-viewer">
-        <FileViewer
-          fileId={activeFileId}
-          fileData={fileData}
-          autoActivate={false}
-          isPreview={true}
-        />
+      {!detailsOnly && (
+        <div className="file-preview-viewer">
+          <FileViewer
+            fileId={activeFileId}
+            fileData={fileData}
+            autoActivate={false}
+            isPreview={true}
+          />
 
-        {/* Error overlay */}
-        {hasError && (
-          <div className="file-preview-error-overlay">
-            <div className="file-preview-error-message">
-              Failed to load file
+          {/* Error overlay */}
+          {hasError && (
+            <div className="file-preview-error-overlay">
+              <div className="file-preview-error-message">
+                Failed to load file
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <div className="file-preview-metadata">
         <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Dimensions:</span>
+          <span className="file-preview-metadata-label">Dimensions</span>
           <span className="file-preview-metadata-value">
             {fileData.width} × {fileData.height}
           </span>
         </div>
         <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Size:</span>
+          <span className="file-preview-metadata-label">Size</span>
           <span className="file-preview-metadata-value">
             {formatFileSize(fileData.size)}
           </span>
         </div>
         <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Type:</span>
+          <span className="file-preview-metadata-label">Type</span>
           <span className="file-preview-metadata-value">{fileData.mime}</span>
         </div>
         {fileData.duration && (
           <div className="file-preview-metadata-row">
-            <span className="file-preview-metadata-label">Duration:</span>
+            <span className="file-preview-metadata-label">Duration</span>
             <span className="file-preview-metadata-value">
               {formatDuration(Math.ceil(fileData.duration / 1000))}
             </span>
           </div>
         )}
         <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Status:</span>
+          <span className="file-preview-metadata-label">Status</span>
           <span className="file-preview-metadata-value">
             {fileData.is_deleted
               ? "Deleted"
@@ -172,7 +183,7 @@ const FilePreview: React.FC = () => {
         </div>
         {domains.length > 0 && (
           <div className="file-preview-metadata-row">
-            <span className="file-preview-metadata-label">Domains:</span>
+            <span className="file-preview-metadata-label">Domains</span>
             <span className="file-preview-metadata-value">
               {domains.map((domain, index) => {
                 const formattedTime =
@@ -217,7 +228,7 @@ const FilePreview: React.FC = () => {
           }
           return (
             <div className="file-preview-metadata-row" key={label}>
-              <span className="file-preview-metadata-label">{label}:</span>
+              <span className="file-preview-metadata-label">{label}</span>
               <span
                 className="file-preview-metadata-value"
                 title={formatTimestampFull(timestamp) || undefined}
@@ -232,7 +243,6 @@ const FilePreview: React.FC = () => {
         {ratings.length > 0 && (
           <>
             <div className="file-preview-ratings-divider"></div>
-            <h3 className="file-preview-ratings-title">Ratings</h3>
             <div className="file-preview-ratings-list">
               {ratings.map((rating) => (
                 <div
@@ -240,7 +250,7 @@ const FilePreview: React.FC = () => {
                   key={rating.serviceKey}
                 >
                   <span className="file-preview-rating-label">
-                    Rating for {rating.serviceName}:
+                    {rating.serviceName}
                   </span>
 
                   <FileRating

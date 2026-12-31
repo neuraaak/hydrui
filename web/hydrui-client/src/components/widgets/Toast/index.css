@@ -13,9 +13,10 @@
   overflow: hidden;
   width: 20rem;
   padding: 1rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   border-width: 1px;
   background-color: var(--color-gray-800);
+  box-shadow: var(--shadow-popup);
 }
 
 .toast-error {

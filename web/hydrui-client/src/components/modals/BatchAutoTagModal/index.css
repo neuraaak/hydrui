@@ -22,7 +22,7 @@
 .batch-autotag-modal-content {
   position: relative;
   background-color: var(--color-gray-800);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -112,7 +112,7 @@
   padding: 0.5rem;
   background-color: var(--color-gray-700);
   border: 1px solid var(--color-gray-600);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   color: var(--color-white);
   font-size: 0.875rem;
 }
@@ -122,7 +122,7 @@
   padding: 0.5rem;
   background-color: var(--color-gray-700);
   border: 1px solid var(--color-gray-600);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   color: var(--color-white);
   font-size: 0.875rem;
 }

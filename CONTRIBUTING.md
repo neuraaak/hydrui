@@ -26,7 +26,7 @@ The pre-commit hooks are optional: [`.hooks/hooks-usage.md`](.hooks/hooks-usage.
 - **Server**: run `pnpm go:lint` and `pnpm go:test`.
 - **Bug fix**: add a regression test.
 - **Dependencies**: run `pnpm deps:audit` and `pnpm generate:license`, and update `hash` in `nix/overlay/hydrui-www.nix`.
-- **Deployment**: `nix flake check` tests the Compose, Kubernetes and NixOS files. The CI runs it on every pull request.
+- **Deployment**: `nix flake check` tests the Compose, Kubernetes and NixOS files. The CI does not run it, so run it yourself after changing `deploy/` or `nix/`.
 
 [`docs/architecture.md`](docs/architecture.md) describes the code, and lists the `hydrui` identifiers that must keep their name.
 

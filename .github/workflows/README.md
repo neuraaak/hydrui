@@ -8,12 +8,11 @@ Numbered workflows, one responsibility each, numbered by dependency order. The c
 02-tag-sync      ← CI gate → immutable vX.Y.Z tag + GitHub release → dispatches 03
 03-publish       ← separate run: validates, then binaries and container image
 07-weekly-audit  ← dependency audit every Monday, outside the cascade
-nix              ← flake checks, outside the chain
 ```
 
 There is no `04-docs`: the documentation is read on GitHub, in `docs/`.
 
-Only `02-tag-sync` (push to `main`), `01-ci` (pull requests), `nix` (both), `07-weekly-audit` (schedule) and manual dispatches start a run. `03-publish` is dispatched by `02`. `00-install-deps` is `workflow_call` only.
+Only `02-tag-sync` (push to `main`), `01-ci` (pull requests), `07-weekly-audit` (schedule) and manual dispatches start a run. `03-publish` is dispatched by `02`. `00-install-deps` is `workflow_call` only.
 
 ## `01-ci` jobs
 
@@ -30,7 +29,7 @@ Only `02-tag-sync` (push to `main`), `01-ci` (pull requests), `nix` (both), `07-
 
 The other jobs never wait for `security`, but it counts in `result`: a known high advisory turns `CI result` red and blocks the tag until it is fixed. `07-weekly-audit` runs the same scan every Monday, to report a new advisory even when the code does not change.
 
-**CI result** is the only status check to require in the branch rules of `main`. It fails if a blocking job fails, is cancelled or is skipped. The `nix` workflow is separate and does not count in it.
+**CI result** is the only status check to require in the branch rules of `main`. It fails if a blocking job fails, is cancelled or is skipped. The Nix, Helm and Compose files are not tested here: run `nix flake check` after changing them.
 
 ## Test matrix
 

@@ -84,7 +84,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                 </p>
 
                 <p>
-                  Based on{" "}
+                  A fork of{" "}
                   <a
                     href={ORIGINAL_PROJECT_URL}
                     rel="noreferrer"

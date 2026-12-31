@@ -1,6 +1,6 @@
 # Agent guide
 
-Tucana is a React client and a Go server for the hydrus network, based on [hydrui/hydrui](https://github.com/hydrui/hydrui). `docs/architecture.md` describes the code. The root `README.md` describes the stack, setup and commands. Where a page and the code disagree, the code is right: correct the page in the same change.
+Tucana is a React client and a Go server for the hydrus network, a fork of [hydrui/hydrui](https://github.com/hydrui/hydrui). `docs/architecture.md` describes the code. The root `README.md` describes the stack, setup and commands. Where a page and the code disagree, the code is right: correct the page in the same change.
 
 ## Toolchain
 

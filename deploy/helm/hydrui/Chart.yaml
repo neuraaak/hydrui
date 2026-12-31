@@ -1,6 +1,6 @@
 apiVersion: v2
 name: hydrui
-description: A Helm chart for Tucana - A web-based UI for Hydrus Network
+description: A Helm chart for Tucana - A Hydrui fork, a web-based UI for Hydrus Network
 type: application
 version: 0.1.0
 appVersion: latest

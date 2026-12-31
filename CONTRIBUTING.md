@@ -2,7 +2,7 @@
 
 All contributors must open a **pull request** targeting `main`, including for documentation changes. Only the repository owner may commit or push directly to `main`.
 
-Tucana is based on [Hydrui](https://github.com/hydrui/hydrui). A problem that also exists there is better reported to that project, so that both get the fix.
+Tucana is a fork of [Hydrui](https://github.com/hydrui/hydrui). A problem that also exists there is better reported to that project, so that both get the fix.
 
 ## Start a change
 

@@ -17,4 +17,4 @@
 - [Contributing](../CONTRIBUTING.md): setup, checks and pull requests.
 - [CI and releases](../.github/workflows/README.md): the workflow chain and how to publish a version.
 
-The usage pages are adapted from the documentation of [Hydrui](https://github.com/hydrui/hydrui), the project that Tucana is based on.
+The usage pages are adapted from the documentation of [Hydrui](https://github.com/hydrui/hydrui), the project that Tucana is a fork of.

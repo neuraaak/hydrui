@@ -1,10 +1,10 @@
-# Tucana
+# Tucana - A Hydrui fork
 
 ![Tucana icon: a faceted water drop with the head of a toucan](docs/assets/icon-192x192.webp)
 
 A web interface for [the hydrus network](https://hydrusnetwork.github.io/hydrus/), a powerful media organizer.
 
-> Tucana is based on **[Hydrui](https://github.com/hydrui/hydrui)**, created by [jchv](https://github.com/jchv) and the Hydrui contributors. They wrote most of the application. Tucana adapts its interface, tooling and features to my own needs, and is not affiliated with or endorsed by the original project.
+> Tucana is a fork of **[Hydrui](https://github.com/hydrui/hydrui)**, created by [jchv](https://github.com/jchv) and the Hydrui contributors. They wrote most of the application. Tucana adapts its interface, tooling and features to my own needs, and is not affiliated with or endorsed by the original project.
 >
 > Tucana, the toucan, is a constellation next to Hydrus in the southern sky.
 
@@ -61,7 +61,7 @@ The Go commands need `internal/webdata/client.pack`, which `pnpm generate:pack` 
 
 ## Getting changes from the original project
 
-This repository is no longer a GitHub fork, but its updates can still be merged by hand:
+GitHub no longer links this fork to the original repository, but its updates can still be merged by hand:
 
 ```bash
 git remote add upstream https://github.com/hydrui/hydrui.git   # once

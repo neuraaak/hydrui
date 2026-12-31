@@ -10,7 +10,10 @@ name: 02 · Tag Sync
 #               → no tag; warns when an unreleased feat or fix is waiting
 #
 #   preview — workflow_dispatch from a non-main branch
-#               → no tag ever created; CI gate + version resolution only
+#               → no tag ever created; CI gate, version and deployment tests only
+#
+# The deployment tests take too long for every pull request, so they only run on
+# create and preview. They run before the tag: a failure leaves nothing to undo.
 #
 # On create and preview, 03-publish is dispatched as a separate run: it owns the
 # build and the upload. A tag pushed by GITHUB_TOKEN starts no workflow, but
@@ -36,13 +39,12 @@ jobs:
     name: CI gate
     uses: ./.github/workflows/01-ci.yml
 
-  tag-sync:
-    name: Tag sync
-    needs: ci
+  plan:
+    name: Resolve version
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      contents: write # push tags, create releases
+      contents: read
     outputs:
       tag_action: ${{ steps.gate.outputs.tag_action }} # create | skip | preview
       version: ${{ steps.version.outputs.version }}
@@ -51,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # full history: need every tag
+          fetch-depth: 0 # full history: need every tag, and the commits since the last one
 
       - name: Resolve version
         id: version
@@ -99,30 +101,6 @@ jobs:
             echo "Version $VERSION is new — will release $TAG_NAME."
           fi
 
-      - name: Configure git
-        if: steps.gate.outputs.tag_action == 'create'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Create tag
-        if: steps.gate.outputs.tag_action == 'create'
-        env:
-          TAG_NAME: ${{ steps.gate.outputs.tag_name }}
-        run: |
-          git tag "$TAG_NAME"            # NEVER -f: the release tag is immutable
-          # Before the push: if git-cliff fails, no tag is left without its notes
-          npx --yes git-cliff@2.14.2 --latest --strip all --output "$RUNNER_TEMP/notes.md"
-          git push origin "$TAG_NAME"
-          echo "✅ Created $TAG_NAME"
-
-      - name: Create release
-        if: steps.gate.outputs.tag_action == 'create'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ steps.gate.outputs.tag_name }}
-        run: gh release create "$TAG_NAME" --verify-tag --title "$TAG_NAME" --notes-file "$RUNNER_TEMP/notes.md"
-
       - name: Summary
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -133,14 +111,82 @@ jobs:
             echo "- **Version**: $VERSION"
             echo "- **Action**: \`$TAG_ACTION\`"
             if [ "$TAG_ACTION" = "create" ]; then
-              echo "- **Tag**: \`v$VERSION\` (immutable), with its GitHub release"
+              echo "- **Tag**: \`v$VERSION\` (immutable) with its GitHub release, once the tests pass"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Real deployments of the image and of the NixOS module, in virtual machines.
+  # Each one builds the whole project, so each gets its own runner.
+  deployment-tests:
+    name: Deployment tests (${{ matrix.name }})
+    needs: plan
+    if: needs.plan.outputs.tag_action != 'skip'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - name: Docker Compose
+            checks: tests-docker-compose
+          - name: Kubernetes, Helm
+            checks: helm-lint tests-kubernetes
+          - name: NixOS
+            checks: format hydrui-server hydrui-api tests-nixos-port tests-nixos-socket-permissions tests-nixos-tls
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+      - name: Run the flake checks
+        env:
+          CHECKS: ${{ matrix.checks }}
+        run: |
+          ATTRS=()
+          for CHECK in $CHECKS; do ATTRS+=(".#checks.x86_64-linux.$CHECK"); done
+          nix build --no-link --print-build-logs "${ATTRS[@]}"
+
+  tag-sync:
+    name: Tag sync
+    needs: [ci, plan, deployment-tests]
+    if: needs.plan.outputs.tag_action == 'create'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # push tags, create releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history: git-cliff needs every tag
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Create tag
+        env:
+          TAG_NAME: ${{ needs.plan.outputs.tag_name }}
+        run: |
+          git tag "$TAG_NAME"            # NEVER -f: the release tag is immutable
+          # Before the push: if git-cliff fails, no tag is left without its notes
+          npx --yes git-cliff@2.14.2 --latest --strip all --output "$RUNNER_TEMP/notes.md"
+          git push origin "$TAG_NAME"
+          echo "✅ Created $TAG_NAME"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.plan.outputs.tag_name }}
+        run: gh release create "$TAG_NAME" --verify-tag --title "$TAG_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
   publish:
     name: Publish
-    needs: tag-sync
-    if: needs.tag-sync.outputs.tag_action != 'skip'
+    needs: [ci, plan, deployment-tests, tag-sync]
+    # A preview skips tag-sync, which would skip this job too without !cancelled()
+    if: >-
+      !cancelled() && needs.ci.result == 'success' && needs.deployment-tests.result == 'success' &&
+      (needs.tag-sync.result == 'success' || needs.plan.outputs.tag_action == 'preview')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -150,9 +196,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG_ACTION: ${{ needs.tag-sync.outputs.tag_action }}
-          VERSION: ${{ needs.tag-sync.outputs.version }}
-          TAG_NAME: ${{ needs.tag-sync.outputs.tag_name }}
+          TAG_ACTION: ${{ needs.plan.outputs.tag_action }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          TAG_NAME: ${{ needs.plan.outputs.tag_name }}
           SOURCE_REF: ${{ github.ref_name }}
           EXPECTED_SHA: ${{ github.sha }}
         run: |

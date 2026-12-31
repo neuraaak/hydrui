@@ -5,7 +5,7 @@ Numbered workflows, one responsibility each, numbered by dependency order. The c
 ```text
 00-install-deps  ← primes the pnpm store cache (keyed on pnpm-lock.yaml)
 01-ci            ← lint, types, audit, licenses, web and Go tests, build
-02-tag-sync      ← CI gate → immutable vX.Y.Z tag + GitHub release → dispatches 03
+02-tag-sync      ← CI gate and deployment tests → immutable vX.Y.Z tag + GitHub release → dispatches 03
 03-publish       ← separate run: validates, then binaries and container image
 07-weekly-audit  ← dependency audit every Monday, outside the cascade
 ```
@@ -29,7 +29,7 @@ Only `02-tag-sync` (push to `main`), `01-ci` (pull requests), `07-weekly-audit` 
 
 The other jobs never wait for `security`, but it counts in `result`: a known high advisory turns `CI result` red and blocks the tag until it is fixed. `07-weekly-audit` runs the same scan every Monday, to report a new advisory even when the code does not change.
 
-**CI result** is the only status check to require in the branch rules of `main`. It fails if a blocking job fails, is cancelled or is skipped. The Nix, Helm and Compose files are not tested here: run `nix flake check` after changing them.
+**CI result** is the only status check to require in the branch rules of `main`. It fails if a blocking job fails, is cancelled or is skipped. The deployment files are tested by `02`, before a release.
 
 ## Test matrix
 
@@ -39,7 +39,7 @@ The other jobs never wait for `security`, but it counts in `result`: a known hig
 | 26 (LTS)   | blocking    | blocking |
 | 27 (alpha) | informative | —        |
 
-The Go tests run on Ubuntu and Windows too. Releases are built with the Node.js version of `.nvmrc`, so `engines.node` stays on `26.x` and the matrix installs with `--config.engine-strict=false`.
+The Go tests run on Ubuntu and Windows too. Releases are built with the Node.js version of `.nvmrc`, so `engines.node` stays on `26.x` and the matrix turns the engine check off.
 
 ## Release modes
 
@@ -47,12 +47,18 @@ The Go tests run on Ubuntu and Windows too. Releases are built with the Node.js 
 
 | Context                            | `tag_action` | `02`                                       | `03`                      |
 | ---------------------------------- | ------------ | ------------------------------------------ | ------------------------- |
-| push to `main`, version is new     | `create`     | `vX.Y.Z` tag and GitHub release            | builds and publishes      |
+| push to `main`, version is new     | `create`     | deployment tests, tag and GitHub release   | builds and publishes      |
 | push to `main`, tag already exists | `skip`       | nothing, warns if a feat or fix is waiting | not dispatched            |
-| `workflow_dispatch` off `main`     | `preview`    | nothing                                    | builds, publishes nothing |
+| `workflow_dispatch` off `main`     | `preview`    | deployment tests, no tag                   | builds, publishes nothing |
 | pull request                       | —            | —                                          | —                         |
 
 A tag is created once and never moved.
+
+## Deployment tests
+
+`02` runs the checks of `flake.nix` in three parallel jobs: Docker Compose, Kubernetes with Helm, and NixOS. They start virtual machines and take several minutes, so they run only when there is a version to release, or in a preview. They come before the tag: if one fails, nothing is tagged or published. Fix it on `main` and keep the same version.
+
+To test a branch before merging it, dispatch `02` on it. A check added to `flake.nix` must also be added to the matrix of `02`.
 
 ## Separate publish run
 

@@ -29,7 +29,7 @@
     "build:server": "pnpm generate:pack && go build -o hydrui-server ./cmd/hydrui-server",
     "generate": "pnpm generate:go && pnpm generate:license && pnpm generate:pack",
     "generate:go": "go generate ./...",
-    "generate:license": "go run ./cmd/gen-license-data ./web/hydrui-client/public/thirdparty.html ./web/hydrui-site/src/en/docs/thirdparty/index.html",
+    "generate:license": "go run ./cmd/gen-license-data ./web/hydrui-client/public/thirdparty.html",
     "generate:pack": "pnpm -r build && pnpm --filter hydrui-util pack:client",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",

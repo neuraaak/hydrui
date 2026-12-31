@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
+import logoUrl from "@/assets/logo.svg";
 import {
   MenuBarMenu,
   MenuItem,
@@ -199,27 +200,7 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
 
   return (
     <div className="menu-bar">
-      <svg className="menu-bar-logo" viewBox="46 48 412 412" aria-hidden="true">
-        <defs>
-          <clipPath id="menu-bar-logo-beak">
-            <path d="M262 206C160 178 62 220 52 340C51 356 68 360 78 347C112 306 180 312 262 330Q282 268 262 206Z" />
-          </clipPath>
-        </defs>
-        <path
-          d="M318 62C318 62 452 206 452 312A134 134 0 0 1 184 312C184 206 318 62 318 62Z"
-          fill="#5b9bff"
-        />
-        <path
-          d="M214 230C260 206 356 214 356 296C356 362 300 404 226 409A134 134 0 0 1 184 312C184 286 196 258 214 230Z"
-          fill="#f4f7fc"
-        />
-        <g clipPath="url(#menu-bar-logo-beak)">
-          <rect width="280" height="380" fill="#ff9f2e" />
-          <path d="M40 390C80 300 160 268 280 272V390Z" fill="#f4702a" />
-          <path d="M0 180H122C96 230 94 290 118 380H0Z" fill="#3a4a6b" />
-        </g>
-        <circle cx="306" cy="264" r="22" fill="#0e1218" />
-      </svg>
+      <img className="menu-bar-logo" src={logoUrl} alt="" />
       {menus.map((menu, index) => (
         <MenuBarItem
           data-menu-item={index}

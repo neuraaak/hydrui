@@ -27,7 +27,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["icon.svg", "thirdparty.html"],
+      includeAssets: ["favicon.svg", "icon.svg", "thirdparty.html"],
       manifest: {
         name: "Tucana",
         short_name: "Tucana",

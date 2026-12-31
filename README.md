@@ -1,5 +1,7 @@
 # Tucana
 
+![Tucana icon: a faceted water drop with the head of a toucan](docs/assets/icon-192x192.webp)
+
 A web interface for [the hydrus network](https://hydrusnetwork.github.io/hydrus/), a powerful media organizer.
 
 > Tucana is based on **[Hydrui](https://github.com/hydrui/hydrui)**, created by [jchv](https://github.com/jchv) and the Hydrui contributors. They wrote most of the application. Tucana adapts its interface, tooling and features to my own needs, and is not affiliated with or endorsed by the original project.

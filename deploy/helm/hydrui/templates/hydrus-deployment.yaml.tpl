@@ -54,12 +54,12 @@ spec:
               containerPort: 45869
               protocol: TCP
           env:
-            - name: HYDRUI_HYDRUS_API_KEY
+            - name: TUCANA_HYDRUS_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ include "hydrui.hydrusApiKeySecretName" . }}
                   key: {{ include "hydrui.hydrusApiKeySecretKey" . }}
-            - name: HYDRUI_SECRET
+            - name: TUCANA_SECRET
               valueFrom:
                 secretKeyRef:
                   name: {{ include "hydrui.sessionSecretName" . }}

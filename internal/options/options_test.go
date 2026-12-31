@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -48,4 +49,49 @@ func TestServerConfigRequiresModelForLanguageModelProvider(t *testing.T) {
 		slog.New(slog.NewTextHandler(io.Discard, nil)),
 	)
 	assert.EqualError(t, err, "language model is required when a language model provider URL is configured")
+}
+
+func parseEnvWarnings(t *testing.T, values *Values) string {
+	t.Helper()
+	var logs strings.Builder
+	values.ParseEnv()
+	_, err := values.ServerConfig(context.Background(), slog.New(slog.NewTextHandler(&logs, nil)))
+	require.NoError(t, err)
+	return logs.String()
+}
+
+func TestParseEnvReadsTucanaVariables(t *testing.T) {
+	t.Setenv("TUCANA_LISTEN", ":1234")
+	t.Setenv("TUCANA_SECURE", "false")
+
+	values := NewDefault()
+	logs := parseEnvWarnings(t, values)
+	assert.Equal(t, ":1234", values.Listen)
+	assert.False(t, values.Secure)
+	assert.NotContains(t, logs, "HYDRUI_")
+}
+
+func TestParseEnvFallsBackOnDeprecatedVariables(t *testing.T) {
+	t.Setenv("TUCANA_LISTEN", "")
+	t.Setenv("HYDRUI_LISTEN", ":1234")
+	t.Setenv("HYDRUI_SECURE", "false")
+
+	values := NewDefault()
+	logs := parseEnvWarnings(t, values)
+	assert.Equal(t, ":1234", values.Listen)
+	assert.False(t, values.Secure)
+	assert.Contains(t, logs, "HYDRUI_LISTEN is deprecated")
+	assert.Contains(t, logs, "HYDRUI_SECURE is deprecated")
+}
+
+func TestParseEnvPrefersTucanaVariables(t *testing.T) {
+	t.Setenv("TUCANA_HYDRUS_API_KEY", "new-key")
+	t.Setenv("HYDRUI_HYDRUS_API_KEY", "old-key")
+
+	values := NewDefault()
+	logs := parseEnvWarnings(t, values)
+	assert.Equal(t, "new-key", values.HydrusAPIKey)
+	assert.Contains(t, logs, "Ignoring HYDRUI_HYDRUS_API_KEY")
+	assert.NotContains(t, logs, "new-key")
+	assert.NotContains(t, logs, "old-key")
 }

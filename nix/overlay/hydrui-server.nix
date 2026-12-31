@@ -4,7 +4,7 @@
 }:
 buildGoModule {
   name = "hydrui-server";
-  version = builtins.readFile ../../VERSION;
+  version = (builtins.fromJSON (builtins.readFile ../../package.json)).version;
   src = ./../..;
 
   subPackages = [

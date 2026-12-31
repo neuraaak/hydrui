@@ -1,19 +1,20 @@
 {
-  "name": "hydrui",
+  "name": "tucana",
+  "version": "1.0.0",
   "private": true,
-  "description": "A web-based client for the hydrus network. Fork of hydrui/hydrui.",
+  "description": "A web-based client for the hydrus network, based on hydrui/hydrui.",
   "license": "ISC",
   "author": "the Hydrui developers (https://github.com/hydrui/hydrui)",
   "contributors": [
     "Neuraaak (https://github.com/neuraaak)"
   ],
-  "homepage": "https://github.com/neuraaak/hydrui#readme",
+  "homepage": "https://github.com/neuraaak/tucana#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/neuraaak/hydrui.git"
+    "url": "https://github.com/neuraaak/tucana.git"
   },
   "bugs": {
-    "url": "https://github.com/neuraaak/hydrui/issues"
+    "url": "https://github.com/neuraaak/tucana/issues"
   },
   "packageManager": "pnpm@12.31.0",
   "engines": {

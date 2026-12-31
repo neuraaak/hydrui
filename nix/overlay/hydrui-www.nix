@@ -6,7 +6,7 @@
   pnpmConfigHook,
 }:
 let
-  version = builtins.readFile ../../VERSION;
+  version = (builtins.fromJSON (builtins.readFile ../../package.json)).version;
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "hydrui-www";

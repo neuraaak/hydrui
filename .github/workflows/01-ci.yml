@@ -1,10 +1,10 @@
 name: 01 · CI
 
 # Quality gate on every pull request and, through 02-tag-sync, on every push to
-# master. Mirrors the local commands: `pnpm check`, `pnpm type-check`,
+# main. Mirrors the local commands: `pnpm check`, `pnpm type-check`,
 # `pnpm test`, `pnpm go:lint`, `pnpm go:test` and `pnpm build:server`.
 
-# No bare push trigger: PRs cover feature branches, and on master CI runs as the
+# No bare push trigger: PRs cover feature branches, and on main CI runs as the
 # release gate via workflow_call from 02-tag-sync.yml. This keeps exactly one CI
 # run per change.
 on:
@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Cancel superseded PR runs; never cancel a run on master (it may be releasing).
+  # Cancel superseded PR runs; never cancel a run on main (it may be releasing).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -39,6 +39,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: Check the Node.js version pins
+        run: |
+          pinned="$(tr -d '[:space:]' < .nvmrc)"
+          other="$(tr -d '[:space:]' < .node-version)"
+          engines="$(node -p "require('./package.json').engines.node")"
+          if [ "$pinned" != "$other" ] || [ "${pinned%%.*}.x" != "$engines" ]; then
+            echo "::error::Node.js pins differ: .nvmrc=$pinned .node-version=$other engines.node=$engines"
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile
       # Same command as the pre-commit hook: a green commit stays green here.
       - run: pnpm check
@@ -79,8 +88,9 @@ jobs:
       - run: pnpm deps:audit
       - run: pnpm lint:license
 
+  # Blocking matrix: both LTS lines of Node.js on Ubuntu and Windows.
   test:
-    name: Web tests (${{ matrix.os }})
+    name: Web tests (Node ${{ matrix.node }}, ${{ matrix.os }})
     needs: [quality, type-check]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -90,15 +100,38 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
-    steps:
+        node: ['24', '26']
+    steps: &test-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node }}
+          allow-alpha: true # only used while a major has no stable release
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # `engines.node` stays on the version that builds the releases, so the
+      # other majors of the matrix need the engine check off.
+      - run: pnpm install --frozen-lockfile --config.engine-strict=false
+      # Coverage goes to the log, with no threshold yet.
       - run: pnpm test:ci
+
+  # Informative only, so `CI result` does not wait for it: the next Node.js major
+  # is still an alpha. Skipped on main, where it has no say in the release.
+  test-informative:
+    name: Web tests, not blocking (Node ${{ matrix.node }}, ${{ matrix.os }})
+    needs: [quality, type-check]
+    if: github.event_name != 'push'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: true
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+        node: ['27']
+    steps: *test-steps
 
   go:
     name: Go lint & tests (${{ matrix.os }})
@@ -149,8 +182,9 @@ jobs:
       - run: git diff --exit-code
 
   # Single check to require in the branch rules: it gathers every blocking job,
-  # so the matrix can change without touching the GitHub settings. `always()` is
-  # needed: a skipped required check would count as passed.
+  # so the matrix can change without touching the GitHub settings.
+  # `test-informative` stays out of it. `always()` is needed: a skipped required
+  # check would count as passed.
   result:
     name: CI result
     if: always()

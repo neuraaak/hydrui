@@ -7,33 +7,31 @@ import {
   ToastType as ToastVariant,
 } from "@/store/toastStore";
 
-import "./index.css";
-
 const ANIMATION_INTERVAL = 100;
 
 const getToastClass = (type: ToastVariant) => {
   switch (type) {
     case "error":
-      return "toast-error";
+      return "border border-red-500 bg-base-300/50 text-red-100 backdrop-blur-xs";
     case "warning":
-      return "toast-warning";
+      return "border border-yellow-500 bg-base-300/50 text-yellow-100 backdrop-blur-xs";
     case "info":
-      return "toast-info";
+      return "border border-info bg-base-300/50 text-base-content backdrop-blur-xs";
     case "success":
-      return "toast-success";
+      return "border border-green-500 bg-base-300/50 text-green-100 backdrop-blur-xs";
   }
 };
 
 const getProgressBarClass = (type: ToastVariant) => {
   switch (type) {
     case "error":
-      return "toast-progress-bar-error";
+      return "bg-red-500";
     case "warning":
-      return "toast-progress-bar-warning";
+      return "bg-yellow-500";
     case "info":
-      return "toast-progress-bar-info";
+      return "bg-info";
     case "success":
-      return "toast-progress-bar-success";
+      return "bg-green-500";
   }
 };
 
@@ -107,27 +105,27 @@ export const Toast: React.FC<ToastProps> = ({
 
   return (
     <div
-      className={`toast ${getToastClass(toast.type)}`}
+      className={`relative w-80 overflow-hidden rounded-field border bg-base-100 p-4 shadow-popup ${getToastClass(toast.type)}`}
       onMouseEnter={() => onPause(toast.id)}
       onMouseLeave={() => onResume(toast.id)}
       role="alert"
     >
-      <div className="toast-content">
-        <div className="toast-message">{toast.message}</div>
+      <div className="flex items-start gap-2">
+        <div className="grow">{toast.message}</div>
         {toast.actions.length === 0 ? (
           <button
             onClick={() => onRemove(toast.id)}
-            className="toast-close-button"
+            className="text-current opacity-60 transition-opacity hover:opacity-100"
             aria-label="Close notification"
           >
-            <XIcon className="toast-close-icon" />
+            <XIcon className="size-5 cursor-pointer" />
           </button>
         ) : null}
       </div>
 
       {/* Actions */}
       {toast.actions.length > 0 ? (
-        <div className="toast-buttons">
+        <div className="mt-2 flex gap-2">
           {toast.actions.map((action) => (
             <PushButton
               onClick={action.callback}
@@ -142,16 +140,16 @@ export const Toast: React.FC<ToastProps> = ({
 
       {/* Progress bar */}
       {toast.duration ? (
-        <div className="toast-progress-container">
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-black/10">
           <div
-            className={`toast-progress-bar ${getProgressBarClass(toast.type)}`}
+            className={`h-full transition-all duration-100 ease-linear ${getProgressBarClass(toast.type)}`}
             style={{ width: `${progress}%` }}
           />
         </div>
       ) : toast.progress !== undefined ? (
-        <div className="toast-progress-container">
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-black/10">
           <div
-            className={`toast-progress-bar ${getProgressBarClass(toast.type)} ${toast.progress === "indeterminate" ? "toast-progress-bar-indeterminate" : ""}`}
+            className={`h-full transition-all duration-100 ease-linear ${getProgressBarClass(toast.type)} ${toast.progress === "indeterminate" ? "w-1/2 animate-indeterminate motion-reduce:translate-x-1/2 motion-reduce:animate-none" : ""}`}
             style={
               typeof toast.progress === "number"
                 ? { width: `${toast.progress}%` }

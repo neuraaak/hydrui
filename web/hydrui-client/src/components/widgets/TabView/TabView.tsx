@@ -10,9 +10,9 @@ import {
 } from "@/hooks/useTabs";
 import { usePageActions, usePageStore } from "@/store/pageStore";
 
-import "./index.css";
-
 interface TabRowProps {
+  // Nested pages are pills inside of the panel of their parent.
+  nested?: boolean;
   tabs: Tab[];
 }
 
@@ -22,13 +22,26 @@ const TAB_ICONS = {
   virtual: CopyIcon,
 };
 
+const TAB_ICON_COLORS: Record<Tab["type"], string> = {
+  virtual: "text-tab-virtual",
+  search: "text-tab-search",
+  hydrus: "text-tab-hydrus",
+};
+
 function TabIcon({ type }: Readonly<{ type: Tab["type"] }>) {
   const Icon = TAB_ICONS[type];
-  return <Icon className="tab-item-icon" />;
+  return <Icon className={`mr-2 size-4 shrink-0 ${TAB_ICON_COLORS[type]}`} />;
 }
 
+const getTabColors = (active: boolean, selected: boolean, nested: boolean) => {
+  if (active) {
+    return `text-base-content ${nested ? "bg-tab-nested" : "bg-base-100"}`;
+  }
+  return `hover:bg-hover ${selected ? "bg-base-300" : "text-content-soft"}`;
+};
+
 // TabRow handles a single row of tabs.
-const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
+const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
   const {
     activePageKey,
     selectedPageKeys,
@@ -210,26 +223,18 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
   };
 
   return (
-    <div className="tab-view-container">
+    <div className="flex h-full flex-col">
       {/* Tab bar */}
-      <div className="tab-bar" role="tablist" aria-label="Page tabs">
+      <div
+        className={`flex shrink-0 [scrollbar-width:none] gap-0.5 overflow-x-auto ${nested ? "px-panel pt-panel" : ""}`}
+        role="tablist"
+        aria-label="Page tabs"
+      >
         {tabs.map((tab, index) => (
           <div
             key={tab.key}
             data-tab-key={tab.key}
-            className={`tab-item ${
-              currentIndex === index ? "tab-item-active" : ""
-            } ${
-              selectedPageKeys.includes(tab.key)
-                ? "tab-item-selected"
-                : "tab-item-normal"
-            } ${
-              tab.type === "virtual"
-                ? "tab-item-virtual"
-                : tab.type === "search"
-                  ? "tab-item-search"
-                  : "tab-item-standard"
-            }`}
+            className={`flex cursor-pointer items-center ${nested ? "h-[calc(var(--row-height)+2px)] rounded-field" : "h-[calc(var(--control-height)+4px)] rounded-t-box"} px-3 text-sm whitespace-nowrap focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-edge ${getTabColors(currentIndex === index, selectedPageKeys.includes(tab.key), nested)}`}
             role="tab"
             tabIndex={0}
             aria-selected={activePageKey === tab.key}
@@ -238,12 +243,12 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
             onKeyDown={(e) => handleTabKeyDown(index, e)}
           >
             <TabIcon type={tab.type} />
-            <span className={tab.closeable ? "tab-item-label" : undefined}>
+            <span className={tab.closeable ? "mr-2" : undefined}>
               {tab.name}
             </span>
             {tab.closeable && (
               <button
-                className="tab-close-button"
+                className="text-content-muted hover:text-base-content focus:text-base-content focus:outline-hidden disabled:cursor-not-allowed"
                 onClick={(e) => handleCloseTab(index, e)}
                 aria-label={`Close ${tab.name} tab`}
                 tabIndex={-1} // Exclude from tab sequence, accessible via delete key
@@ -254,7 +259,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
                     : undefined
                 }
               >
-                <XIcon className="tab-close-icon" />
+                <XIcon className="size-4" />
               </button>
             )}
           </div>
@@ -263,15 +268,17 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
 
       {/* Content area */}
       <div
-        className="tab-content"
+        className={`flex min-h-0 flex-1 flex-col overflow-y-hidden bg-base-100 ${nested ? "" : "rounded-tr-box rounded-b-box"}`}
         role="tabpanel"
         id={`panel-${currentIndex}`}
         aria-labelledby={activePageKey || undefined}
       >
         {currentIndex === -1 || !tabs[currentIndex] ? (
-          <div className="tab-empty-message">No page selected</div>
+          <div className="flex h-full items-center justify-center text-content-muted">
+            No page selected
+          </div>
         ) : tabs[currentIndex].tabs.length > 0 ? (
-          <TabRow tabs={tabs[currentIndex].tabs} />
+          <TabRow tabs={tabs[currentIndex].tabs} nested />
         ) : (
           <PageView pageKey={tabs[currentIndex].key} />
         )}

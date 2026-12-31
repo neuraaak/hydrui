@@ -125,11 +125,11 @@ export default function PSDViewer({ fileUrl }: PSDViewerProps) {
   );
 
   return (
-    <div ref={containerRef} className="file-viewer-container">
-      <div className="file-viewer-content">
+    <div ref={containerRef} className="relative size-full">
+      <div className="flex size-full flex-col items-center justify-center overflow-auto">
         <canvas
           ref={canvasRef}
-          className="image-viewer-img"
+          className="pointer-events-none size-auto max-h-full max-w-full origin-top-left touch-none object-contain transition-opacity duration-200 select-none"
           width={documentWidth}
           height={documentHeight}
         />
@@ -149,25 +149,25 @@ export default function PSDViewer({ fileUrl }: PSDViewerProps) {
 
       {/* Loading Overlay */}
       {loading && (
-        <div className="viewer-overlay">
-          <div className="viewer-loading-spinner-container">
-            <div className="viewer-loading-spinner"></div>
-            <div className="viewer-loading-progress-bar">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
+          <div className="flex flex-col items-center justify-center">
+            <div className="loading mb-4 size-12 loading-spinner text-primary-edge"></div>
+            <div className="mb-1 h-2.5 w-64 rounded-full bg-base-300">
               <div
-                className="viewer-loading-progress-bar-fill"
+                className="h-2.5 rounded-full bg-primary-edge"
                 style={{ width: `${loadProgress || 0}%` }}
               ></div>
             </div>
-            <div className="viewer-loading-progress-text">
+            <div className="mb-2 text-sm text-content-soft">
               Loading layers: {Math.round(loadProgress || 0)}%
             </div>
-            <div className="viewer-loading-progress-bar">
+            <div className="mb-1 h-2.5 w-64 rounded-full bg-base-300">
               <div
-                className="viewer-loading-progress-bar-fill"
+                className="h-2.5 rounded-full bg-primary-edge"
                 style={{ width: `${renderProgress || 0}%` }}
               ></div>
             </div>
-            <div className="viewer-loading-progress-text">
+            <div className="mb-2 text-sm text-content-soft">
               Rendering: {Math.round(renderProgress || 0)}%
             </div>
           </div>
@@ -176,16 +176,16 @@ export default function PSDViewer({ fileUrl }: PSDViewerProps) {
 
       {/* Rendering Overlay */}
       {rendering && (
-        <div className="viewer-overlay">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
           {renderProgress !== null && (
             <>
-              <div className="viewer-loading-progress-bar">
+              <div className="mb-1 h-2.5 w-64 rounded-full bg-base-300">
                 <div
-                  className="viewer-loading-progress-bar-fill"
+                  className="h-2.5 rounded-full bg-primary-edge"
                   style={{ width: `${renderProgress}%` }}
                 ></div>
               </div>
-              <div className="viewer-loading-progress-text">
+              <div className="mb-2 text-sm text-content-soft">
                 Re-rendering: {Math.round(renderProgress)}%
               </div>
             </>
@@ -195,8 +195,10 @@ export default function PSDViewer({ fileUrl }: PSDViewerProps) {
 
       {/* Error Overlay */}
       {error && (
-        <div className="viewer-overlay">
-          <div className="viewer-error-message">Error loading PSD: {error}</div>
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
+          <div className="rounded-field bg-red-900/20 p-4 text-red-400">
+            Error loading PSD: {error}
+          </div>
         </div>
       )}
     </div>

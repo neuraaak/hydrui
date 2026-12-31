@@ -7,7 +7,6 @@ import { Resolver } from "@/utils/script/resolver";
 import { Span } from "@/utils/script/span";
 
 import PushButton from "../PushButton/PushButton";
-import "./index.css";
 
 interface ExprInputProps {
   onEnter: () => void;
@@ -200,12 +199,12 @@ const ExprInput: React.FC<ExprInputProps> = ({
   );
   return (
     <>
-      <div className="expr-input-container">
+      <div className="relative flex gap-2 rounded-field border border-edge bg-base-200 p-2 has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-primary-text">
         <input
           ref={setRefs}
           type="text"
           placeholder="Enter an expression..."
-          className="expr-input"
+          className="flex-1 font-mono text-sm text-base-content focus:outline-hidden"
           disabled={disabled}
           autoFocus={true}
           defaultValue={expressionHistory[0] ?? ""}
@@ -213,22 +212,30 @@ const ExprInput: React.FC<ExprInputProps> = ({
           onChange={refreshSuggestions}
         />
         <button
-          className={`expr-history-button ${popupView === "history" ? "active" : ""}`}
+          className={
+            popupView === "history"
+              ? "text-primary-text"
+              : "text-content-soft hover:text-base-content"
+          }
           title="History"
           onClick={() =>
             setPopupView(popupView === "history" ? null : "history")
           }
         >
-          <ClockIcon className="expr-history-icon" />
+          <ClockIcon className="size-5" />
         </button>
         <button
-          className={`expr-save-button ${popupView === "bookmarks" ? "active" : ""}`}
+          className={
+            popupView === "bookmarks"
+              ? "text-primary-text"
+              : "text-content-soft hover:text-base-content"
+          }
           title="Bookmarks"
           onClick={() =>
             setPopupView(popupView === "bookmarks" ? null : "bookmarks")
           }
         >
-          <BookmarkIcon fill="currentColor" className="expr-save-icon" />
+          <BookmarkIcon fill="currentColor" className="size-5" />
         </button>
         <span
           ref={measureRef}
@@ -242,14 +249,14 @@ const ExprInput: React.FC<ExprInputProps> = ({
           }}
         />
         {popupView && (
-          <div className="expr-popup">
+          <div className="absolute right-0 z-10 mt-8 max-h-60 w-75 cursor-default overflow-y-auto rounded-field border border-edge bg-base-100 p-2">
             {popupView === "history" && (
               <div className="expr-history">
-                <div className="expr-history-list">
+                <div className="mb-2 h-25 overflow-y-auto rounded-field bg-base-200 p-2">
                   {expressionHistory.length > 0 ? (
                     expressionHistory.map((expression, index) => (
                       <button
-                        className="expr-history-entry"
+                        className="block w-full overflow-x-hidden rounded-field p-1 text-left font-mono text-sm break-keep text-ellipsis hover:bg-base-100"
                         key={index}
                         title={expression}
                       >
@@ -262,7 +269,7 @@ const ExprInput: React.FC<ExprInputProps> = ({
                 </div>
                 <PushButton
                   variant="danger"
-                  className="expr-popup-button"
+                  className="px-2 py-1"
                   onClick={clearExpressionHistory}
                 >
                   Clear
@@ -271,24 +278,27 @@ const ExprInput: React.FC<ExprInputProps> = ({
             )}
             {popupView === "bookmarks" && (
               <div className="expr-bookmarks">
-                <div className="expr-bookmark-list">
+                <div className="mb-2 h-25 overflow-y-auto rounded-field bg-base-200 p-2">
                   {Object.entries(savedExpressions).length > 0 ? (
                     Object.entries(savedExpressions).map(
                       ([name, expression], index) => (
-                        <div className="expr-bookmark-entry" key={index}>
+                        <div
+                          className="flex w-full overflow-x-hidden rounded-field p-1 text-left text-sm break-keep text-ellipsis hover:bg-base-100"
+                          key={index}
+                        >
                           <button
-                            className="expr-bookmark-entry-item"
+                            className="grow text-left"
                             title={expression}
                             onClick={() => loadBookmark(name, expression)}
                           >
                             {name}
                           </button>
                           <button
-                            className="expr-delete-button"
+                            className="text-content-soft hover:text-base-content"
                             title="Remove bookmark"
                             onClick={() => removeBookmark(name)}
                           >
-                            <Trash2Icon className="expr-delete-icon" />
+                            <Trash2Icon className="size-4" />
                           </button>
                         </div>
                       ),
@@ -297,16 +307,16 @@ const ExprInput: React.FC<ExprInputProps> = ({
                     <>No bookmarks.</>
                   )}
                 </div>
-                <div className="expr-bookmark-save">
+                <div className="flex">
                   <input
-                    className="expr-bookmark-name-input"
+                    className="input mr-2 grow"
                     type="text"
                     defaultValue={currentBookmarkName}
                     ref={bookmarkNameRef}
                   ></input>
                   <PushButton
                     variant="primary"
-                    className="expr-popup-button"
+                    className="px-2 py-1"
                     onClick={saveBookmark}
                   >
                     Save
@@ -320,13 +330,13 @@ const ExprInput: React.FC<ExprInputProps> = ({
       {showSuggestions && suggestions && (
         <div
           ref={suggestionsRef}
-          className="expr-suggestions"
+          className="absolute z-10 mt-1 max-h-60 w-50 overflow-y-auto rounded-field bg-base-300 font-mono text-sm"
           style={{ left: `${cursorXPosition}px` }}
         >
           {suggestions.identifiers.map((suggestion, index) => (
             <div
               key={suggestion}
-              className={`expr-suggestion-item ${index === selectedSuggestionIndex ? "selected" : ""}`}
+              className={`flex cursor-pointer items-center justify-between p-1 ${index === selectedSuggestionIndex ? "bg-primary text-primary-content" : "hover:bg-edge"}`}
               onClick={() =>
                 acceptSuggestion(suggestions.replaceSpan, suggestion)
               }

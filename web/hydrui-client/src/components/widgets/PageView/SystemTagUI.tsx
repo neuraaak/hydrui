@@ -15,7 +15,10 @@ export interface TagSuggestionUIProps {
 
 function StrOperatorSelect({ ref }: { ref?: React.Ref<HTMLSelectElement> }) {
   return (
-    <select ref={ref} className="system-tag-operator">
+    <select
+      ref={ref}
+      className="grow cursor-pointer rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+    >
       <option value="=">equal to</option>
       <option value="!=">not equal to</option>
     </select>
@@ -24,7 +27,10 @@ function StrOperatorSelect({ ref }: { ref?: React.Ref<HTMLSelectElement> }) {
 
 function NumOperatorSelect({ ref }: { ref?: React.Ref<HTMLSelectElement> }) {
   return (
-    <select ref={ref} className="system-tag-operator">
+    <select
+      ref={ref}
+      className="grow cursor-pointer rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+    >
       <option value="=">equal to</option>
       <option value="~=">approximately equal to</option>
       <option value="!=">not equal to</option>
@@ -36,7 +42,10 @@ function NumOperatorSelect({ ref }: { ref?: React.Ref<HTMLSelectElement> }) {
 
 function LikeDislikeSelect({ ref }: { ref?: React.Ref<HTMLSelectElement> }) {
   return (
-    <select ref={ref} className="system-tag-operator">
+    <select
+      ref={ref}
+      className="grow cursor-pointer rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+    >
       <option value="like">like</option>
       <option value="dislike">dislike</option>
     </select>
@@ -62,7 +71,7 @@ function ServicesSelect({
 
   return (
     <select
-      className="system-tag-operator"
+      className="grow cursor-pointer rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
       onChange={(e) => {
         const selected = services[e.currentTarget.selectedIndex];
         if (selected !== undefined) {
@@ -100,7 +109,7 @@ function FileTypeSelect({
 
   return (
     <select
-      className="system-tag-operator"
+      className="grow cursor-pointer rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
       onChange={(e) => {
         const selected = filetypes[e.currentTarget.selectedIndex];
         if (selected !== undefined) {
@@ -152,12 +161,16 @@ export function SimpleSystemTag({
   }, [addTag, tag, type]);
 
   return (
-    <div className="system-tag-form">
+    <div className="flex items-center gap-2 rounded-field bg-base-300 p-2">
       {type === "numeric" && <NumOperatorSelect ref={operatorSelectRef} />}
       <input
         type={type === "numeric" ? "number" : "text"}
         autoFocus
-        className={type === "numeric" ? "system-tag-number" : "system-tag-text"}
+        className={
+          type === "numeric"
+            ? "min-w-25 grow rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content placeholder:text-content-muted focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+            : "min-w-37.5 grow rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content placeholder:text-content-muted focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+        }
         placeholder={tag.slice(0, 1).toUpperCase() + tag.slice(1) + "..."}
         min={type === "numeric" ? min : undefined}
         onKeyDown={(e) => {
@@ -227,7 +240,7 @@ export function RatingSystemTag({ addTag, close }: TagSuggestionUIProps) {
   }, [addTag, close, selectedService, serviceType, starValue]);
 
   return (
-    <div className="system-tag-form">
+    <div className="flex items-center gap-2 rounded-field bg-base-300 p-2">
       <ServicesSelect
         selectedService={selectedService}
         onSelectService={setSelectedService}
@@ -255,7 +268,9 @@ export function RatingSystemTag({ addTag, close }: TagSuggestionUIProps) {
           <input
             type={"number"}
             autoFocus
-            className={"system-tag-number"}
+            className={
+              "min-w-25 grow rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content placeholder:text-content-muted focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+            }
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -289,7 +304,7 @@ export function RatingServiceSystemTag({
   }, [addTag, selectedService, tag]);
 
   return (
-    <div className="system-tag-form">
+    <div className="flex items-center gap-2 rounded-field bg-base-300 p-2">
       <ServicesSelect
         selectedService={selectedService}
         onSelectService={setSelectedService}
@@ -327,11 +342,11 @@ export function TagAsNumberTag({ addTag, close }: TagSuggestionUIProps) {
   }, [addTag]);
 
   return (
-    <div className="system-tag-form">
+    <div className="flex items-center gap-2 rounded-field bg-base-300 p-2">
       <input
         type="text"
         autoFocus
-        className="system-tag-text"
+        className="min-w-37.5 grow rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content placeholder:text-content-muted focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
         placeholder={"Namespace..."}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -344,7 +359,7 @@ export function TagAsNumberTag({ addTag, close }: TagSuggestionUIProps) {
       <NumOperatorSelect ref={operatorSelectRef} />
       <input
         type="number"
-        className="system-tag-number"
+        className="min-w-25 grow rounded-field border border-content-faint bg-edge px-2 py-1 text-base-content placeholder:text-content-muted focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
         placeholder={"Number..."}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -383,7 +398,7 @@ export function FileTypeSystemTag({
   }, [addTag, selectedFileType, tag]);
 
   return (
-    <div className="system-tag-form">
+    <div className="flex items-center gap-2 rounded-field bg-base-300 p-2">
       <StrOperatorSelect ref={operatorSelectRef} />
       <FileTypeSelect
         selectedFileType={selectedFileType}

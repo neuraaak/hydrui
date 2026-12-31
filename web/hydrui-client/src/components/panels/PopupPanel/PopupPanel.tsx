@@ -12,8 +12,6 @@ import { client } from "@/store/apiStore";
 import { usePageActions, usePageStore } from "@/store/pageStore";
 import { usePopupStore } from "@/store/popupStore";
 
-import "./index.css";
-
 // Format relative time
 const formatRelativeTime = (timestamp: number) => {
   const seconds = Math.floor(Date.now() / 1000 - timestamp);
@@ -92,35 +90,35 @@ const PopupPanel: React.FC = () => {
     return (
       <button
         onClick={handleExpand}
-        className={`popup-collapsed-button ${
+        className={`fixed right-4 bottom-14 flex items-center gap-2 rounded-box px-3 py-2 text-sm opacity-50 transition-opacity hover:opacity-100 ${
           error
-            ? "popup-collapsed-button-error"
+            ? "bg-error text-white"
             : hasUnread
-              ? "popup-collapsed-button-unread"
-              : "popup-collapsed-button-normal"
+              ? "bg-primary text-primary-content"
+              : "bg-base-300"
         }`}
       >
         {error ? (
-          <CircleAlertIcon className="popup-collapsed-icon" />
+          <CircleAlertIcon className="size-4" />
         ) : (
-          <ChevronUpIcon className="popup-collapsed-icon" />
+          <ChevronUpIcon className="size-4" />
         )}
         <span>{error ? "Connection Error" : "Show Messages"}</span>
         {hasUnread && !error && (
-          <span className="popup-notification-indicator" />
+          <span className="size-2 animate-pulse rounded-full bg-primary-text" />
         )}
       </button>
     );
   }
 
   return (
-    <div className="popup-panel">
+    <div className="fixed right-4 bottom-14 flex max-h-[60vh] w-96 flex-col rounded-box border border-base-300 bg-base-100 shadow-popup">
       {/* Header */}
-      <div className="popup-panel-header">
-        <h3 className="popup-panel-title">
+      <div className="flex items-center justify-between border-b border-base-300 p-2">
+        <h3 className="text-sm font-semibold text-content-soft">
           {error ? (
-            <span className="popup-panel-error-title">
-              <CircleAlertIcon className="popup-collapsed-icon" />
+            <span className="flex items-center gap-2 text-red-400">
+              <CircleAlertIcon className="size-4" />
               Connection Error
             </span>
           ) : (
@@ -129,39 +127,41 @@ const PopupPanel: React.FC = () => {
         </h3>
         <button
           onClick={() => setCollapsed(true)}
-          className="popup-panel-close-button"
+          className="text-content-muted hover:text-base-content"
           title="Collapse"
         >
-          <ChevronDownIcon className="popup-panel-close-icon" />
+          <ChevronDownIcon className="size-4" />
         </button>
       </div>
 
       {/* Content */}
-      <div className="popup-panel-content">
+      <div className="flex min-h-25 flex-1 flex-col gap-2 overflow-y-auto p-2">
         {error ? (
-          <div className="popup-error-message">
+          <div className="py-4 text-center text-sm text-red-400">
             {error}
-            <div className="popup-error-retry">
+            <div className="mt-1 text-center text-xs text-content-muted">
               Will retry in a few seconds...
             </div>
           </div>
         ) : jobs.length === 0 ? (
-          <div className="popup-empty-message">No active jobs</div>
+          <div className="py-4 text-center text-sm text-content-muted">
+            No active jobs
+          </div>
         ) : (
           jobs.map((job) => (
             <div
               key={job.key}
-              className={`popup-job-item ${job.had_error ? "popup-job-item-error" : ""}`}
+              className={`relative rounded-field bg-base-300 p-2 text-sm ${job.had_error ? "border border-red-500" : ""}`}
             >
-              <div className="popup-job-header">
-                <div className="popup-job-title-row">
-                  <div className="popup-job-title">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="grow font-medium">
                     {job.files?.label || "Job"}
                     {job.is_paused && " (Paused)"}
                     {job.is_cancelled && " (Cancelled)"}
                   </div>
-                  <div className="popup-job-meta">
-                    <span className="popup-job-time">
+                  <div className="flex items-center gap-1 text-content-muted">
+                    <span className="text-xs whitespace-nowrap">
                       {formatRelativeTime(job.creation_time)}
                     </span>
                     {job.is_done && (
@@ -169,24 +169,24 @@ const PopupPanel: React.FC = () => {
                         {job.files && job.files.hashes && (
                           <button
                             onClick={() => handleOpenInTab(job)}
-                            className="popup-job-action-button"
+                            className="text-content-muted hover:text-base-content"
                             title="Open in new tab"
                           >
-                            <AppWindowIcon className="popup-job-action-icon" />
+                            <AppWindowIcon className="size-4" />
                           </button>
                         )}
                         <button
                           onClick={() => dismissJob(job.key)}
-                          className="popup-job-action-button"
+                          className="text-content-muted hover:text-base-content"
                           title="Dismiss"
                         >
-                          <XIcon className="popup-job-action-icon" />
+                          <XIcon className="size-4" />
                         </button>
                       </>
                     )}
                   </div>
                 </div>
-                <div className="popup-job-status">
+                <div className="text-xs text-content-soft">
                   {job.nice_string ||
                     (job.had_error
                       ? "Job failed"
@@ -195,7 +195,7 @@ const PopupPanel: React.FC = () => {
                         : "In progress...")}
                 </div>
                 {job.files && job.files.hashes && (
-                  <div className="popup-job-file-count">
+                  <div className="text-xs text-content-muted">
                     {job.files.hashes.length} file
                     {job.files.hashes.length !== 1 ? "s" : ""}
                   </div>

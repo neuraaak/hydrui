@@ -99,14 +99,19 @@ export default function SWFViewer({ fileUrl, autoPlay }: SWFViewerProps) {
   }, [autoPlay, fileUrl]);
 
   return (
-    <div className="file-viewer-container">
+    <div className="relative size-full">
       {/* Ruffle Player */}
-      <div ref={containerRef} className="file-viewer-content" />
+      <div
+        ref={containerRef}
+        className="flex size-full flex-col items-center justify-center overflow-auto"
+      />
 
       {/* Error Overlay */}
       {error && (
-        <div className="viewer-overlay">
-          <div className="viewer-error-message">Error playing SWF: {error}</div>
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
+          <div className="rounded-field bg-red-900/20 p-4 text-red-400">
+            Error playing SWF: {error}
+          </div>
         </div>
       )}
     </div>

@@ -3,8 +3,6 @@ import React, { useEffect, useState } from "react";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
 
-import "./index.css";
-
 let globalLogin: Promise<void> | undefined = undefined;
 
 const NoAuthScreen: React.FC = () => {
@@ -46,11 +44,17 @@ const NoAuthScreen: React.FC = () => {
   }, [setAuthenticated]);
 
   return (
-    <div className="no-auth-screen">
-      <div className="no-auth-form-container">
-        <h1 className="no-auth-heading">Start Session</h1>
-        {isLoading && <p className="no-auth-message">Creating session...</p>}
-        {error && <div className="no-auth-error">{error}</div>}
+    <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="w-full max-w-md rounded-box bg-base-100 p-6">
+        <h1 className="mb-6 text-center text-2xl font-bold text-base-content">
+          Start Session
+        </h1>
+        {isLoading && <p className="text-center">Creating session...</p>}
+        {error && (
+          <div className="mb-4 rounded-field border border-red-500 bg-red-900/50 p-3 text-red-200">
+            {error}
+          </div>
+        )}
       </div>
       <ToastContainer />
     </div>

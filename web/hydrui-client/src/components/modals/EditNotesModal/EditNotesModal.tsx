@@ -10,8 +10,6 @@ import { useShortcut } from "@/hooks/useShortcut";
 import { client } from "@/store/apiStore";
 import { usePageActions } from "@/store/pageStore";
 
-import "./index.css";
-
 interface EditNotesModalProps {
   file: FileMetadata;
   onClose: () => void;
@@ -200,223 +198,216 @@ const EditNotesModal: React.FC<EditNotesModalProps> = ({ file, onClose }) => {
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="edit-notes-modal-container">
-        <div className="edit-notes-modal-wrapper">
-          <div className="edit-notes-modal-backdrop" onClick={handleClose} />
+      <div className="modal-open modal z-50">
+        <div className="modal-backdrop" onClick={handleClose} />
 
-          <div className="edit-notes-modal-content">
-            {/* Header */}
-            <div className="edit-notes-modal-header">
-              <h2 className="edit-notes-modal-title">Edit Notes</h2>
+        <div className="modal-box flex h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col p-0">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-base-300 p-4">
+            <h2 className="text-lg font-semibold text-base-content">
+              Edit Notes
+            </h2>
+            <button
+              onClick={handleClose}
+              className="btn btn-square btn-ghost text-content-muted btn-sm hover:text-base-content"
+            >
+              <XIcon className="size-5" />
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="border-b border-base-300">
+            <div className="tabs-border tabs">
               <button
-                onClick={handleClose}
-                className="edit-notes-modal-close-button"
+                onClick={() => setActiveTab("edit")}
+                className={`tab font-medium ${
+                  activeTab === "edit"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
               >
-                <XIcon className="edit-notes-modal-close-icon" />
+                Edit Notes
+              </button>
+              <button
+                onClick={() => setActiveTab("summary")}
+                className={`tab font-medium ${
+                  activeTab === "summary"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
+              >
+                Summary
               </button>
             </div>
+          </div>
 
-            {/* Tabs */}
-            <div className="edit-notes-modal-tabs">
-              <div className="edit-notes-modal-tabs-list">
-                <button
-                  onClick={() => setActiveTab("edit")}
-                  className={`edit-notes-modal-tab ${
-                    activeTab === "edit"
-                      ? "edit-notes-modal-tab-active"
-                      : "edit-notes-modal-tab-inactive"
-                  }`}
-                >
-                  Edit Notes
-                </button>
-                <button
-                  onClick={() => setActiveTab("summary")}
-                  className={`edit-notes-modal-tab ${
-                    activeTab === "summary"
-                      ? "edit-notes-modal-tab-active"
-                      : "edit-notes-modal-tab-inactive"
-                  }`}
-                >
-                  Summary
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="edit-notes-modal-content-area">
-              {activeTab === "edit" ? (
-                <>
-                  {/* Note name input */}
-                  <div className="edit-notes-modal-name-input-container">
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      placeholder="Enter a note name..."
-                      className="edit-notes-modal-name-input"
-                      disabled={isSubmitting}
-                      onKeyDown={handleInputKeyDown}
-                    />
-                  </div>
-                  {/* Note list */}
-                  <div className="edit-notes-modal-note-list">
-                    {notes.length === 0 ? (
-                      <div className="edit-notes-modal-empty-message">
-                        No notes
-                      </div>
-                    ) : (
-                      <div className="edit-notes-modal-note-items">
-                        {notes.map(([name, text]) => {
-                          return (
-                            <div
-                              key={name}
-                              className={`edit-notes-modal-note-item ${
-                                notesToAdd.has(name)
-                                  ? "edit-notes-modal-note-item-add"
-                                  : notesToRemove.has(name)
-                                    ? "edit-notes-modal-note-item-remove"
-                                    : notesToEdit.has(name)
-                                      ? "edit-notes-modal-note-item-edit"
-                                      : ""
-                              }`}
-                            >
-                              <div className="edit-notes-modal-note-value">
-                                {name}
-                              </div>
-                              <div className="edit-notes-modal-name-item-right">
-                                <button
-                                  onClick={() => editNote(name, text, false)}
-                                  className="edit-notes-modal-note-edit-button"
-                                  title="Add to all files"
-                                >
-                                  <SquarePenIcon />
-                                </button>
-                                <button
-                                  onClick={() => handleRemoveNote(name)}
-                                  className="edit-notes-modal-note-remove-button"
-                                  title="Remove from all files"
-                                >
-                                  <MinusIcon />
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </>
-              ) : (
-                /* Summary tab */
-                <div className="edit-notes-modal-summary">
-                  {notesToAdd.size + notesToRemove.size + notesToEdit.size ===
-                  0 ? (
-                    <div className="edit-notes-modal-empty-message">
-                      No pending changes
+          {/* Content */}
+          <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4">
+            {activeTab === "edit" ? (
+              <>
+                {/* Note name input */}
+                <div className="flex gap-2">
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    placeholder="Enter a note name..."
+                    className="input flex-1"
+                    disabled={isSubmitting}
+                    onKeyDown={handleInputKeyDown}
+                  />
+                </div>
+                {/* Note list */}
+                <div className="flex-1 overflow-y-auto">
+                  {notes.length === 0 ? (
+                    <div className="py-4 text-center text-content-muted">
+                      No notes
                     </div>
                   ) : (
-                    <div className="edit-notes-modal-changes-group">
-                      {notesToAdd.size > 0 && (
-                        <div className="edit-notes-modal-change-section">
-                          <h4 className="edit-notes-modal-changes-title edit-notes-modal-changes-title-add">
-                            Adding:
-                          </h4>
-                          <div className="edit-notes-modal-changes-list">
-                            {Array.from(notesToAdd).map(([name]) => (
-                              <div
-                                key={name}
-                                className="edit-notes-modal-change-item-add"
+                    <div className="flex flex-col gap-1">
+                      {notes.map(([name, text]) => {
+                        return (
+                          <div
+                            key={name}
+                            className={`flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300 ${
+                              notesToAdd.has(name)
+                                ? "bg-emerald-900/20"
+                                : notesToRemove.has(name)
+                                  ? "bg-red-900/20"
+                                  : notesToEdit.has(name)
+                                    ? "bg-amber-900/20"
+                                    : ""
+                            }`}
+                          >
+                            <div className="flex-1 truncate">{name}</div>
+                            <div className="edit-notes-modal-name-item-right">
+                              <button
+                                onClick={() => editNote(name, text, false)}
+                                className="size-6 p-1 text-content-muted hover:text-green-400"
+                                title="Add to all files"
                               >
-                                {name}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {notesToRemove.size > 0 && (
-                        <div className="edit-notes-modal-change-section">
-                          <h4 className="edit-notes-modal-changes-title edit-notes-modal-changes-title-remove">
-                            Removing:
-                          </h4>
-                          <div className="edit-notes-modal-changes-list">
-                            {Array.from(notesToRemove).map((name) => (
-                              <div
-                                key={name}
-                                className="edit-notes-modal-change-item-remove"
+                                <SquarePenIcon />
+                              </button>
+                              <button
+                                onClick={() => handleRemoveNote(name)}
+                                className="size-6 p-1 text-content-muted hover:text-red-400"
+                                title="Remove from all files"
                               >
-                                {name}
-                              </div>
-                            ))}
+                                <MinusIcon />
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      )}
-                      {notesToEdit.size > 0 && (
-                        <div className="edit-notes-modal-change-section">
-                          <h4 className="edit-notes-modal-changes-title edit-notes-modal-changes-title-edit">
-                            Editing:
-                          </h4>
-                          <div className="edit-notes-modal-changes-list">
-                            {Array.from(notesToEdit).map(([name]) => (
-                              <div
-                                key={name}
-                                className="edit-notes-modal-change-item-edit"
-                              >
-                                {name}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="edit-notes-modal-footer">
-              <div className="edit-notes-modal-footer-content">
-                {error ? (
-                  <div className="edit-notes-modal-error">{error}</div>
+              </>
+            ) : (
+              /* Summary tab */
+              <div className="flex-1 overflow-y-auto">
+                {notesToAdd.size + notesToRemove.size + notesToEdit.size ===
+                0 ? (
+                  <div className="py-4 text-center text-content-muted">
+                    No pending changes
+                  </div>
                 ) : (
-                  <div className="edit-notes-modal-changes-count">
-                    {notesToAdd.size + notesToRemove.size + notesToEdit.size}{" "}
-                    pending change
-                    {notesToAdd.size + notesToRemove.size + notesToEdit.size !==
-                    1
-                      ? "s"
-                      : ""}
+                  <div className="flex flex-col gap-6">
+                    {notesToAdd.size > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-sm font-medium text-green-400">
+                          Adding:
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {Array.from(notesToAdd).map(([name]) => (
+                            <div
+                              key={name}
+                              className="rounded-field bg-emerald-900/20 px-2 py-1"
+                            >
+                              {name}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {notesToRemove.size > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-sm font-medium text-red-400">
+                          Removing:
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {Array.from(notesToRemove).map((name) => (
+                            <div
+                              key={name}
+                              className="rounded-field bg-red-900/20 px-2 py-1"
+                            >
+                              {name}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {notesToEdit.size > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-sm font-medium">Editing:</h4>
+                        <div className="flex flex-col gap-2">
+                          {Array.from(notesToEdit).map(([name]) => (
+                            <div
+                              key={name}
+                              className="edit-notes-modal-change-item-edit"
+                            >
+                              {name}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
+              </div>
+            )}
+          </div>
 
-                <div className="edit-notes-modal-footer-buttons">
-                  <PushButton
-                    onClick={handleClose}
-                    variant="secondary"
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </PushButton>
-                  <PushButton
-                    onClick={handleSubmit}
-                    disabled={
-                      isSubmitting ||
-                      notesToAdd.size +
-                        notesToRemove.size +
-                        notesToEdit.size ===
-                        0
-                    }
-                    variant="primary"
-                  >
-                    {isSubmitting ? (
-                      <span className="edit-notes-modal-spinner-container">
-                        <div className="edit-notes-modal-spinner" />
-                        Saving...
-                      </span>
-                    ) : (
-                      "Save Changes"
-                    )}
-                  </PushButton>
+          {/* Footer */}
+          <div className="border-t border-base-300 p-4">
+            <div className="flex items-center justify-between">
+              {error ? (
+                <div className="text-sm text-red-400">{error}</div>
+              ) : (
+                <div className="text-sm text-content-muted">
+                  {notesToAdd.size + notesToRemove.size + notesToEdit.size}{" "}
+                  pending change
+                  {notesToAdd.size + notesToRemove.size + notesToEdit.size !== 1
+                    ? "s"
+                    : ""}
                 </div>
+              )}
+
+              <div className="flex gap-2">
+                <PushButton
+                  onClick={handleClose}
+                  variant="secondary"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </PushButton>
+                <PushButton
+                  onClick={handleSubmit}
+                  disabled={
+                    isSubmitting ||
+                    notesToAdd.size + notesToRemove.size + notesToEdit.size ===
+                      0
+                  }
+                  variant="primary"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <div className="loading size-4 loading-spinner" />
+                      Saving...
+                    </span>
+                  ) : (
+                    "Save Changes"
+                  )}
+                </PushButton>
               </div>
             </div>
           </div>

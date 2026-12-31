@@ -3,8 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import TagLabel from "@/components/widgets/TagLabel/TagLabel";
 import { client } from "@/store/apiStore";
 
-import "./index.css";
-
 interface TagSuggestion {
   value: string;
   count: number;
@@ -136,7 +134,7 @@ const TagInput: React.FC<TagInputProps> = ({
   }, []);
 
   return (
-    <div className={`tag-input-container ${className}`}>
+    <div className={`my-2 ${className}`}>
       {/* Tag input */}
       <div className="relative">
         <input
@@ -146,17 +144,20 @@ const TagInput: React.FC<TagInputProps> = ({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Enter tags..."
-          className="tag-input-field"
+          className="h-control w-full rounded-field border border-edge bg-base-200 px-2.5 text-sm text-base-content placeholder:text-content-muted focus:border-primary-edge focus:shadow-none focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
           disabled={disabled}
         />
 
         {/* Suggestions dropdown */}
         {showSuggestions && (
-          <div ref={suggestionsRef} className="tag-suggestions">
+          <div
+            ref={suggestionsRef}
+            className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-field bg-base-300 shadow-popup"
+          >
             {suggestions.map((suggestion, index) => (
               <div
                 key={suggestion.value}
-                className={`tag-suggestion-item ${index === selectedSuggestionIndex ? "selected" : ""}`}
+                className={`flex cursor-pointer items-center justify-between px-2.5 py-1 text-sm ${index === selectedSuggestionIndex ? "bg-primary text-primary-content" : "hover:bg-edge"}`}
                 onClick={() => addTag(suggestion.value)}
                 onMouseEnter={() => setSelectedSuggestionIndex(index)}
                 tabIndex={0}
@@ -165,7 +166,15 @@ const TagInput: React.FC<TagInputProps> = ({
                   tag={suggestion.value}
                   selected={index === selectedSuggestionIndex}
                 />
-                <span className="tag-suggestion-count">{suggestion.count}</span>
+                <span
+                  className={
+                    index === selectedSuggestionIndex
+                      ? ""
+                      : "text-content-muted"
+                  }
+                >
+                  {suggestion.count}
+                </span>
               </div>
             ))}
           </div>

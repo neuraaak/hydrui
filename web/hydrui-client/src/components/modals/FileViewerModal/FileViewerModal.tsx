@@ -34,7 +34,6 @@ import { formatDuration, formatFileSize } from "@/utils/format";
 import { SEEK_SECONDS, seekMedia } from "@/utils/seekMedia";
 
 import ViewerTags from "./ViewerTags";
-import "./index.css";
 
 interface FileViewerModalProps {
   fileId: number;
@@ -322,20 +321,20 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="file-viewer-modal-container">
+      <div className="fixed inset-0 z-50 flex flex-col bg-viewer">
         {/* Header */}
-        <div className="file-viewer-modal-header">
+        <div className="grid min-h-[calc(var(--control-height)+12px)] grid-cols-[1fr_auto_1fr] items-center gap-2 px-[calc(var(--gutter)+6px)] max-[1000px]:grid-cols-[auto_1fr_auto]">
           <button
             type="button"
             onClick={handleClose}
-            className="file-viewer-modal-back-button"
+            className="flex h-control items-center gap-2 justify-self-start rounded-field px-2 text-sm text-base-content hover:bg-hover"
           >
-            <ArrowLeftIcon className="file-viewer-modal-small-icon" />
+            <ArrowLeftIcon className="size-5" />
             Back
           </button>
           {fileData ? (
-            <div className="file-viewer-modal-file-info">
-              <span className="file-viewer-modal-position">{position}</span>
+            <div className="text-sm text-content-muted max-[1000px]:truncate">
+              <span className="mr-3 text-base-content">{position}</span>
               {fileData.width &&
                 fileData.height &&
                 `${fileData.width} × ${fileData.height} • `}
@@ -345,11 +344,11 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               {`${fileData.mime}`}
             </div>
           ) : (
-            <div className="file-viewer-modal-file-info">
+            <div className="text-sm text-content-muted max-[1000px]:truncate">
               Loading file metadata...
             </div>
           )}
-          <div className="file-viewer-modal-actions">
+          <div className="flex items-center justify-end gap-0.5">
             {showBrokenImageReport && (
               <PushButton
                 variant="muted"
@@ -369,15 +368,12 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 }
                 aria-label="Favourite"
                 aria-pressed={isFavourite}
-                className="file-viewer-modal-action-button file-viewer-modal-favourite-button"
+                className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content aria-pressed:text-red-500"
               >
                 {isFavourite ? (
-                  <HeartIcon
-                    fill="currentColor"
-                    className="file-viewer-modal-small-icon"
-                  />
+                  <HeartIcon fill="currentColor" className="size-5" />
                 ) : (
-                  <HeartIcon className="file-viewer-modal-small-icon" />
+                  <HeartIcon className="size-5" />
                 )}
               </button>
             )}
@@ -390,9 +386,9 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                     ? "Hide annotations"
                     : "Show or edit annotations"
                 }
-                className="file-viewer-modal-action-button"
+                className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
               >
-                <MessageSquareTextIcon className="file-viewer-modal-small-icon" />
+                <MessageSquareTextIcon className="size-5" />
               </button>
             )}
             {fileData && (
@@ -406,65 +402,65 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 }
                 aria-label="Tags and details"
                 aria-pressed={!panelsHidden}
-                className="file-viewer-modal-action-button file-viewer-modal-panels-button"
+                className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content max-[1000px]:hidden"
               >
-                <InfoIcon className="file-viewer-modal-small-icon" />
+                <InfoIcon className="size-5" />
               </button>
             )}
             <a
               href={client.getFileUrl(fileId)}
               target="_blank"
               rel="noopener noreferrer"
-              className="file-viewer-modal-action-button"
+              className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
               title="Open in new tab"
             >
-              <ExternalLinkIcon className="file-viewer-modal-small-icon" />
+              <ExternalLinkIcon className="size-5" />
             </a>
             <a
               href={`${client.getFileUrl(fileId, true)}`}
               download={fileData ? generateFileName(fileData) : ""}
-              className="file-viewer-modal-action-button"
+              className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
               title="Download"
             >
-              <DownloadIcon className="file-viewer-modal-small-icon" />
+              <DownloadIcon className="size-5" />
             </a>
             <button
               onClick={handleClose}
-              className="file-viewer-modal-action-button"
+              className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
               title="Close"
             >
-              <XIcon className="file-viewer-modal-small-icon" />
+              <XIcon className="size-5" />
             </button>
           </div>
         </div>
 
-        <div className="file-viewer-modal-body">
+        <div className="flex min-h-0 flex-1 items-stretch gap-gutter px-gutter pb-gutter">
           {fileData && !panelsHidden && <ViewerTags fileData={fileData} />}
 
           {/* Main content */}
-          <div className="file-viewer-modal-content">
+          <div className="relative flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-thumbnail">
             {/* Navigation buttons */}
             <button
               onClick={handlePrevious}
               disabled={!hasPrevious}
               aria-label="Previous file"
-              className="file-viewer-modal-nav-button file-viewer-modal-prev-button"
+              className="absolute left-2 z-10 flex h-16 w-10 items-center justify-center rounded-field bg-overlay text-white hover:bg-[#12161f] disabled:pointer-events-none disabled:opacity-0"
             >
-              <ChevronLeftIcon className="file-viewer-modal-medium-icon" />
+              <ChevronLeftIcon className="size-6" />
             </button>
 
             <button
               onClick={handleNext}
               disabled={!hasNext}
               aria-label="Next file"
-              className="file-viewer-modal-nav-button file-viewer-modal-next-button"
+              className="absolute right-2 z-10 flex h-16 w-10 items-center justify-center rounded-field bg-overlay text-white hover:bg-[#12161f] disabled:pointer-events-none disabled:opacity-0"
             >
-              <ChevronRightIcon className="file-viewer-modal-medium-icon" />
+              <ChevronRightIcon className="size-6" />
             </button>
 
             {/* File content */}
             <div
-              className="file-viewer-modal-viewer-container"
+              className="flex size-full items-center justify-center has-[video,[data-viewer]]:touch-none has-[video,[data-viewer]]:select-none has-[video,[data-viewer]]:[-webkit-touch-callout:none]"
               ref={previewRef}
             >
               <FileViewer
@@ -482,17 +478,17 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               <HeartIcon
                 key={heart.key}
                 fill={heart.liked ? "currentColor" : "none"}
-                className="file-viewer-modal-heart"
+                className="pointer-events-none absolute size-24 animate-heart text-red-500 drop-shadow-lg motion-reduce:animate-none motion-reduce:opacity-0"
                 onAnimationEnd={() => setHeart({ key: 0, liked: false })}
               />
             )}
             {scrub && (
-              <div className="file-viewer-modal-scrub">
-                <span className="file-viewer-modal-scrub-time">
+              <div className="pointer-events-none absolute top-6 z-20 w-[min(280px,calc(100%-48px))] rounded-box bg-black/75 px-4 pt-3 pb-3.5 text-center text-white">
+                <span className="text-lg font-semibold tabular-nums">
                   {formatDuration(Math.floor(scrub.time))} /{" "}
                   {formatDuration(Math.floor(scrub.duration))}
                 </span>
-                <div className="file-viewer-modal-scrub-track">
+                <div className="mt-2.5 h-1 overflow-hidden rounded-xs bg-white/25 [&>div]:h-full [&>div]:bg-primary">
                   <div
                     style={{ width: `${(scrub.time / scrub.duration) * 100}%` }}
                   />
@@ -502,12 +498,12 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
           </div>
 
           {fileData && !panelsHidden && (
-            <div className="file-viewer-modal-panel file-viewer-modal-details">
+            <div className="max-h-full w-57 shrink-0 self-start overflow-y-auto rounded-box bg-base-100 text-base-content max-[1000px]:hidden">
               <FilePreview fileId={fileId} detailsOnly={true} />
               <button
                 type="button"
                 onClick={handleToggleArchived}
-                className="file-viewer-modal-archive-button"
+                className="mx-panel mb-panel flex h-control w-[calc(100%-2*var(--panel-padding))] items-center justify-center gap-2 rounded-field bg-base-300 text-sm hover:bg-hover [&_svg]:size-4"
               >
                 {fileData.is_inbox ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
                 {fileData.is_inbox ? "Archive" : "Re-inbox"}

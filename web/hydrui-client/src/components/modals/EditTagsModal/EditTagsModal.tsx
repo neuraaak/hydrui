@@ -20,8 +20,6 @@ import { useToastActions } from "@/store/toastStore";
 import { useUIStateStore } from "@/store/uiStateStore";
 import { isServerMode } from "@/utils/modes";
 
-import "./index.css";
-
 interface EditTagsModalProps {
   files: FileMetadata[];
   onClose: () => void;
@@ -426,355 +424,344 @@ const EditTagsModal: React.FC<EditTagsModalProps> = ({ files, onClose }) => {
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="edit-tags-modal-container">
-        <div className="edit-tags-modal-wrapper">
-          <div className="edit-tags-modal-backdrop" onClick={handleClose} />
+      <div className="modal-open modal z-50">
+        <div className="modal-backdrop" onClick={handleClose} />
 
-          <div className="edit-tags-modal-content">
-            {/* Header */}
-            <div className="edit-tags-modal-header">
-              <h2 className="edit-tags-modal-title">
-                Edit Tags ({files.length} file{files.length !== 1 ? "s" : ""})
-              </h2>
+        <div className="modal-box flex h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col p-0">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-base-300 p-4">
+            <h2 className="text-lg font-semibold text-base-content">
+              Edit Tags ({files.length} file{files.length !== 1 ? "s" : ""})
+            </h2>
+            <button
+              onClick={handleClose}
+              className="btn btn-square btn-ghost text-content-muted btn-sm hover:text-base-content"
+            >
+              <XIcon className="size-5" />
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="border-b border-base-300">
+            <div className="tabs-border tabs">
               <button
-                onClick={handleClose}
-                className="edit-tags-modal-close-button"
+                onClick={() => setActiveTab("edit")}
+                className={`tab font-medium ${
+                  activeTab === "edit"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
               >
-                <XIcon className="edit-tags-modal-close-icon" />
+                Edit Tags
+              </button>
+              <button
+                onClick={() => setActiveTab("autotag")}
+                className={`tab font-medium ${
+                  activeTab === "autotag"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
+              >
+                Autotag
+              </button>
+              <button
+                onClick={() => setActiveTab("summary")}
+                className={`tab font-medium ${
+                  activeTab === "summary"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
+              >
+                Summary
               </button>
             </div>
+          </div>
 
-            {/* Tabs */}
-            <div className="edit-tags-modal-tabs">
-              <div className="edit-tags-modal-tabs-list">
-                <button
-                  onClick={() => setActiveTab("edit")}
-                  className={`edit-tags-modal-tab ${
-                    activeTab === "edit"
-                      ? "edit-tags-modal-tab-active"
-                      : "edit-tags-modal-tab-inactive"
-                  }`}
-                >
-                  Edit Tags
-                </button>
-                <button
-                  onClick={() => setActiveTab("autotag")}
-                  className={`edit-tags-modal-tab ${
-                    activeTab === "autotag"
-                      ? "edit-tags-modal-tab-active"
-                      : "edit-tags-modal-tab-inactive"
-                  }`}
-                >
-                  Autotag
-                </button>
-                <button
-                  onClick={() => setActiveTab("summary")}
-                  className={`edit-tags-modal-tab ${
-                    activeTab === "summary"
-                      ? "edit-tags-modal-tab-active"
-                      : "edit-tags-modal-tab-inactive"
-                  }`}
-                >
-                  Summary
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="edit-tags-modal-content-area">
-              {/* Edit tab */}
-              {activeTab === "edit" && (
-                <>
-                  {/* Service tabs */}
-                  <div className="edit-tags-modal-service-tabs">
-                    <div className="edit-tags-modal-service-tabs-list">
-                      {tagServices.map((service) => (
-                        <button
-                          key={service.key}
-                          onClick={() => setActiveServiceKey(service.key)}
-                          className={`edit-tags-modal-service-tab ${
-                            service.key === activeServiceKey
-                              ? "edit-tags-modal-service-tab-active"
-                              : "edit-tags-modal-service-tab-inactive"
-                          }`}
-                        >
-                          {service.name}
-                        </button>
-                      ))}
-                    </div>
+          {/* Content */}
+          <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4">
+            {/* Edit tab */}
+            {activeTab === "edit" && (
+              <>
+                {/* Service tabs */}
+                <div className="border-b border-base-300">
+                  <div className="tabs-border tabs flex-nowrap overflow-x-auto">
+                    {tagServices.map((service) => (
+                      <button
+                        key={service.key}
+                        onClick={() => setActiveServiceKey(service.key)}
+                        className={`tab font-medium whitespace-nowrap ${
+                          service.key === activeServiceKey
+                            ? "tab-active text-primary-text"
+                            : "text-content-muted"
+                        }`}
+                      >
+                        {service.name}
+                      </button>
+                    ))}
                   </div>
+                </div>
 
-                  {activeServiceKey ? (
-                    <>
-                      {/* Tag input */}
-                      <TagInput
-                        serviceKey={activeServiceKey}
-                        value={[]}
-                        onChange={handleTagInput}
-                        disabled={isSubmitting}
-                      />
+                {activeServiceKey ? (
+                  <>
+                    {/* Tag input */}
+                    <TagInput
+                      serviceKey={activeServiceKey}
+                      value={[]}
+                      onChange={handleTagInput}
+                      disabled={isSubmitting}
+                    />
 
-                      {/* Tag list */}
-                      <div className="edit-tags-modal-tag-list">
-                        {!tagCountsByService[activeServiceKey] ||
-                        tagCountsByService[activeServiceKey].length === 0 ? (
-                          <div className="edit-tags-modal-empty-message">
-                            No tags
-                          </div>
-                        ) : (
-                          <div className="edit-tags-modal-tag-items">
-                            {tagCountsByService[activeServiceKey].map((tag) => {
-                              const status = getTagStatus(
-                                tag,
-                                activeServiceKey,
-                              );
-                              return (
-                                <div
-                                  key={tag.value}
-                                  className={`edit-tags-modal-tag-item ${
-                                    status === ContentUpdateAction.ADD
-                                      ? "edit-tags-modal-tag-item-add"
-                                      : status === ContentUpdateAction.DELETE
-                                        ? "edit-tags-modal-tag-item-remove"
-                                        : ""
-                                  }`}
-                                >
-                                  <TagLabel tag={tag.value} />
-                                  <div className="edit-tags-modal-tag-item-right">
-                                    <span className="edit-tags-modal-tag-count">
-                                      {tag.count}/{tag.total}
-                                    </span>
-                                    <div className="edit-tags-modal-tag-actions">
-                                      {tag.count < tag.total && (
-                                        <button
-                                          onClick={() =>
-                                            handleAddTag(tag.value)
-                                          }
-                                          className="edit-tags-modal-add-button"
-                                          title="Add to all files"
-                                        >
-                                          <PlusIcon className="edit-tags-modal-action-icon" />
-                                        </button>
-                                      )}
-                                      {tag.count > 0 && (
-                                        <button
-                                          onClick={() =>
-                                            handleRemoveTag(tag.value)
-                                          }
-                                          className="edit-tags-modal-remove-button"
-                                          title="Remove from all files"
-                                        >
-                                          <MinusIcon className="edit-tags-modal-action-icon" />
-                                        </button>
-                                      )}
-                                    </div>
+                    {/* Tag list */}
+                    <div className="flex-1 overflow-y-auto">
+                      {!tagCountsByService[activeServiceKey] ||
+                      tagCountsByService[activeServiceKey].length === 0 ? (
+                        <div className="py-4 text-center text-content-muted">
+                          No tags
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-1">
+                          {tagCountsByService[activeServiceKey].map((tag) => {
+                            const status = getTagStatus(tag, activeServiceKey);
+                            return (
+                              <div
+                                key={tag.value}
+                                className={`flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300 ${
+                                  status === ContentUpdateAction.ADD
+                                    ? "bg-emerald-900/20"
+                                    : status === ContentUpdateAction.DELETE
+                                      ? "bg-red-900/20"
+                                      : ""
+                                }`}
+                              >
+                                <TagLabel tag={tag.value} />
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm text-content-muted">
+                                    {tag.count}/{tag.total}
+                                  </span>
+                                  <div className="flex gap-1">
+                                    {tag.count < tag.total && (
+                                      <button
+                                        onClick={() => handleAddTag(tag.value)}
+                                        className="p-1 text-content-muted hover:text-green-400"
+                                        title="Add to all files"
+                                      >
+                                        <PlusIcon className="size-4" />
+                                      </button>
+                                    )}
+                                    {tag.count > 0 && (
+                                      <button
+                                        onClick={() =>
+                                          handleRemoveTag(tag.value)
+                                        }
+                                        className="p-1 text-content-muted hover:text-red-400"
+                                        title="Remove from all files"
+                                      >
+                                        <MinusIcon className="size-4" />
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="edit-tags-modal-empty-message">
-                      No tag services available
-                    </div>
-                  )}
-                </>
-              )}
-              {/* Autotag tab */}
-              {activeTab === "autotag" && (
-                <div className="edit-tags-modal-autotag-form">
-                  <div className="edit-tags-modal-autotag-form-row">
-                    <p>
-                      <b>Note:</b> Autotagging is experimental. If multiple
-                      files are selected, only one of them will be used for
-                      detection.
-                    </p>
-                  </div>
-                  {isServerMode ? (
-                    <div className="edit-tags-modal-autotag-form-row">
-                      <p>
-                        <b>
-                          Tucana is in server mode and is not allowed to
-                          download models. Please install models in Tucana →
-                          Settings before using Autotag.
-                        </b>
-                      </p>
-                    </div>
-                  ) : undefined}
-                  <div className="edit-tags-modal-autotag-form-row">
-                    <label>Tag Service</label>
-                    <div className="edit-tags-modal-autotag-form-control">
-                      <select
-                        className="edit-tags-modal-autotag-model-select"
-                        value={activeServiceKey ?? ""}
-                        onChange={(e) =>
-                          setActiveServiceKey(e.currentTarget.value)
-                        }
-                      >
-                        {tagServices.map((service) => (
-                          <option key={service.key} value={service.key}>
-                            {service.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="edit-tags-modal-autotag-form-row">
-                    <label>Model</label>
-                    <div className="edit-tags-modal-autotag-form-control">
-                      <select
-                        className="edit-tags-modal-autotag-model-select"
-                        value={autotagModel}
-                        onChange={(e) => setAutotagModel(e.currentTarget.value)}
-                      >
-                        {tagModelNames.map((name) => (
-                          <option value={name} key={name}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
-                      <p>
-                        You can configure available tagging models in Settings.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="edit-tags-modal-autotag-form-row">
-                    <label>Threshold</label>
-                    <div className="edit-tags-modal-autotag-form-control">
-                      <input
-                        className="edit-tags-modal-autotag-number-input"
-                        type="number"
-                        min="0"
-                        max="1"
-                        step="0.01"
-                        value={autotagThreshold}
-                        onChange={(e) =>
-                          setAutotagThreshold(Number(e.currentTarget.value))
-                        }
-                      />
-                      <input
-                        className="edit-tags-modal-autotag-range-input"
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.01"
-                        value={autotagThreshold}
-                        onChange={(e) =>
-                          setAutotagThreshold(Number(e.currentTarget.value))
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="edit-tags-modal-autotag-form-row">
-                    <PushButton onClick={processAutotag}>Process</PushButton>
-                  </div>
-                </div>
-              )}
-              {/* Summary tab */}
-              {activeTab === "summary" && (
-                <div className="edit-tags-modal-summary">
-                  {Object.entries(changesByService).length === 0 ? (
-                    <div className="edit-tags-modal-empty-message">
-                      No pending changes
-                    </div>
-                  ) : (
-                    <div className="edit-tags-modal-changes-group">
-                      {Object.entries(changesByService).map(
-                        ([serviceKey, changes]) => (
-                          <div
-                            key={serviceKey}
-                            className="edit-tags-modal-service-summary"
-                          >
-                            <h3 className="edit-tags-modal-service-name">
-                              {services[serviceKey]?.name}
-                            </h3>
-                            {changes.adds.length > 0 && (
-                              <div className="edit-tags-modal-changes-group">
-                                <h4 className="edit-tags-modal-changes-title edit-tags-modal-changes-title-add">
-                                  Adding:
-                                </h4>
-                                <div className="edit-tags-modal-changes-list">
-                                  {changes.adds.map((tag) => (
-                                    <div
-                                      key={tag}
-                                      className="edit-tags-modal-change-item-add"
-                                    >
-                                      <TagLabel tag={tag} />
-                                    </div>
-                                  ))}
-                                </div>
                               </div>
-                            )}
-                            {changes.removes.length > 0 && (
-                              <div className="edit-tags-modal-changes-group">
-                                <h4 className="edit-tags-modal-changes-title edit-tags-modal-changes-title-remove">
-                                  Removing:
-                                </h4>
-                                <div className="edit-tags-modal-changes-list">
-                                  {changes.removes.map((tag) => (
-                                    <div
-                                      key={tag}
-                                      className="edit-tags-modal-change-item-remove"
-                                    >
-                                      <TagLabel tag={tag} />
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        ),
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="edit-tags-modal-footer">
-              <div className="edit-tags-modal-footer-content">
-                {error ? (
-                  <div className="edit-tags-modal-error">{error}</div>
+                  </>
                 ) : (
-                  <div className="edit-tags-modal-changes-count">
-                    {pendingChanges.length} pending change
-                    {pendingChanges.length !== 1 ? "s" : ""}
+                  <div className="py-4 text-center text-content-muted">
+                    No tag services available
                   </div>
                 )}
-
-                <div className="edit-tags-modal-footer-buttons">
-                  <PushButton
-                    onClick={() => {
-                      if (pendingChanges.length > 0) {
-                        setShowDiscardModal(true);
-                      } else {
-                        onClose();
-                      }
-                    }}
-                    variant="secondary"
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </PushButton>
-                  <PushButton
-                    onClick={handleSubmit}
-                    variant="primary"
-                    disabled={isSubmitting || pendingChanges.length === 0}
-                  >
-                    {isSubmitting ? (
-                      <span className="edit-tags-modal-spinner-container">
-                        <div className="edit-tags-modal-spinner" />
-                        Saving...
-                      </span>
-                    ) : (
-                      "Save Changes"
-                    )}
-                  </PushButton>
+              </>
+            )}
+            {/* Autotag tab */}
+            {activeTab === "autotag" && (
+              <div className="edit-tags-modal-autotag-form">
+                <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                  <p>
+                    <b>Note:</b> Autotagging is experimental. If multiple files
+                    are selected, only one of them will be used for detection.
+                  </p>
                 </div>
+                {isServerMode ? (
+                  <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                    <p>
+                      <b>
+                        Tucana is in server mode and is not allowed to download
+                        models. Please install models in Tucana → Settings
+                        before using Autotag.
+                      </b>
+                    </p>
+                  </div>
+                ) : undefined}
+                <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                  <label>Tag Service</label>
+                  <div className="flex flex-1 flex-col gap-2">
+                    <select
+                      className="select w-full"
+                      value={activeServiceKey ?? ""}
+                      onChange={(e) =>
+                        setActiveServiceKey(e.currentTarget.value)
+                      }
+                    >
+                      {tagServices.map((service) => (
+                        <option key={service.key} value={service.key}>
+                          {service.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                  <label>Model</label>
+                  <div className="flex flex-1 flex-col gap-2">
+                    <select
+                      className="select w-full"
+                      value={autotagModel}
+                      onChange={(e) => setAutotagModel(e.currentTarget.value)}
+                    >
+                      {tagModelNames.map((name) => (
+                        <option value={name} key={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                    <p>
+                      You can configure available tagging models in Settings.
+                    </p>
+                  </div>
+                </div>
+                <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                  <label>Threshold</label>
+                  <div className="flex flex-1 flex-col gap-2">
+                    <input
+                      className="input w-full"
+                      type="number"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      value={autotagThreshold}
+                      onChange={(e) =>
+                        setAutotagThreshold(Number(e.currentTarget.value))
+                      }
+                    />
+                    <input
+                      className="edit-tags-modal-autotag-range-input"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      value={autotagThreshold}
+                      onChange={(e) =>
+                        setAutotagThreshold(Number(e.currentTarget.value))
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                  <PushButton onClick={processAutotag}>Process</PushButton>
+                </div>
+              </div>
+            )}
+            {/* Summary tab */}
+            {activeTab === "summary" && (
+              <div className="flex-1 overflow-y-auto">
+                {Object.entries(changesByService).length === 0 ? (
+                  <div className="py-4 text-center text-content-muted">
+                    No pending changes
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-6">
+                    {Object.entries(changesByService).map(
+                      ([serviceKey, changes]) => (
+                        <div key={serviceKey} className="flex flex-col gap-2">
+                          <h3 className="font-medium text-content-soft">
+                            {services[serviceKey]?.name}
+                          </h3>
+                          {changes.adds.length > 0 && (
+                            <div className="flex flex-col gap-6">
+                              <h4 className="text-sm font-medium text-green-400">
+                                Adding:
+                              </h4>
+                              <div className="flex flex-wrap gap-2">
+                                {changes.adds.map((tag) => (
+                                  <div
+                                    key={tag}
+                                    className="rounded-xs bg-emerald-900/20 px-2 py-1"
+                                  >
+                                    <TagLabel tag={tag} />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {changes.removes.length > 0 && (
+                            <div className="flex flex-col gap-6">
+                              <h4 className="text-sm font-medium text-red-400">
+                                Removing:
+                              </h4>
+                              <div className="flex flex-wrap gap-2">
+                                {changes.removes.map((tag) => (
+                                  <div
+                                    key={tag}
+                                    className="rounded-xs bg-red-900/20 px-2 py-1"
+                                  >
+                                    <TagLabel tag={tag} />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="border-t border-base-300 p-4">
+            <div className="flex items-center justify-between">
+              {error ? (
+                <div className="text-sm text-red-400">{error}</div>
+              ) : (
+                <div className="text-sm text-content-muted">
+                  {pendingChanges.length} pending change
+                  {pendingChanges.length !== 1 ? "s" : ""}
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <PushButton
+                  onClick={() => {
+                    if (pendingChanges.length > 0) {
+                      setShowDiscardModal(true);
+                    } else {
+                      onClose();
+                    }
+                  }}
+                  variant="secondary"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </PushButton>
+                <PushButton
+                  onClick={handleSubmit}
+                  variant="primary"
+                  disabled={isSubmitting || pendingChanges.length === 0}
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <div className="loading size-4 loading-spinner" />
+                      Saving...
+                    </span>
+                  ) : (
+                    "Save Changes"
+                  )}
+                </PushButton>
               </div>
             </div>
           </div>

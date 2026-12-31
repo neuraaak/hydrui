@@ -1,8 +1,6 @@
 import { CirclePlusIcon, StarIcon } from "lucide-react";
 import React, { useState } from "react";
 
-import "./index.css";
-
 interface StarRatingProps {
   value: number | null;
   maxStars: number;
@@ -43,19 +41,19 @@ const StarRating: React.FC<StarRatingProps> = ({
   const RatingIcon = starShape === "circle" ? CirclePlusIcon : StarIcon;
 
   return (
-    <div className="star-rating-container">
+    <div className="flex items-center">
       {Array.from({ length: maxStars }, (_, i) => i + 1).map((rating) => (
         <button
           key={rating}
           onClick={() => handleStarClick(rating)}
           onMouseEnter={() => handleStarHover(rating)}
           onMouseLeave={() => handleStarHover(null)}
-          className={`rating-button star-rating-star ${hoverValue !== null ? "star-rating-hover" : ""} ${readOnly ? "readonly" : ""} ${isLoading ? "loading" : ""} ${rating <= displayValue ? "active" : "inactive"}`}
+          className={`relative h-5 w-6 shrink-0 pr-1 ${hoverValue !== null ? "opacity-50" : ""} ${readOnly || isLoading ? "" : "transition-transform hover:scale-110"} ${readOnly ? "cursor-default" : ""} ${isLoading ? "opacity-50" : ""} ${rating <= displayValue ? "text-yellow-400" : "text-content-faint"}`}
           disabled={readOnly || isLoading}
           aria-label={`Rate ${rating} out of ${maxStars} stars`}
         >
           <RatingIcon
-            className="rating-icon"
+            className="size-full"
             fill={
               rating <= displayValue && starShape !== "circle"
                 ? "currentColor"
@@ -63,13 +61,13 @@ const StarRating: React.FC<StarRatingProps> = ({
             }
           />
           {isLoading && rating === value && (
-            <div className="rating-loading-spinner">
-              <div className="rating-spinner"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="loading size-3 loading-spinner"></div>
             </div>
           )}
         </button>
       ))}
-      <span className="star-rating-value">
+      <span className="ml-1 w-7 text-right text-sm text-content-muted">
         {displayValue || "—"}/{maxStars}
       </span>
     </div>

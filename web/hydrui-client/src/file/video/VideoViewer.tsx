@@ -3,8 +3,6 @@ import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { FileMetadata } from "@/api/types";
 import { client } from "@/store/apiStore";
 
-import "./index.css";
-
 const OGVViewer = lazy(() => import("./OGVViewer"));
 
 interface VideoViewerProps {
@@ -81,7 +79,7 @@ const VideoViewer: React.FC<VideoViewerProps> = ({
     <video
       src={fileUrl}
       controls
-      className="video-viewer"
+      className="size-auto max-h-full max-w-full object-contain"
       autoPlay={autoPlay}
       loop={loop}
       preload="auto"

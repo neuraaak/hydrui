@@ -22,6 +22,27 @@ interface SelectionActionsProps {
   onClear: () => void;
 }
 
+const ACTION =
+  "flex h-control items-center gap-1.5 rounded-field px-2 text-base-content hover:bg-hover [&_svg]:size-4 [&_svg]:shrink-0";
+
+function ActionButton({
+  icon,
+  label,
+  onClick,
+}: Readonly<{
+  icon: React.ReactNode;
+  label: string;
+  onClick: React.MouseEventHandler<HTMLButtonElement>;
+}>) {
+  return (
+    <button type="button" className={ACTION} onClick={onClick}>
+      {icon}
+      {/* Only the icons fit on a phone. */}
+      <span className="max-sm:sr-only">{label}</span>
+    </button>
+  );
+}
+
 function SelectionActions({
   count,
   archived,
@@ -35,37 +56,38 @@ function SelectionActions({
 
   return createPortal(
     <>
-      <span className="selection-actions-count">{count} selected</span>
-      <button type="button" onClick={onOpen}>
-        <Maximize2Icon />
-        <span>Open</span>
-      </button>
-      <button type="button" onClick={() => onAction("edit-tags")}>
-        <TagIcon />
-        <span>Edit tags</span>
-      </button>
+      <span className="flex h-row items-center rounded-field bg-primary px-2.5 font-medium text-primary-content">
+        {count} selected
+      </span>
+      <ActionButton icon={<Maximize2Icon />} label="Open" onClick={onOpen} />
+      <ActionButton
+        icon={<TagIcon />}
+        label="Edit tags"
+        onClick={() => onAction("edit-tags")}
+      />
       {archived ? (
-        <button type="button" onClick={() => onAction("unarchive")}>
-          <ArchiveRestoreIcon />
-          <span>Re-inbox</span>
-        </button>
+        <ActionButton
+          icon={<ArchiveRestoreIcon />}
+          label="Re-inbox"
+          onClick={() => onAction("unarchive")}
+        />
       ) : (
-        <button type="button" onClick={() => onAction("archive")}>
-          <ArchiveIcon />
-          <span>Archive</span>
-        </button>
+        <ActionButton
+          icon={<ArchiveIcon />}
+          label="Archive"
+          onClick={() => onAction("archive")}
+        />
       )}
-      <button type="button" onClick={() => onAction("download")}>
-        <DownloadIcon />
-        <span>Download</span>
-      </button>
-      <button type="button" onClick={onMore}>
-        <EllipsisIcon />
-        <span>More</span>
-      </button>
+      <ActionButton
+        icon={<DownloadIcon />}
+        label="Download"
+        onClick={() => onAction("download")}
+      />
+      <ActionButton icon={<EllipsisIcon />} label="More" onClick={onMore} />
       <button
         type="button"
         onClick={onClear}
+        className={ACTION}
         title="Clear selection"
         aria-label="Clear selection"
       >

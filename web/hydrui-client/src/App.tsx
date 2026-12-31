@@ -19,16 +19,16 @@ function AppImpl() {
   if (!isAuthenticated && isDemoMode) {
     setAuthenticated(true);
     return (
-      <div className="app-loading-container">
-        <div className="app-loading-spinner"></div>
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="loading size-8 loading-spinner text-content-muted"></div>
       </div>
     );
   }
 
   if (checkingAuthentication) {
     return (
-      <div className="app-loading-container">
-        <div className="app-loading-spinner"></div>
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="loading size-8 loading-spinner text-content-muted"></div>
       </div>
     );
   }

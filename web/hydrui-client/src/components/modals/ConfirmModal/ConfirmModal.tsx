@@ -4,8 +4,6 @@ import React from "react";
 import PushButton from "@/components/widgets/PushButton/PushButton";
 import { useShortcut } from "@/hooks/useShortcut";
 
-import "./index.css";
-
 interface ConfirmModalProps {
   title: string;
   message: string;
@@ -29,30 +27,28 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="confirm-modal-container">
-        <div className="confirm-modal-wrapper">
-          <div className="confirm-modal-backdrop" onClick={onCancel} />
+      <div className="modal-open modal z-60 overflow-y-auto">
+        <div className="modal-backdrop" onClick={onCancel} />
 
-          <div className="confirm-modal-content">
-            {/* Header */}
-            <div className="confirm-modal-header">
-              <h3 className="confirm-modal-title">{title}</h3>
-            </div>
+        <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-md overflow-visible p-0">
+          {/* Header */}
+          <div className="border-b border-base-300 p-4">
+            <h3 className="text-lg font-semibold">{title}</h3>
+          </div>
 
-            {/* Content */}
-            <div className="confirm-modal-body">
-              <p className="confirm-modal-message">{message}</p>
-            </div>
+          {/* Content */}
+          <div className="p-4">
+            <p className="text-content-soft">{message}</p>
+          </div>
 
-            {/* Footer */}
-            <div className="confirm-modal-footer">
-              <PushButton onClick={onCancel} variant="secondary">
-                {cancelLabel}
-              </PushButton>
-              <PushButton onClick={onConfirm} variant="primary">
-                {confirmLabel}
-              </PushButton>
-            </div>
+          {/* Footer */}
+          <div className="flex justify-end gap-2 border-t border-base-300 p-4">
+            <PushButton onClick={onCancel} variant="secondary">
+              {cancelLabel}
+            </PushButton>
+            <PushButton onClick={onConfirm} variant="primary">
+              {confirmLabel}
+            </PushButton>
           </div>
         </div>
       </div>

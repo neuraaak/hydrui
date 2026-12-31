@@ -30,6 +30,7 @@
     "zustand": "^5"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "^6",
     "@testing-library/react": "^16",
     "@types/jest": "^30",
@@ -37,7 +38,9 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4",
     "@vitest/coverage-v8": "^5.1.2",
+    "daisyui": "5.8.3",
     "jsdom": "^26",
+    "tailwindcss": "4.3.5",
     "terser": "^5.51.2",
     "typescript": "^7.1.2",
     "vite": "^7",

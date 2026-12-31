@@ -7,7 +7,6 @@ import {
 } from "@/store/contextMenuStore";
 
 import MenuList from "./MenuList";
-import "./index.css";
 
 const ContextMenu: React.FC = () => {
   const { closeMenu } = useContextMenuActions();
@@ -121,8 +120,13 @@ const ContextMenu: React.FC = () => {
   }
 
   return createPortal(
-    <div ref={menuRef} className="context-menu" style={menuStyle} role="menu">
-      <div className="context-menu-content">
+    <div
+      ref={menuRef}
+      className="fixed z-50 flex min-w-50 flex-col overflow-hidden rounded-box border border-edge bg-base-100 shadow-popup"
+      style={menuStyle}
+      role="menu"
+    >
+      <div className="overflow-y-auto">
         <MenuList
           items={items}
           level={0}

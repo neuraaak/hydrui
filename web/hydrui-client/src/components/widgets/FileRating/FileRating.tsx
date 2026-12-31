@@ -6,7 +6,6 @@ import { FileRating as FileRatingType } from "@/hooks/useFileRatings";
 import IncDecRating from "./IncDecRating";
 import LikeRating from "./LikeRating";
 import StarRating from "./StarRating";
-import "./index.css";
 
 export interface FileRatingProps {
   rating: FileRatingType;

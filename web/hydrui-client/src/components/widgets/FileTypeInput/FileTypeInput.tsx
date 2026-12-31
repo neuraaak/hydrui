@@ -3,8 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import TagLabel from "@/components/widgets/TagLabel/TagLabel";
 import { HydrusFileType, filetypeEnumToString } from "@/constants/filetypes";
 
-import "./index.css";
-
 interface FileTypeInputProps {
   onAdd: (filetype: HydrusFileType) => void;
   disabled?: boolean;
@@ -115,7 +113,7 @@ const FileTypeInput: React.FC<FileTypeInputProps> = ({
   }, []);
 
   return (
-    <div className={`file-type-input-container ${className}`}>
+    <div className={`my-2 ${className}`}>
       {/* Filetype input */}
       <div className="relative">
         <input
@@ -125,17 +123,20 @@ const FileTypeInput: React.FC<FileTypeInputProps> = ({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Enter filetypes..."
-          className="file-type-input-field"
+          className="input w-full"
           disabled={disabled}
         />
 
         {/* Suggestions dropdown */}
         {showSuggestions && (
-          <div ref={suggestionsRef} className="file-type-suggestions">
+          <div
+            ref={suggestionsRef}
+            className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-field bg-base-300"
+          >
             {suggestions.map((suggestion, index) => (
               <div
                 key={suggestion[0]}
-                className={`file-type-suggestion-item ${index === selectedSuggestionIndex ? "selected" : ""}`}
+                className={`flex cursor-pointer items-center justify-between px-4 py-2 ${index === selectedSuggestionIndex ? "bg-primary text-primary-content" : "hover:bg-edge"}`}
                 onClick={() => addFileType(suggestion[0])}
                 onMouseEnter={() => setSelectedSuggestionIndex(index)}
                 tabIndex={0}

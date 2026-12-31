@@ -9,7 +9,6 @@ import { ORIGINAL_PROJECT_URL, REPOSITORY_URL } from "@/constants/links";
 import { useShortcut } from "@/hooks/useShortcut";
 
 import { SpinningCube } from "./SpinningCube";
-import "./index.css";
 
 interface AboutModalProps {
   onClose: () => void;
@@ -22,83 +21,83 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="about-modal-container">
-        <div className="about-modal-wrapper">
-          {/* Backdrop */}
-          <div className="about-modal-backdrop" onClick={onClose} />
+      <div className="modal-open modal z-50 overflow-y-auto">
+        {/* Backdrop */}
+        <div className="modal-backdrop" onClick={onClose} />
 
-          {/* Modal */}
-          <div className="about-modal-content">
-            <div className="about-modal-cube-container">
-              <ErrorBoundary fallback={<div className="w-[250px] h-[250px]" />}>
-                <SpinningCube width={250} height={250} />
-              </ErrorBoundary>
+        {/* Modal */}
+        <div className="modal-box w-[calc(100%-2rem)] max-w-lg overflow-hidden">
+          <div className="pointer-events-none absolute -right-10 -bottom-10">
+            <ErrorBoundary fallback={<div className="w-[250px] h-[250px]" />}>
+              <SpinningCube width={250} height={250} />
+            </ErrorBoundary>
+          </div>
+
+          <div className="relative">
+            <div className="flex items-start justify-between">
+              <h2 className="text-xl font-semibold text-base-content">
+                About Tucana
+              </h2>
+              <button
+                onClick={onClose}
+                className="btn btn-square btn-ghost text-content-muted btn-sm hover:text-base-content"
+                aria-label="Close"
+              >
+                <XIcon className="size-5" />
+              </button>
             </div>
 
-            <div className="about-modal-content-wrapper">
-              <div className="about-modal-header">
-                <h2 className="about-modal-title">About Tucana</h2>
-                <button
-                  onClick={onClose}
-                  className="about-modal-close-button"
-                  aria-label="Close"
+            <div className="mt-4 flex flex-col gap-4 text-content-soft">
+              <p>Tucana is a web interface for the hydrus network.</p>
+
+              <div className="about-modal-section">
+                <h3 className="mb-2 text-lg font-medium text-base-content">
+                  Version
+                </h3>
+                <p className="text-content-muted">
+                  {import.meta.env["VITE_HYDRUI_VERSION"]}
+                </p>
+              </div>
+
+              <div className="about-modal-section">
+                <h3 className="mb-2 text-lg font-medium text-base-content">
+                  License
+                </h3>
+                <p className="text-content-muted">ISC License</p>
+              </div>
+
+              <p>
+                <a
+                  href={String(
+                    new URL(
+                      `thirdparty.html`,
+                      new URL(import.meta.env.BASE_URL, document.URL),
+                    ),
+                  )}
+                  rel="noreferrer"
+                  target="_blank"
                 >
-                  <XIcon className="about-modal-close-icon" />
-                </button>
-              </div>
+                  View third party licenses
+                </a>
+              </p>
 
-              <div className="about-modal-body">
-                <p>Tucana is a web interface for the hydrus network.</p>
+              <p>
+                <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">
+                  {REPOSITORY_URL}
+                </a>
+              </p>
 
-                <div className="about-modal-section">
-                  <h3 className="about-modal-section-title">Version</h3>
-                  <p className="about-modal-section-text">
-                    {import.meta.env["VITE_HYDRUI_VERSION"]}
-                  </p>
-                </div>
-
-                <div className="about-modal-section">
-                  <h3 className="about-modal-section-title">License</h3>
-                  <p className="about-modal-section-text">ISC License</p>
-                </div>
-
-                <p>
-                  <a
-                    href={String(
-                      new URL(
-                        `thirdparty.html`,
-                        new URL(import.meta.env.BASE_URL, document.URL),
-                      ),
-                    )}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    View third party licenses
-                  </a>
-                </p>
-
-                <p>
-                  <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">
-                    {REPOSITORY_URL}
-                  </a>
-                </p>
-
-                <p>
-                  A fork of{" "}
-                  <a
-                    href={ORIGINAL_PROJECT_URL}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Hydrui
-                  </a>
-                  , created by jchv and the Hydrui contributors.
-                </p>
-              </div>
+              <p>
+                A fork of{" "}
+                <a href={ORIGINAL_PROJECT_URL} rel="noreferrer" target="_blank">
+                  Hydrui
+                </a>
+                , created by jchv and the Hydrui contributors.
+              </p>
             </div>
-            <div className="about-modal-footer">
-              <PushButton onClick={onClose}>Thanks, Shitman!</PushButton>
-            </div>
+          </div>
+          <div className="flex gap-3 border-t-base-300 pt-4">
+            <PushButton onClick={onClose}>Thanks, Shitman!</PushButton>
           </div>
         </div>
       </div>

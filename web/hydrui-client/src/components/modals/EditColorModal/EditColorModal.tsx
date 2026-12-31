@@ -9,8 +9,6 @@ import {
   usePreferencesStore,
 } from "@/store/preferencesStore";
 
-import "./index.css";
-
 interface EditColorProps {
   namespace: string | boolean;
   onClose: () => void;
@@ -64,29 +62,25 @@ const EditColorModal: React.FC<EditColorProps> = ({ namespace, onClose }) => {
   });
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="edit-color-modal-container">
-        <div className="edit-color-modal-wrapper">
-          <div className="edit-color-modal-backdrop" onClick={onClose} />
-          <div className="edit-color-modal-content">
-            {/* Header */}
-            <div className="edit-color-modal-header">
-              <h3 className="edit-color-modal-title">
-                Edit Color ({colorName})
-              </h3>
-            </div>
-            {/* Content */}
-            <div className="edit-color-modal-body">
-              <ColorEditor color={color} setColor={setColor}></ColorEditor>
-            </div>
-            {/* Footer */}
-            <div className="edit-color-modal-footer">
-              <PushButton onClick={onClose} variant="secondary">
-                Cancel
-              </PushButton>
-              <PushButton onClick={saveColor} variant="primary">
-                Save
-              </PushButton>
-            </div>
+      <div className="modal-open modal z-60 overflow-y-auto">
+        <div className="modal-backdrop" onClick={onClose} />
+        <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-md overflow-visible p-0">
+          {/* Header */}
+          <div className="border-b border-base-300 p-4">
+            <h3 className="text-lg font-semibold">Edit Color ({colorName})</h3>
+          </div>
+          {/* Content */}
+          <div className="p-4">
+            <ColorEditor color={color} setColor={setColor}></ColorEditor>
+          </div>
+          {/* Footer */}
+          <div className="flex justify-end gap-2 border-t border-base-300 p-4">
+            <PushButton onClick={onClose} variant="secondary">
+              Cancel
+            </PushButton>
+            <PushButton onClick={saveColor} variant="primary">
+              Save
+            </PushButton>
           </div>
         </div>
       </div>

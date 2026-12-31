@@ -18,7 +18,7 @@ graph LR
 
 | Path                   | Role                                                                         |
 | ---------------------- | ---------------------------------------------------------------------------- |
-| `web/hydrui-client`    | the application: React 19, Zustand stores, Vite                              |
+| `web/hydrui-client`    | the application: React 19, Zustand stores, Tailwind 4 + daisyUI 5, Vite       |
 | `web/hydrui-util`      | shared code: streams, bcrypt, and the script that packs the client           |
 | `web/hydrui-site`      | the website of the original project, not published by Tucana                  |
 | `cmd/hydrui-server`    | entry point of the server, with a small configuration window on Windows      |
@@ -34,7 +34,8 @@ graph LR
 | ------------------------------- | ---------------------------------------------------------------- |
 | `api`                           | typed hydrus client API, and the in-memory server of `/?demo`    |
 | `store`                         | Zustand stores, saved in the `localStorage` of the browser       |
-| `components`                    | screens, panels, modals and widgets, each with its own CSS       |
+| `components`                    | screens, panels, modals and widgets                              |
+| `theme.css`, `index.css`        | themes, density and corners, and the daisyUI components in use   |
 | `file`                          | viewers and renderers per file type: image, video, PDF, PSD, SWF |
 | `utils/script`                  | the [expression language](./expressions.md)                      |
 | `utils/autotag`, `workers`      | ONNX tagging models, run in the browser                          |

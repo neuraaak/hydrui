@@ -5,8 +5,6 @@ import ToastContainer from "@/components/widgets/Toast/ToastContainer";
 import { GETTING_STARTED_URL } from "@/constants/links";
 import { client, useApiStore, verifyAuthentication } from "@/store/apiStore";
 
-import "./index.css";
-
 const SetupScreen: React.FC = () => {
   const {
     apiKey,
@@ -85,12 +83,14 @@ const SetupScreen: React.FC = () => {
   };
 
   return (
-    <div className="setup-screen">
-      <div className="setup-form-container">
-        <h1 className="setup-heading">Tucana Setup</h1>
+    <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="w-full max-w-md rounded-box bg-base-100 p-6">
+        <h1 className="mb-6 text-center text-2xl font-bold text-base-content">
+          Tucana Setup
+        </h1>
         <form onSubmit={handleSubmit}>
-          <div className="setup-input-group">
-            <label htmlFor="baseUrl" className="setup-label">
+          <div className="mb-4">
+            <label htmlFor="baseUrl" className="mb-2 block text-content-soft">
               API URL
             </label>
             <input
@@ -99,14 +99,14 @@ const SetupScreen: React.FC = () => {
               id="baseUrl"
               ref={baseUrlInput}
               defaultValue={baseUrl}
-              className="setup-input"
+              className="input w-full"
               placeholder="Hydrus API URL, e.g. http://localhost:45869"
               required
             />
           </div>
 
-          <div className="setup-input-group-large">
-            <label htmlFor="apiKey" className="setup-label">
+          <div className="mb-6">
+            <label htmlFor="apiKey" className="mb-2 block text-content-soft">
               API Key
             </label>
             <input
@@ -115,11 +115,11 @@ const SetupScreen: React.FC = () => {
               id="apiKey"
               ref={apiKeyInput}
               defaultValue={apiKey}
-              className="setup-input"
+              className="input w-full"
               placeholder="Hydrus API key"
               required
             />
-            <p className="setup-help-text">
+            <p className="mt-2 text-sm text-content-muted">
               You can find this in hydrus client under Services &gt; Review
               Services &gt; Client API. This information will be stored locally
               in your browser and used only to communicate with the hydrus API.
@@ -127,7 +127,7 @@ const SetupScreen: React.FC = () => {
           </div>
 
           {error && (
-            <div className="setup-error">
+            <div className="mb-4 rounded-field border border-red-500 bg-red-900/50 p-3 text-red-200">
               <p>{error}</p>
               <p>
                 <small>
@@ -138,7 +138,7 @@ const SetupScreen: React.FC = () => {
             </div>
           )}
 
-          <div className="setup-form-buttons">
+          <div className="flex gap-[0.5em]">
             <PushButton
               onClick={handleSubmit}
               disabled={isLoading}
@@ -147,7 +147,7 @@ const SetupScreen: React.FC = () => {
               {isLoading ? "Connecting..." : "Connect"}
             </PushButton>
             <a
-              className={"push-button primary"}
+              className="btn btn-primary"
               href={GETTING_STARTED_URL}
               title={
                 "The Getting Started documentation walks you through setting up an API key."

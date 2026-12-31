@@ -1,8 +1,6 @@
 import { HeartIcon } from "lucide-react";
 import React from "react";
 
-import "./index.css";
-
 interface LikeRatingProps {
   value: boolean | null;
   readOnly?: boolean;
@@ -28,27 +26,27 @@ const LikeRating: React.FC<LikeRatingProps> = ({
     }
   };
 
-  const getLikeState = () => {
-    if (value === null) return "null";
-    if (value === true) return "liked";
-    return "disliked";
+  const getLikeColor = () => {
+    if (value === null) return "text-content-faint";
+    if (value === true) return "text-red-500";
+    return "text-info";
   };
 
   return (
     <button
       onClick={handleClick}
-      className={`rating-button like-rating-button ${getLikeState()} ${readOnly ? "readonly" : ""} ${isLoading ? "loading" : ""}`}
+      className={`relative size-5 shrink-0 ${getLikeColor()} ${readOnly || isLoading ? "" : "transition-transform hover:scale-110"} ${readOnly ? "cursor-default" : ""} ${isLoading ? "opacity-50" : ""}`}
       disabled={readOnly || isLoading}
       aria-label={value === null ? "Not rated" : value ? "Liked" : "Disliked"}
     >
       {value === null ? (
-        <HeartIcon className="rating-icon" />
+        <HeartIcon className="size-full" />
       ) : (
-        <HeartIcon fill="currentColor" className="rating-icon" />
+        <HeartIcon fill="currentColor" className="size-full" />
       )}
       {isLoading && (
-        <div className="rating-loading-spinner">
-          <div className="rating-spinner"></div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="loading size-3 loading-spinner"></div>
         </div>
       )}
     </button>

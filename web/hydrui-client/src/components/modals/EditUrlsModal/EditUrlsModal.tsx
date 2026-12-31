@@ -9,8 +9,6 @@ import { useShortcut } from "@/hooks/useShortcut";
 import { client } from "@/store/apiStore";
 import { usePageActions } from "@/store/pageStore";
 
-import "./index.css";
-
 interface EditUrlsModalProps {
   files: FileMetadata[];
   onClose: () => void;
@@ -190,231 +188,229 @@ const EditUrlsModal: React.FC<EditUrlsModalProps> = ({ files, onClose }) => {
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="edit-urls-modal-container">
-        <div className="edit-urls-modal-wrapper">
-          <div className="edit-urls-modal-backdrop" onClick={handleClose} />
+      <div className="modal-open modal z-50">
+        <div className="modal-backdrop" onClick={handleClose} />
 
-          <div className="edit-urls-modal-content">
-            {/* Header */}
-            <div className="edit-urls-modal-header">
-              <h2 className="edit-urls-modal-title">
-                Edit URLs ({files.length} file{files.length !== 1 ? "s" : ""})
-              </h2>
+        <div className="modal-box flex h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col p-0">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-base-300 p-4">
+            <h2 className="text-lg font-semibold text-base-content">
+              Edit URLs ({files.length} file{files.length !== 1 ? "s" : ""})
+            </h2>
+            <button
+              onClick={() => {
+                if (urlsToAdd.size > 0 || urlsToRemove.size > 0) {
+                  setShowDiscardModal(true);
+                } else {
+                  onClose();
+                }
+              }}
+              className="btn btn-square btn-ghost text-content-muted btn-sm hover:text-base-content"
+            >
+              <XIcon className="size-5" />
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="border-b border-base-300">
+            <div className="tabs-border tabs">
               <button
-                onClick={() => {
-                  if (urlsToAdd.size > 0 || urlsToRemove.size > 0) {
-                    setShowDiscardModal(true);
-                  } else {
-                    onClose();
-                  }
-                }}
-                className="edit-urls-modal-close-button"
+                onClick={() => setActiveTab("edit")}
+                className={`tab font-medium ${
+                  activeTab === "edit"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
               >
-                <XIcon className="edit-urls-modal-close-icon" />
+                Edit URLs
+              </button>
+              <button
+                onClick={() => setActiveTab("summary")}
+                className={`tab font-medium ${
+                  activeTab === "summary"
+                    ? "tab-active text-primary-text"
+                    : "text-content-muted"
+                }`}
+              >
+                Summary
               </button>
             </div>
+          </div>
 
-            {/* Tabs */}
-            <div className="edit-urls-modal-tabs">
-              <div className="edit-urls-modal-tabs-list">
-                <button
-                  onClick={() => setActiveTab("edit")}
-                  className={`edit-urls-modal-tab ${
-                    activeTab === "edit"
-                      ? "edit-urls-modal-tab-active"
-                      : "edit-urls-modal-tab-inactive"
-                  }`}
-                >
-                  Edit URLs
-                </button>
-                <button
-                  onClick={() => setActiveTab("summary")}
-                  className={`edit-urls-modal-tab ${
-                    activeTab === "summary"
-                      ? "edit-urls-modal-tab-active"
-                      : "edit-urls-modal-tab-inactive"
-                  }`}
-                >
-                  Summary
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="edit-urls-modal-content-area">
-              {activeTab === "edit" ? (
-                <>
-                  {/* URL input */}
-                  <div className="edit-urls-modal-url-input-container">
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      placeholder="Enter a URL..."
-                      className="edit-urls-modal-url-input"
-                      disabled={isSubmitting}
-                      onKeyDown={handleInputKeyDown}
-                    />
-                  </div>
-                  {/* URL list */}
-                  <div className="edit-urls-modal-url-list">
-                    {urlCounts.length === 0 ? (
-                      <div className="edit-urls-modal-empty-message">
-                        No URLs
-                      </div>
-                    ) : (
-                      <div className="edit-urls-modal-url-items">
-                        {urlCounts.map((url) => {
-                          return (
-                            <div
-                              key={url.value}
-                              className={`edit-urls-modal-url-item ${
-                                urlsToAdd.has(url.value)
-                                  ? "edit-urls-modal-url-item-add"
-                                  : urlsToRemove.has(url.value)
-                                    ? "edit-urls-modal-url-item-remove"
-                                    : ""
-                              }`}
-                            >
-                              <div className="edit-urls-modal-url-value">
-                                <a
-                                  href={url.value}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="edit-urls-modal-url-link"
-                                >
-                                  {url.value}
-                                </a>
-                              </div>
-                              <div className="edit-urls-modal-url-item-right">
-                                <span className="edit-urls-modal-url-count">
-                                  {url.count}/{url.total}
-                                </span>
-                                {url.count < url.total && (
-                                  <button
-                                    onClick={() => handleAddUrl(url.value)}
-                                    className="edit-urls-modal-url-add-button"
-                                    title="Add to all files"
-                                  >
-                                    <PlusIcon className="h-4 w-4" />
-                                  </button>
-                                )}
-                                {url.count > 0 && (
-                                  <button
-                                    onClick={() => handleRemoveUrl(url.value)}
-                                    className="edit-urls-modal-url-remove-button"
-                                    title="Remove from all files"
-                                  >
-                                    <MinusIcon className="h-4 w-4" />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </>
-              ) : (
-                /* Summary tab */
-                <div className="edit-urls-modal-summary">
-                  {urlsToAdd.size + urlsToRemove.size === 0 ? (
-                    <div className="edit-urls-modal-empty-message">
-                      No pending changes
+          {/* Content */}
+          <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4">
+            {activeTab === "edit" ? (
+              <>
+                {/* URL input */}
+                <div className="flex gap-2">
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    placeholder="Enter a URL..."
+                    className="input flex-1"
+                    disabled={isSubmitting}
+                    onKeyDown={handleInputKeyDown}
+                  />
+                </div>
+                {/* URL list */}
+                <div className="flex-1 overflow-y-auto">
+                  {urlCounts.length === 0 ? (
+                    <div className="py-4 text-center text-content-muted">
+                      No URLs
                     </div>
                   ) : (
-                    <div className="edit-urls-modal-changes-group">
-                      {urlsToAdd.size > 0 && (
-                        <div className="edit-urls-modal-change-section">
-                          <h4 className="edit-urls-modal-changes-title edit-urls-modal-changes-title-add">
-                            Adding:
-                          </h4>
-                          <div className="edit-urls-modal-changes-list">
-                            {Array.from(urlsToAdd).map((url) => (
-                              <div
-                                key={url}
-                                className="edit-urls-modal-change-item-add"
+                    <div className="flex flex-col gap-1">
+                      {urlCounts.map((url) => {
+                        return (
+                          <div
+                            key={url.value}
+                            className={`flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300 ${
+                              urlsToAdd.has(url.value)
+                                ? "bg-emerald-900/20"
+                                : urlsToRemove.has(url.value)
+                                  ? "bg-red-900/20"
+                                  : ""
+                            }`}
+                          >
+                            <div className="flex-1 truncate">
+                              <a
+                                href={url.value}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary-text no-underline hover:underline"
                               >
-                                <a
-                                  href={url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="edit-urls-modal-url-link"
+                                {url.value}
+                              </a>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm text-content-muted">
+                                {url.count}/{url.total}
+                              </span>
+                              {url.count < url.total && (
+                                <button
+                                  onClick={() => handleAddUrl(url.value)}
+                                  className="size-6 p-1 text-content-muted hover:text-green-400"
+                                  title="Add to all files"
                                 >
-                                  {url}
-                                </a>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {urlsToRemove.size > 0 && (
-                        <div className="edit-urls-modal-change-section">
-                          <h4 className="edit-urls-modal-changes-title edit-urls-modal-changes-title-remove">
-                            Removing:
-                          </h4>
-                          <div className="edit-urls-modal-changes-list">
-                            {Array.from(urlsToRemove).map((url) => (
-                              <div
-                                key={url}
-                                className="edit-urls-modal-change-item-remove"
-                              >
-                                <a
-                                  href={url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="edit-urls-modal-url-link"
+                                  <PlusIcon className="h-4 w-4" />
+                                </button>
+                              )}
+                              {url.count > 0 && (
+                                <button
+                                  onClick={() => handleRemoveUrl(url.value)}
+                                  className="size-6 p-1 text-content-muted hover:text-red-400"
+                                  title="Remove from all files"
                                 >
-                                  {url}
-                                </a>
-                              </div>
-                            ))}
+                                  <MinusIcon className="h-4 w-4" />
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="edit-urls-modal-footer">
-              <div className="edit-urls-modal-footer-content">
-                {error ? (
-                  <div className="edit-urls-modal-error">{error}</div>
+              </>
+            ) : (
+              /* Summary tab */
+              <div className="flex-1 overflow-y-auto">
+                {urlsToAdd.size + urlsToRemove.size === 0 ? (
+                  <div className="py-4 text-center text-content-muted">
+                    No pending changes
+                  </div>
                 ) : (
-                  <div className="edit-urls-modal-changes-count">
-                    {urlsToAdd.size + urlsToRemove.size} pending change
-                    {urlsToAdd.size + urlsToRemove.size !== 1 ? "s" : ""}
+                  <div className="flex flex-col gap-6">
+                    {urlsToAdd.size > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-sm font-medium text-green-400">
+                          Adding:
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {Array.from(urlsToAdd).map((url) => (
+                            <div
+                              key={url}
+                              className="rounded-field bg-emerald-900/20 px-2 py-1"
+                            >
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary-text no-underline hover:underline"
+                              >
+                                {url}
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {urlsToRemove.size > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <h4 className="text-sm font-medium text-red-400">
+                          Removing:
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {Array.from(urlsToRemove).map((url) => (
+                            <div
+                              key={url}
+                              className="rounded-field bg-red-900/20 px-2 py-1"
+                            >
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary-text no-underline hover:underline"
+                              >
+                                {url}
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
+              </div>
+            )}
+          </div>
 
-                <div className="edit-urls-modal-footer-buttons">
-                  <PushButton
-                    onClick={handleClose}
-                    variant="secondary"
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </PushButton>
-                  <PushButton
-                    onClick={handleSubmit}
-                    disabled={
-                      isSubmitting || urlsToAdd.size + urlsToRemove.size === 0
-                    }
-                    variant="primary"
-                  >
-                    {isSubmitting ? (
-                      <span className="edit-urls-modal-spinner-container">
-                        <div className="edit-urls-modal-spinner" />
-                        Saving...
-                      </span>
-                    ) : (
-                      "Save Changes"
-                    )}
-                  </PushButton>
+          {/* Footer */}
+          <div className="border-t border-base-300 p-4">
+            <div className="flex items-center justify-between">
+              {error ? (
+                <div className="text-sm text-red-400">{error}</div>
+              ) : (
+                <div className="text-sm text-content-muted">
+                  {urlsToAdd.size + urlsToRemove.size} pending change
+                  {urlsToAdd.size + urlsToRemove.size !== 1 ? "s" : ""}
                 </div>
+              )}
+
+              <div className="flex gap-2">
+                <PushButton
+                  onClick={handleClose}
+                  variant="secondary"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </PushButton>
+                <PushButton
+                  onClick={handleSubmit}
+                  disabled={
+                    isSubmitting || urlsToAdd.size + urlsToRemove.size === 0
+                  }
+                  variant="primary"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-2">
+                      <div className="loading size-4 loading-spinner" />
+                      Saving...
+                    </span>
+                  ) : (
+                    "Save Changes"
+                  )}
+                </PushButton>
               </div>
             </div>
           </div>

@@ -3,7 +3,6 @@ import React from "react";
 import { useToastStore } from "@/store/toastStore";
 
 import { Toast } from "./Toast";
-import "./index.css";
 
 const ToastContainer: React.FC = () => {
   const {
@@ -12,7 +11,11 @@ const ToastContainer: React.FC = () => {
   } = useToastStore();
 
   return (
-    <div className="toast-container" role="region" aria-label="Notifications">
+    <div
+      className="fixed top-20 right-6 z-100 flex flex-col gap-2"
+      role="region"
+      aria-label="Notifications"
+    >
       {toasts.map((toast) => (
         <Toast
           key={toast.id}

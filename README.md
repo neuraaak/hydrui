@@ -18,7 +18,7 @@ A web interface for [the hydrus network](https://hydrusnetwork.github.io/hydrus/
 
 | Area    | Technology                                          |
 | ------- | --------------------------------------------------- |
-| Client  | React 19, TypeScript 7, Vite 7, Zustand             |
+| Client  | React 19, TypeScript 7, Vite 7, Tailwind 4, daisyUI |
 | Server  | Go, one binary that embeds the client               |
 | Quality | Biome (lint + format), TypeScript, Vitest, golangci |
 

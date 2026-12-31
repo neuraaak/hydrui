@@ -4,8 +4,6 @@ import FilePreview from "@/components/widgets/FilePreview/FilePreview";
 import TagList from "@/components/widgets/TagList/TagList";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 
-import "./index.css";
-
 const TAGS_MIN = 100;
 const PREVIEW_MIN = 100;
 
@@ -143,7 +141,7 @@ function Sidebar() {
   }, []);
 
   return (
-    <div className="sidebar-container" ref={mainRef}>
+    <div className="flex h-full flex-col" ref={mainRef}>
       {tagsHeight.tagsHidden ? undefined : (
         <TagList
           style={
@@ -153,12 +151,12 @@ function Sidebar() {
           }
         />
       )}
-      <div className="sidebar-divider">
+      <div className="h-gutter shrink-0 cursor-ns-resize">
         <svg
           height="10"
           width="100%"
           viewBox="0 0 20 10"
-          className="sidebar-divider-handle"
+          className="block h-full opacity-0 hover:opacity-100"
           onMouseDown={handleMouseDown}
           onDoubleClick={handleDoubleClick}
         >

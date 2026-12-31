@@ -9,7 +9,6 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { StreamFile } from "./StreamFile";
-import "./index.css";
 
 interface PlayerChrome {
   player: HTMLVideoElement;
@@ -218,33 +217,40 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
   return (
     <div
       ref={containerRef}
-      className={`player-chrome ${!showControls ? "player-chrome-hide-cursor" : ""}`}
+      data-viewer="player"
+      className={`relative size-full overflow-hidden select-none ${!showControls ? "cursor-none" : ""}`}
       onPointerMove={resetIdleTimer}
       onPointerUp={resetIdleTimer}
       onMouseLeave={hideControlsSoon}
     >
-      <div className="player-chrome-player" ref={playerRef} />
+      <div
+        className="block size-full [&_canvas]:block [&_canvas]:size-full [&_ogvjs]:block [&_ogvjs]:size-full [&_video]:block [&_video]:size-full"
+        ref={playerRef}
+      />
 
       {/* Loading Overlay */}
       <div
-        className={`player-chrome-loading-overlay ${isLoading ? "visible" : "hidden"}`}
+        className={`pointer-events-none absolute inset-0 z-10 bg-black/50 transition-opacity ${isLoading ? "duration-300" : "opacity-0 delay-200 duration-200 ease-in"}`}
       ></div>
 
       {/* Controls Overlay */}
       <div
-        className={`player-chrome-controls-overlay ${showControls || !isPlaying ? "visible" : "hidden"}`}
+        className={`pointer-events-none absolute inset-0 z-10 flex flex-col justify-end transition-opacity duration-300 ${showControls || !isPlaying ? "" : "opacity-0"}`}
       >
-        <div className="player-chrome-controls-gradient" />
+        <div className="pointer-events-none absolute bottom-0 h-1/2 w-full bg-[linear-gradient(transparent,rgba(0,0,0,0.8))]" />
 
-        <div className="player-chrome-controls-content">
+        <div
+          data-player-controls
+          className="pointer-events-auto relative px-4 pb-3"
+        >
           {/* Progress Bar */}
-          <div className="player-chrome-seek-container">
+          <div className="relative mb-3 h-1 rounded-xs bg-white/20">
             <div
-              className="player-chrome-progress-buffer"
+              className="absolute h-full rounded-xs bg-white/90"
               style={{ width: `${buffered * 100}%` }}
             />
             <div
-              className="player-chrome-progress-playback"
+              className="absolute h-full rounded-xs rounded-tr-none rounded-br-none bg-error pr-0.5"
               style={{ width: `${played * 100}%` }}
             />
             <input
@@ -255,14 +261,14 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
               value={currentTime}
               onChange={handleSeek}
               onPointerUp={releaseFocus}
-              className="player-chrome-seek-bar"
+              className="absolute -top-1.5 left-0 h-4 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-error [&::-webkit-slider-thumb]:shadow-[0_0_4px_rgba(0,0,0,0.5)]"
             />
           </div>
 
-          <div className="player-chrome-bottom-bar">
-            <div className="player-chrome-left-group">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
               <button
-                className="player-chrome-control-btn"
+                className="size-7 text-white transition-transform duration-100 hover:scale-110"
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
@@ -273,9 +279,9 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
                 )}
               </button>
 
-              <div className="player-chrome-volume-group">
+              <div className="group flex items-center gap-2">
                 <button
-                  className="player-chrome-control-btn"
+                  className="size-7 text-white transition-transform duration-100 hover:scale-110"
                   onClick={() => (player.muted = !isMuted)}
                   aria-label={player.muted ? "Unmute" : "Mute"}
                 >
@@ -289,18 +295,18 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
                   value={isMuted ? 0 : volume}
                   onChange={handleVolume}
                   onPointerUp={releaseFocus}
-                  className="player-chrome-volume-slider"
+                  className="w-px opacity-0 transition-[width,opacity] duration-200 group-hover:w-20 group-hover:opacity-100"
                 />
               </div>
 
-              <span className="player-chrome-time-display">
+              <span className="font-sans text-[13px] text-white">
                 {formatTime(currentTime)} / {formatTime(duration)}
               </span>
             </div>
 
             <button
               onClick={toggleFullscreen}
-              className="player-chrome-control-btn"
+              className="size-7 text-white transition-transform duration-100 hover:scale-110"
               aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
             >
               {isFullscreen ? <Minimize2Icon /> : <Maximize2Icon />}

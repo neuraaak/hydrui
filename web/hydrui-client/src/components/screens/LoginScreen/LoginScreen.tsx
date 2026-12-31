@@ -4,8 +4,6 @@ import PushButton from "@/components/widgets/PushButton/PushButton";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
 
-import "./index.css";
-
 const LoginScreen: React.FC = () => {
   const { setAuthenticated } = useApiActions();
   const inputUsername = useRef("");
@@ -55,40 +53,46 @@ const LoginScreen: React.FC = () => {
   );
 
   return (
-    <div className="login-screen">
-      <div className="login-form-container">
-        <h1 className="login-heading">Tucana Login</h1>
+    <div className="flex min-h-screen items-center justify-center bg-base-200">
+      <div className="w-full max-w-md rounded-box bg-base-100 p-6">
+        <h1 className="mb-6 text-center text-2xl font-bold text-base-content">
+          Tucana Login
+        </h1>
 
         <form onSubmit={handleSubmit}>
-          <div className="login-input-group">
-            <label htmlFor="username" className="login-label">
+          <div className="mb-4">
+            <label htmlFor="username" className="mb-2 block text-content-soft">
               Username
             </label>
             <input
               type="text"
               id="username"
               onChange={(e) => (inputUsername.current = e.target.value)}
-              className="login-input"
+              className="input w-full"
               placeholder="Username"
               required
             />
           </div>
 
-          <div className="login-input-group-large">
-            <label htmlFor="password" className="login-label">
+          <div className="mb-6">
+            <label htmlFor="password" className="mb-2 block text-content-soft">
               Password
             </label>
             <input
               type="password"
               id="password"
               onChange={(e) => (inputPassword.current = e.target.value)}
-              className="login-input"
+              className="input w-full"
               placeholder="Password"
               required
             />
           </div>
 
-          {error && <div className="login-error">{error}</div>}
+          {error && (
+            <div className="mb-4 rounded-field border border-red-500 bg-red-900/50 p-3 text-red-200">
+              {error}
+            </div>
+          )}
 
           <PushButton
             disabled={isLoading}

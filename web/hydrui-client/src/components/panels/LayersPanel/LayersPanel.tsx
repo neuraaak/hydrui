@@ -17,8 +17,6 @@ import {
   ThumbnailGenerator,
 } from "@/utils/layerTree";
 
-import "./index.css";
-
 interface LayersPanelProps {
   layers: Layer[];
   thumbnailGenerator?: ThumbnailGenerator;
@@ -57,27 +55,29 @@ const LayersPanel: React.FC<LayersPanelProps> = ({
 
   return (
     <div
-      className={`layers-panel ${isCollapsed ? "layers-panel-collapsed" : "layers-panel-expanded"}`}
+      className={`absolute right-4 bottom-4 flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 transition-all duration-300 ${isCollapsed ? "size-12" : "h-[60%] w-64"}`}
     >
       {/* Header */}
-      <div className="layers-panel-header">
-        {!isCollapsed && <h3 className="layers-panel-title">Layers</h3>}
+      <div className="flex items-center justify-between border-b border-base-300 bg-base-100 p-2">
+        {!isCollapsed && (
+          <h3 className="text-sm font-semibold text-content-soft">Layers</h3>
+        )}
         <button
           onClick={handleToggleCollapse}
-          className="layers-panel-toggle-button"
+          className="rounded-field p-1 text-content-muted hover:bg-base-300 hover:text-base-content"
           title={isCollapsed ? "Expand" : "Collapse"}
         >
           {isCollapsed ? (
-            <ChevronRightIcon className="layers-panel-toggle-icon" />
+            <ChevronRightIcon className="size-5" />
           ) : (
-            <XIcon className="layers-panel-toggle-icon" />
+            <XIcon className="size-5" />
           )}
         </button>
       </div>
 
       {/* Content - only show when expanded */}
       {!isCollapsed && (
-        <div className="layers-panel-content">
+        <div className="flex-1 overflow-y-auto p-1">
           <LayerTree
             layers={layers}
             thumbnailGenerator={thumbnailGenerator}
@@ -112,11 +112,15 @@ const LayerTree: React.FC<LayerTreeProps> = ({
   thumbnailSize = 48,
 }) => {
   if (!layers.length) {
-    return <div className="layers-empty-message">No layers available</div>;
+    return (
+      <div className="py-2 text-center text-sm text-content-muted">
+        No layers available
+      </div>
+    );
   }
 
   return (
-    <div className="layers-tree">
+    <div className="my-1">
       {layers.map((layer) => (
         <LayerItem
           key={layer.id}
@@ -233,24 +237,24 @@ const LayerItem: React.FC<LayerItemProps> = ({
     <div>
       <div
         ref={itemRef}
-        className="layers-item"
+        className="flex cursor-pointer items-center rounded-field p-1 hover:bg-base-300"
         style={{ paddingLeft: `${level * 16 + 4}px` }}
         onClick={handleSelect}
       >
         {/* Expand/collapse button for groups */}
-        <div className="layers-expand-collapse">
+        <div className="w-5 shrink-0">
           {layer.isGroup && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 handleToggleExpand();
               }}
-              className="layers-expand-collapse-button"
+              className="text-content-muted hover:text-base-content"
             >
               {isOpen ? (
-                <ChevronDownIcon className="layers-expand-collapse-icon" />
+                <ChevronDownIcon className="size-4" />
               ) : (
-                <ChevronRightIcon className="layers-expand-collapse-icon" />
+                <ChevronRightIcon className="size-4" />
               )}
             </button>
           )}
@@ -262,19 +266,19 @@ const LayerItem: React.FC<LayerItemProps> = ({
             e.stopPropagation();
             handleToggleVisibility();
           }}
-          className={`layers-visibility-toggle ${!isVisible ? "layers-visibility-toggle-hidden" : ""}`}
+          className={`mr-2 text-content-muted hover:text-base-content ${!isVisible ? "opacity-50" : ""}`}
         >
           {isVisible ? (
-            <EyeIcon className="layers-visibility-icon" />
+            <EyeIcon className="size-4 cursor-pointer" />
           ) : (
-            <EyeOffIcon className="layers-visibility-icon" />
+            <EyeOffIcon className="size-4 cursor-pointer" />
           )}
         </button>
 
         {/* Thumbnail */}
         {!layer.isGroup && thumbnailGenerator ? (
           <div
-            className="layers-thumbnail"
+            className="mr-2 shrink-0 overflow-hidden rounded-field border border-edge bg-base-300"
             style={{
               width: `${thumbnailSize}px`,
               height: `${thumbnailSize}px`,
@@ -283,24 +287,24 @@ const LayerItem: React.FC<LayerItemProps> = ({
             {thumbnail ? (
               <canvas
                 ref={canvasRef}
-                className="layers-thumbnail-canvas"
+                className="size-full object-contain"
                 width={thumbnailSize}
                 height={thumbnailSize}
               />
             ) : (
-              <div className="layers-thumbnail-loading">
-                <div className="layers-thumbnail-loading-spinner"></div>
+              <div className="flex size-full items-center justify-center">
+                <div className="loading size-3 loading-spinner text-content-muted"></div>
               </div>
             )}
           </div>
         ) : isOpen ? (
-          <FolderOpenIcon className="layers-group-icon" />
+          <FolderOpenIcon className="mr-2 size-4" />
         ) : (
-          <FolderIcon className="layers-group-icon" />
+          <FolderIcon className="mr-2 size-4" />
         )}
 
         {/* Layer name */}
-        <div className="layers-item-name">{layer.name}</div>
+        <div className="truncate text-sm">{layer.name}</div>
       </div>
 
       {/* Render children if group is open */}

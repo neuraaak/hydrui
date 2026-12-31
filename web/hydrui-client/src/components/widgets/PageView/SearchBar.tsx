@@ -26,7 +26,6 @@ import {
   TagAsNumberTag,
   TagSuggestionUIProps,
 } from "./SystemTagUI";
-import "./index.css";
 
 type TagSuggestionUIRenderer = (props: TagSuggestionUIProps) => React.ReactNode;
 
@@ -425,30 +424,30 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   }, []);
 
   return (
-    <div className="page-search-bar">
+    <div className="w-full">
       <div
-        className={`page-search-bar-input-container ${
-          searchError ? "page-search-bar-input-error" : ""
+        className={`flex min-h-[calc(var(--control-height)+6px)] flex-wrap items-center gap-1 rounded-field border bg-base-200 px-1 py-0.5 text-sm focus-within:border-primary-edge ${
+          searchError ? "border-red-500" : "border-edge"
         }`}
       >
         {controls && (
           <button
             onClick={handleSearch}
             disabled={searchStatus === "loading"}
-            className={`page-search-button ${
-              searchStatus === "loading" ? "page-search-button-loading" : ""
+            className={`size-7 rounded-field p-1 hover:bg-hover hover:text-base-content ${
+              searchStatus === "loading"
+                ? "text-content-faint"
+                : "text-content-soft"
             }`}
             title="Search"
             aria-label="Search"
           >
-            <SearchIcon className="page-search-button-icon" />
+            <SearchIcon className="size-5" />
           </button>
         )}
 
         {/* Render icon to signify error */}
-        {searchError && (
-          <CircleAlertIcon className="page-search-bar-error-icon" />
-        )}
+        {searchError && <CircleAlertIcon className="size-4 text-red-500" />}
 
         {/* Render tag pills */}
         {searchTags.map(
@@ -456,8 +455,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             editingTagIndex !== index && (
               <div
                 key={tag}
-                className={`page-search-tag ${
-                  editingTagIndex === index ? "page-search-tag-editing" : ""
+                className={`flex h-row items-center gap-1 rounded-field px-2 text-sm ${
+                  editingTagIndex === index
+                    ? "bg-primary text-primary-content"
+                    : "bg-base-300"
                 }`}
                 onClick={() => handleEditTag(index)}
               >
@@ -467,16 +468,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                     e.stopPropagation();
                     handleRemoveTag(tag);
                   }}
-                  className="page-search-tag-remove"
+                  className="text-content-muted hover:text-base-content"
                 >
-                  <XIcon className="page-search-tag-remove-icon" />
+                  <XIcon className="size-4" />
                 </button>
               </div>
             ),
         )}
 
         {/* Input field */}
-        <div className="page-search-input-wrapper">
+        <div className="flex min-w-[min(100%,14rem)] grow items-center">
           <input
             ref={inputRef}
             type="text"
@@ -488,7 +489,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             placeholder={
               searchTags.length > 0 ? "Add tag..." : "Search tags..."
             }
-            className="page-search-input"
+            className="w-25 grow pl-1 focus:outline-hidden"
           />
 
           {controls && (
@@ -498,7 +499,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 onChange={(e) =>
                   setSearchSort(Number(e.target.value) as SortFilesBy)
                 }
-                className="page-sort-dropdown"
+                className="ml-2 max-w-40 cursor-pointer rounded-field border-none px-2 py-1 text-sm text-base-content hover:bg-hover focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
                 title={`Sorting by: ${sortFilesByEnumToString.get(searchSort)}`}
               >
                 <option disabled={true}>Sort by...</option>
@@ -513,7 +514,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
               <button
                 onClick={toggleSearchDirection}
-                className="page-sort-direction-button"
+                className="ml-2 p-1 text-content-soft hover:text-base-content"
                 title={
                   searchAscending
                     ? "Currently sorting ascending (click to sort descending)"
@@ -521,18 +522,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 }
               >
                 {searchAscending ? (
-                  <ArrowDownWideNarrowIcon className="page-sort-direction-icon" />
+                  <ArrowDownWideNarrowIcon className="size-5" />
                 ) : (
-                  <ArrowUpNarrowWideIcon className="page-sort-direction-icon" />
+                  <ArrowUpNarrowWideIcon className="size-5" />
                 )}
               </button>
 
               <button
                 onClick={toggleAutoSearch}
-                className={`page-auto-search-button ${
+                className={`ml-2 p-1 ${
                   autoSearch
-                    ? "page-auto-search-enabled"
-                    : "page-auto-search-disabled"
+                    ? "text-primary-text hover:text-primary-soft"
+                    : "text-content-faint hover:text-content-muted"
                 }`}
                 title={
                   autoSearch
@@ -540,7 +541,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                     : "Auto-search disabled (click to enable)"
                 }
               >
-                <ZapIcon className="page-auto-search-button-icon" />
+                <ZapIcon className="size-5" />
               </button>
             </>
           )}
@@ -549,7 +550,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
       {/* Suggestions dropdown */}
       {showSuggestions && (
-        <div ref={suggestionsRef} className="page-search-suggestions">
+        <div
+          ref={suggestionsRef}
+          className="absolute inset-x-0 z-10 mx-panel mt-1 max-h-60 overflow-y-auto rounded-field bg-base-300 shadow-popup"
+        >
           {currentTagUI !== null
             ? currentTagUI.ui({
                 addTag,
@@ -562,9 +566,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             : suggestions.map((suggestion, index) => (
                 <div
                   key={suggestion.value}
-                  className={`page-search-suggestion-item ${
+                  className={`flex cursor-pointer items-center justify-between px-3 py-1 text-sm hover:bg-primary hover:text-primary-content ${
                     index === selectedSuggestionIndex
-                      ? "page-search-suggestion-item-selected"
+                      ? "bg-primary text-primary-content"
                       : ""
                   }`}
                   onClick={() => addTag(suggestion)}
@@ -579,7 +583,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                     selected={index === selectedSuggestionIndex}
                   />
                   {suggestion.count && (
-                    <span className="page-search-suggestion-count">
+                    <span
+                      className={
+                        index === selectedSuggestionIndex
+                          ? ""
+                          : "text-content-muted"
+                      }
+                    >
                       {suggestion.count}
                     </span>
                   )}

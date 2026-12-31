@@ -12,7 +12,6 @@ import { client } from "@/store/apiStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 
 import Crash from "../Crash/Crash";
-import "./index.css";
 
 export type UpdateAnnotationStateFn = (props: {
   viewerCanShowAnnotations: boolean;
@@ -70,7 +69,7 @@ const FileViewerImpl: React.FC<FileViewerProps> = ({
     actions: { addAutopreviewFileType },
   } = usePreferencesStore();
   if (!fileData) {
-    return <div className="image-viewer-container"></div>;
+    return <div className="relative size-full overflow-hidden"></div>;
   }
   const category = categoryFromFiletype(fileData.filetype_enum);
   const shouldAutoActivate =
@@ -140,23 +139,23 @@ const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
   }
 
   return (
-    <div className="file-viewer-container">
+    <div className="relative size-full">
       {/* Blurred thumbnail for background */}
-      <div className="media-placeholder-thumbnail">
+      <div className="absolute inset-0 [&_img]:size-full [&_img]:object-contain [&_img]:opacity-50 [&_img]:blur-sm">
         <img src={thumbnailUrl} alt="" />
       </div>
 
       {/* Overlay for activating the media viewer */}
-      <div className="media-placeholder-overlay">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
         <button
           onClick={handleActivate}
-          className="media-placeholder-play-button"
+          className="rounded-full bg-base-100/80 p-4 text-base-content transition-colors hover:bg-base-300/80"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="currentColor"
-            className="media-placeholder-play-icon"
+            className="size-12"
           >
             <path
               fillRule="evenodd"
@@ -169,7 +168,7 @@ const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
         {fileData.filetype_enum && (
           <button
             onClick={handleAutoActivate}
-            className="media-placeholder-auto-preview-button"
+            className="rounded-field bg-base-100/60 px-4 py-2 text-sm text-base-content/80 transition-colors hover:bg-base-300/60 hover:text-base-content"
           >
             Always auto-preview{" "}
             {filetypeEnumToString.get(fileData.filetype_enum)} files

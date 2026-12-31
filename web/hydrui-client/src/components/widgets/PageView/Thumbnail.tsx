@@ -1,5 +1,4 @@
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
-import { HeartIcon } from "@heroicons/react/24/solid";
+import { HeartIcon, InboxIcon } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 import type { FileMetadata } from "@/api/types";
@@ -71,12 +70,15 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
             ) : undefined}
             {isLiked && (
               <span className="thumbnail-badge" title="Liked">
-                <HeartIcon className="thumbnail-badge-liked" />
+                <HeartIcon
+                  fill="currentColor"
+                  className="thumbnail-badge-liked"
+                />
               </span>
             )}
             {fileData?.is_inbox && (
               <span className="thumbnail-badge" title="In inbox">
-                <EnvelopeIcon />
+                <InboxIcon />
               </span>
             )}
           </div>

@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React from "react";
 import { ErrorBoundary } from "react-error-boundary";
@@ -43,7 +43,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                   className="about-modal-close-button"
                   aria-label="Close"
                 >
-                  <XMarkIcon className="about-modal-close-icon" />
+                  <XIcon className="about-modal-close-icon" />
                 </button>
               </div>
 

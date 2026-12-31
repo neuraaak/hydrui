@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { MinusIcon, PlusIcon, XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -210,7 +210,7 @@ const EditUrlsModal: React.FC<EditUrlsModalProps> = ({ files, onClose }) => {
                 }}
                 className="edit-urls-modal-close-button"
               >
-                <XMarkIcon className="edit-urls-modal-close-icon" />
+                <XIcon className="edit-urls-modal-close-icon" />
               </button>
             </div>
 

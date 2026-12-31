@@ -1,4 +1,4 @@
-import { ArrowPathIcon, ClockIcon } from "@heroicons/react/24/solid";
+import { ClockIcon, RefreshCwIcon } from "lucide-react";
 import React, { useState } from "react";
 
 import { DEFAULT_TRANSCRIPTION_SYSTEM_PROMPT } from "@/llm";
@@ -46,7 +46,7 @@ const SystemPromptInput: React.FC<SystemPromptInputProps> = ({
             aria-label="Reset system prompt"
             title="Reset system prompt"
           >
-            <ArrowPathIcon />
+            <RefreshCwIcon />
           </button>
         </div>
       </div>

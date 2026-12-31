@@ -33,7 +33,7 @@
     "generate:pack": "pnpm -r build && pnpm --filter hydrui-util pack:client",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
-    "lint:license": "pnpm dlx license-checker-rseidelsohn@4.4.2 --summary --onlyAllow 'MIT;ISC;Apache-2.0;Python-2.0;CC-BY-4.0;0BSD;BSD-2-Clause;BSD-3-Clause' --excludePrivatePackages",
+    "lint:license": "pnpm dlx license-checker-rseidelsohn@4.4.2 --summary --onlyAllow 'MIT;ISC;Apache-2.0;Python-2.0;CC-BY-4.0;0BSD;BSD-2-Clause;BSD-3-Clause;OFL-1.1' --excludePrivatePackages",
     "type-check": "pnpm -r type-check",
     "test": "pnpm --filter hydrui-client test",
     "test:watch": "pnpm --filter hydrui-client test:watch",

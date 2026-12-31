@@ -182,6 +182,7 @@ func New(config Config, clientData *pack.Pack) *Server {
 	csp += "script-src 'self' 'wasm-unsafe-eval';" // Ruffle needs wasm-unsafe-eval
 	csp += "worker-src 'self' blob:;"              // OGV.js creates blob-backed workers
 	csp += "style-src 'self' 'unsafe-inline';"     // Ruffle needs unsafe-inline
+	csp += "font-src 'self' data:;"                // Vite inlines the smallest font files
 	if config.ServerMode {
 		csp += "connect-src 'self';"
 		csp += "img-src 'self' data: blob:;"

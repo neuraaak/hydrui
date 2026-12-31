@@ -1,4 +1,4 @@
-import { InformationCircleIcon } from "@heroicons/react/24/solid";
+import { InfoIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useRef, useState } from "react";
 
@@ -141,10 +141,7 @@ const ExpressionFilterModal: React.FC<ExpressionFilterModalProps> = ({
                     gap: "8px",
                   }}
                 >
-                  <InformationCircleIcon
-                    width="20"
-                    height="20"
-                  ></InformationCircleIcon>
+                  <InfoIcon width="20" height="20"></InfoIcon>
                   Help
                 </div>
               </a>

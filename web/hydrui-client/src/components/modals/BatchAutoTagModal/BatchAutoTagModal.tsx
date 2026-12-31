@@ -1,4 +1,4 @@
-import { XMarkIcon } from "@heroicons/react/24/solid";
+import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useMemo, useState } from "react";
 
@@ -208,7 +208,7 @@ const BatchAutoTagModal: React.FC<BatchAutoTagModalProps> = ({
                 onClick={onClose}
                 className="batch-autotag-modal-close-button"
               >
-                <XMarkIcon className="batch-autotag-modal-close-icon" />
+                <XIcon className="batch-autotag-modal-close-icon" />
               </button>
             </div>
 

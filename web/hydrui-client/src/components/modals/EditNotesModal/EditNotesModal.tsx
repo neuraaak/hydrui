@@ -1,8 +1,4 @@
-import {
-  MinusIcon,
-  PencilSquareIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/solid";
+import { MinusIcon, SquarePenIcon, XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -216,7 +212,7 @@ const EditNotesModal: React.FC<EditNotesModalProps> = ({ file, onClose }) => {
                 onClick={handleClose}
                 className="edit-notes-modal-close-button"
               >
-                <XMarkIcon className="edit-notes-modal-close-icon" />
+                <XIcon className="edit-notes-modal-close-icon" />
               </button>
             </div>
 
@@ -292,7 +288,7 @@ const EditNotesModal: React.FC<EditNotesModalProps> = ({ file, onClose }) => {
                                   className="edit-notes-modal-note-edit-button"
                                   title="Add to all files"
                                 >
-                                  <PencilSquareIcon />
+                                  <SquarePenIcon />
                                 </button>
                                 <button
                                   onClick={() => handleRemoveNote(name)}

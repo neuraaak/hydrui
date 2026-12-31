@@ -1,4 +1,4 @@
-import { MinusIcon, XMarkIcon } from "@heroicons/react/24/solid";
+import { MinusIcon, XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useMemo, useState } from "react";
 
@@ -187,7 +187,7 @@ const ImportUrlsModal: React.FC<ImportUrlModalProps> = ({
                 onClick={onClose}
                 className="import-urls-modal-close-button"
               >
-                <XMarkIcon className="import-urls-modal-close-icon" />
+                <XIcon className="import-urls-modal-close-icon" />
               </button>
             </div>
 

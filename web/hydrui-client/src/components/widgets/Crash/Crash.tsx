@@ -1,4 +1,4 @@
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { TriangleAlertIcon } from "lucide-react";
 import React from "react";
 
 import { NEW_ISSUE_URL } from "@/constants/links";
@@ -25,7 +25,7 @@ const Crash: React.FC<CrashProps> = ({
     <div className="crash-container">
       <div className="crash-content">
         <div className="crash-icon-wrapper">
-          <ExclamationTriangleIcon className="crash-icon" />
+          <TriangleAlertIcon className="crash-icon" />
         </div>
 
         <h3 className="crash-title">{componentName} has crashed</h3>

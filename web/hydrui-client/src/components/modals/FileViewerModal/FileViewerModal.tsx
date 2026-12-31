@@ -1,17 +1,16 @@
 import {
-  ArchiveBoxIcon,
-  ArchiveBoxXMarkIcon,
-  ArrowDownTrayIcon,
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   ArrowLeftIcon,
-  ArrowTopRightOnSquareIcon,
-  ChatBubbleBottomCenterTextIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  HeartIcon as HeartOutlineIcon,
-  InformationCircleIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { HeartIcon } from "@heroicons/react/24/solid";
+  DownloadIcon,
+  ExternalLinkIcon,
+  HeartIcon,
+  InfoIcon,
+  MessageSquareTextIcon,
+  XIcon,
+} from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -359,9 +358,12 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 className="file-viewer-modal-action-button file-viewer-modal-favourite-button"
               >
                 {isFavourite ? (
-                  <HeartIcon className="file-viewer-modal-small-icon" />
+                  <HeartIcon
+                    fill="currentColor"
+                    className="file-viewer-modal-small-icon"
+                  />
                 ) : (
-                  <HeartOutlineIcon className="file-viewer-modal-small-icon" />
+                  <HeartIcon className="file-viewer-modal-small-icon" />
                 )}
               </button>
             )}
@@ -376,7 +378,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 }
                 className="file-viewer-modal-action-button"
               >
-                <ChatBubbleBottomCenterTextIcon className="file-viewer-modal-small-icon" />
+                <MessageSquareTextIcon className="file-viewer-modal-small-icon" />
               </button>
             )}
             {fileData && (
@@ -392,7 +394,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 aria-pressed={!panelsHidden}
                 className="file-viewer-modal-action-button file-viewer-modal-panels-button"
               >
-                <InformationCircleIcon className="file-viewer-modal-small-icon" />
+                <InfoIcon className="file-viewer-modal-small-icon" />
               </button>
             )}
             <a
@@ -402,7 +404,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               className="file-viewer-modal-action-button"
               title="Open in new tab"
             >
-              <ArrowTopRightOnSquareIcon className="file-viewer-modal-small-icon" />
+              <ExternalLinkIcon className="file-viewer-modal-small-icon" />
             </a>
             <a
               href={`${client.getFileUrl(fileId, true)}`}
@@ -410,14 +412,14 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               className="file-viewer-modal-action-button"
               title="Download"
             >
-              <ArrowDownTrayIcon className="file-viewer-modal-small-icon" />
+              <DownloadIcon className="file-viewer-modal-small-icon" />
             </a>
             <button
               onClick={handleClose}
               className="file-viewer-modal-action-button"
               title="Close"
             >
-              <XMarkIcon className="file-viewer-modal-small-icon" />
+              <XIcon className="file-viewer-modal-small-icon" />
             </button>
           </div>
         </div>
@@ -472,11 +474,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 onClick={handleToggleArchived}
                 className="file-viewer-modal-archive-button"
               >
-                {fileData.is_inbox ? (
-                  <ArchiveBoxIcon />
-                ) : (
-                  <ArchiveBoxXMarkIcon />
-                )}
+                {fileData.is_inbox ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
                 {fileData.is_inbox ? "Archive" : "Re-inbox"}
               </button>
             </div>

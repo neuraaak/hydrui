@@ -50,10 +50,10 @@ const NoAuthScreen: React.FC = () => {
       <div className="gate-step">
         <h1 className="gate-heading">Opening your library</h1>
         {isLoading && (
-          <div className="gate-status" role="status">
+          <output className="gate-status">
             <span className="gate-spinner" />
-            <p>Creating a session</p>
-          </div>
+            <span>Creating a session</span>
+          </output>
         )}
         {error && <GateError>{error}</GateError>}
       </div>

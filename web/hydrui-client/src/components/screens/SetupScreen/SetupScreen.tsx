@@ -85,15 +85,17 @@ const SetupScreen: React.FC = () => {
     const { address, apiKey } = credentials;
     setAddress(address);
     setConnection("busy");
-    verifyAuthentication(client, apiKey, address).then((isValid) => {
-      if (isValid) {
-        setCredentials(apiKey, address);
-        setAuthenticated(true);
-      } else {
-        setConnection("idle");
-        setLinkFailed(true);
-      }
-    });
+    verifyAuthentication(client, apiKey, address)
+      .then((isValid) => {
+        if (isValid) {
+          setCredentials(apiKey, address);
+          setAuthenticated(true);
+        } else {
+          setConnection("idle");
+          setLinkFailed(true);
+        }
+      })
+      .catch(console.error);
   }, [setCredentials, setAuthenticated]);
 
   const acceptKey = (apiKey: string, info: AccessKeyInfo) => {

@@ -222,6 +222,7 @@
 }
 
 .gate-status {
+  color: var(--color-gray-300);
   display: flex;
   align-items: center;
   gap: 0.875rem;
@@ -231,11 +232,8 @@
 }
 
 .gate-status strong {
+  color: var(--color-gray-200);
   font-weight: var(--font-weight-semibold);
-}
-
-.gate-status p {
-  color: var(--color-gray-300);
 }
 
 .gate-spinner {

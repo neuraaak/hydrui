@@ -226,6 +226,7 @@
 
 .setup-ways {
   display: flex;
+  flex-direction: row;
   padding: 3px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);

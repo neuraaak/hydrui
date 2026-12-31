@@ -75,7 +75,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
           <span className="setup-link-icon toucan">
             <img src={toucanUrl} alt="" />
           </span>
-          Tucana
+          <span>Tucana</span>
         </span>
         <span className="setup-link-wire">
           {connection === "connected" && <CheckIcon />}
@@ -85,7 +85,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
           <span className="setup-link-icon">
             <DatabaseIcon />
           </span>
-          hydrus
+          <span>hydrus</span>
         </span>
       </div>
 

@@ -43,7 +43,7 @@ const AccessStep: React.FC<AccessStepProps> = ({
         </p>
       </div>
 
-      <div className="setup-ways" role="group" aria-label="How to get a key">
+      <fieldset className="setup-ways" aria-label="How to get a key">
         <button
           type="button"
           aria-pressed={!isPasting}
@@ -58,7 +58,7 @@ const AccessStep: React.FC<AccessStepProps> = ({
         >
           Paste a key
         </button>
-      </div>
+      </fieldset>
 
       {isPasting ? (
         <PasteKey onAccept={onAccept} />
@@ -138,13 +138,14 @@ const AskHydrus: React.FC<{ onAccept: AcceptKey }> = ({ onAccept }) => {
       {error && <GateError>{error}</GateError>}
       {pendingKey ? (
         <>
-          <div className="gate-status" role="status">
+          <output className="gate-status">
             <span className="gate-spinner" />
-            <div>
+            <span>
               <strong>Approve “Tucana” in hydrus</strong>
-              <p>This page moves on by itself.</p>
-            </div>
-          </div>
+              <br />
+              This page moves on by itself.
+            </span>
+          </output>
           <button
             type="button"
             className="gate-link"

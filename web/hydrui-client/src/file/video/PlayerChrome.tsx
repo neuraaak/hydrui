@@ -21,6 +21,10 @@ const formatTime = (time: number) => {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
 
+// A focused slider would keep the arrow keys from reaching the file viewer.
+const releaseFocus = (e: React.PointerEvent<HTMLInputElement>) =>
+  e.currentTarget.blur();
+
 export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
@@ -250,6 +254,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
               step="any"
               value={currentTime}
               onChange={handleSeek}
+              onPointerUp={releaseFocus}
               className="player-chrome-seek-bar"
             />
           </div>
@@ -283,6 +288,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
                   step={0.05}
                   value={isMuted ? 0 : volume}
                   onChange={handleVolume}
+                  onPointerUp={releaseFocus}
                   className="player-chrome-volume-slider"
                 />
               </div>

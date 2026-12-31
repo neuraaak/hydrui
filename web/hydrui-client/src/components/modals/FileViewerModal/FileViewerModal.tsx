@@ -7,9 +7,11 @@ import {
   ChatBubbleBottomCenterTextIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HeartIcon as HeartOutlineIcon,
   InformationCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { HeartIcon } from "@heroicons/react/24/solid";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -22,12 +24,14 @@ import FileViewer, {
 } from "@/components/widgets/FileViewer/FileViewer";
 import PushButton from "@/components/widgets/PushButton/PushButton";
 import { ContentUpdateAction } from "@/constants/contentUpdates";
+import { useFavourite } from "@/hooks/useFavourite";
 import { useShortcut } from "@/hooks/useShortcut";
 import { client } from "@/store/apiStore";
 import { usePageActions } from "@/store/pageStore";
 import { useToastActions } from "@/store/toastStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 import { formatDuration, formatFileSize } from "@/utils/format";
+import { SEEK_SECONDS, seekMedia } from "@/utils/seekMedia";
 
 import ViewerTags from "./ViewerTags";
 import "./index.css";
@@ -253,14 +257,23 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     setShowDiscardModal(false);
   }, []);
 
-  // Handle keyboard navigation
+  const previewRef = useRef<HTMLDivElement>(null);
+  const { canFavourite, isFavourite, toggleFavourite } = useFavourite(fileData);
+
+  const handleFavouriteKey = (event: KeyboardEvent) => {
+    if (!event.repeat) void toggleFavourite();
+  };
+
+  // Handle keyboard shortcuts
   useShortcut({
     Escape: handleClose,
     ArrowLeft: handlePrevious,
     ArrowRight: handleNext,
+    f: handleFavouriteKey,
+    F: handleFavouriteKey, // Caps Lock
+    "Control+ArrowLeft": () => seekMedia(previewRef.current, -SEEK_SECONDS),
+    "Control+ArrowRight": () => seekMedia(previewRef.current, SEEK_SECONDS),
   });
-
-  const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -331,6 +344,26 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               >
                 Broken image?
               </PushButton>
+            )}
+            {fileData && canFavourite && (
+              <button
+                type="button"
+                onClick={() => void toggleFavourite()}
+                title={
+                  isFavourite
+                    ? "Remove from favourites (F)"
+                    : "Add to favourites (F)"
+                }
+                aria-label="Favourite"
+                aria-pressed={isFavourite}
+                className="file-viewer-modal-action-button file-viewer-modal-favourite-button"
+              >
+                {isFavourite ? (
+                  <HeartIcon className="file-viewer-modal-small-icon" />
+                ) : (
+                  <HeartOutlineIcon className="file-viewer-modal-small-icon" />
+                )}
+              </button>
             )}
             {canShowAnnotations && (
               <button

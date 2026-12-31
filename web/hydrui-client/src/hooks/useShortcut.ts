@@ -45,7 +45,14 @@ const globalKeydownHandler = (e: KeyboardEvent) => {
   if (e.ctrlKey) keys.push("Control");
   if (e.altKey) keys.push("Alt");
   if (e.shiftKey) keys.push("Shift");
-  if (e.key !== "Control" && e.key !== "Alt" && e.key !== "Shift") {
+  // No shortcut uses Meta: this keeps browser shortcuts such as Cmd+F working.
+  if (e.metaKey) keys.push("Meta");
+  if (
+    e.key !== "Control" &&
+    e.key !== "Alt" &&
+    e.key !== "Shift" &&
+    e.key !== "Meta"
+  ) {
     keys.push(e.key);
   }
   const shortcutKey = keys.join("+");

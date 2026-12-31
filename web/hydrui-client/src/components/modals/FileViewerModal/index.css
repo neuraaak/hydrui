@@ -43,6 +43,10 @@
   background-color: var(--color-hover);
 }
 
+.file-viewer-modal-favourite-button[aria-pressed="true"] {
+  color: var(--color-red-500);
+}
+
 .file-viewer-modal-small-icon {
   height: 1.25rem;
   width: 1.25rem;

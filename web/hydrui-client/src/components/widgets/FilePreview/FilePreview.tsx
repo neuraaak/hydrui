@@ -4,7 +4,6 @@ import FileRating from "@/components/widgets/FileRating/FileRating";
 import FileViewer from "@/components/widgets/FileViewer/FileViewer";
 import { ServiceType } from "@/constants/services";
 import { useFileRatings } from "@/hooks/useFileRatings";
-import { client } from "@/store/apiStore";
 import { usePageStore } from "@/store/pageStore";
 import { useServices } from "@/store/servicesStore";
 import { useToastStore } from "@/store/toastStore";
@@ -14,6 +13,7 @@ import {
   formatTimestamp,
   formatTimestampFull,
 } from "@/utils/format";
+import { saveRating } from "@/utils/saveRating";
 
 import { getFileDomains, getFileTimeImported } from "./fileMetadata";
 import "./index.css";
@@ -35,7 +35,6 @@ const FilePreview: React.FC<FilePreviewProps> = ({
     loadedFiles,
     fileIdToIndex,
     isLoadingFiles,
-    actions: { refreshFileMetadata },
   } = usePageStore();
   const [hasError, setHasError] = useState(false);
   const [updatingServices, setUpdatingServices] = useState<Set<string>>(
@@ -79,21 +78,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
 
     setUpdatingServices((prev) => new Set([...prev, serviceKey]));
     try {
-      await client.setRating(activeFileId, serviceKey, rating);
-      // Refresh file metadata to get updated ratings
-      for (let i = 0; i < 10; i++) {
-        await refreshFileMetadata([activeFileId]);
-        if (
-          usePageStore.getState().loadedFiles[activeFileIndex]?.ratings?.[
-            serviceKey
-          ] === rating
-        ) {
-          break;
-        }
-        await new Promise((resolve) =>
-          setTimeout(resolve, i < 5 ? 1000 : 5000),
-        );
-      }
+      await saveRating(activeFileId, serviceKey, rating);
     } catch (error) {
       console.error("Failed to update rating:", error);
       addToast("Failed to update rating", "error");

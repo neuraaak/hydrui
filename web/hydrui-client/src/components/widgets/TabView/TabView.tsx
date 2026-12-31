@@ -21,6 +21,17 @@ interface TabRowProps {
   tabs: Tab[];
 }
 
+const TAB_ICONS = {
+  search: MagnifyingGlassIcon,
+  hydrus: FolderIcon,
+  virtual: Square2StackIcon,
+};
+
+function TabIcon({ type }: Readonly<{ type: Tab["type"] }>) {
+  const Icon = TAB_ICONS[type];
+  return <Icon className="tab-item-icon" />;
+}
+
 // TabRow handles a single row of tabs.
 const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
   const {
@@ -231,13 +242,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs }) => {
             onClick={(e) => handleTabClick(index, e)}
             onKeyDown={(e) => handleTabKeyDown(index, e)}
           >
-            {tab.type === "search" ? (
-              <MagnifyingGlassIcon className="tab-item-icon" />
-            ) : tab.type === "virtual" ? (
-              <Square2StackIcon className="tab-item-icon" />
-            ) : (
-              <FolderIcon className="tab-item-icon" />
-            )}
+            <TabIcon type={tab.type} />
             <span className={tab.closeable ? "tab-item-label" : undefined}>
               {tab.name}
             </span>

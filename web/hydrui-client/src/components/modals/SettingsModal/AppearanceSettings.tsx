@@ -95,14 +95,14 @@ function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
-}: {
+}: Readonly<{
   name: string;
   label: string;
   description: string;
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
-}) {
+}>) {
   return (
     <div className="appearance-row">
       <div>

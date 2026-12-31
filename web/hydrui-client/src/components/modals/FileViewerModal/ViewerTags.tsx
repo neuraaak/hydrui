@@ -6,13 +6,15 @@ import { ContentUpdateAction } from "@/constants/contentUpdates";
 import { groupByNamespace } from "@/utils/tagGroups";
 
 // Lists the tags of the displayed file.
-function ViewerTags({ fileData }: { fileData: FileMetadata }) {
+function ViewerTags({ fileData }: Readonly<{ fileData: FileMetadata }>) {
   const tags = useMemo(() => {
     const names = Object.values(fileData.tags ?? {}).flatMap(
       (service) => service.display_tags?.[ContentUpdateAction.ADD] ?? [],
     );
     return groupByNamespace(
-      [...new Set(names)].sort().map((value) => ({ value })),
+      [...new Set(names)]
+        .sort((a, b) => a.localeCompare(b))
+        .map((value) => ({ value })),
     );
   }, [fileData]);
 

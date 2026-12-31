@@ -58,6 +58,19 @@
   --tag-namespaced: #8cc0de;
   --tag-unnamespaced: #72adff;
 
+  /* Compact density. --row-height is set by utils/appearance.ts, because the
+   * virtual tag list needs the same value. */
+  --row-height: 24px;
+  --control-height: 28px;
+  --gutter: 6px;
+  --panel-padding: 8px;
+
+  /* Subtle corners */
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-thumbnail: 3px;
+
   color: var(--color-gray-200);
   background-color: var(--color-gray-900);
 }
@@ -161,15 +174,7 @@
   --tag-unnamespaced: #1d5fd1;
 }
 
-/* Density. --row-height is set by utils/appearance.ts, because the virtual
- * tag list needs the same value. */
-:root {
-  --row-height: 24px;
-  --control-height: 28px;
-  --gutter: 6px;
-  --panel-padding: 8px;
-}
-
+/* Density */
 :root[data-density="normal"] {
   --control-height: 32px;
   --gutter: 8px;
@@ -183,13 +188,6 @@
 }
 
 /* Corners */
-:root {
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-thumbnail: 3px;
-}
-
 :root[data-corners="medium"] {
   --radius-sm: 8px;
   --radius-md: 8px;

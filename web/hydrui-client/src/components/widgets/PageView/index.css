@@ -272,6 +272,7 @@
 
 .page-search-input-wrapper {
   flex-grow: 1;
+  min-width: min(100%, 14rem);
   display: flex;
   align-items: center;
 }
@@ -483,10 +484,6 @@
 
 .page-search-bar-input-container:focus-within {
   border-color: var(--color-blue-500);
-}
-
-.page-search-input-wrapper {
-  min-width: min(100%, 14rem);
 }
 
 /* Badges are on top of an image, so they do not follow the theme. */

@@ -93,6 +93,16 @@ async function getTagSummary(
     .sort((a, b) => b.count - a.count);
 }
 
+function getScopeLabel(selectionCount: number): string {
+  if (selectionCount === 0) return "on this page";
+  return selectionCount === 1 ? "in 1 file" : `in ${selectionCount} files`;
+}
+
+function getEmptyMessage(isFiltered: boolean, isEmptySearch: boolean): string {
+  if (isFiltered) return "No tags match the filter";
+  return isEmptySearch ? "Enter tags to search" : "No tags found";
+}
+
 // TagList component to display tags of selected files or current view
 function TagList({ style }: { style?: CSSProperties | undefined }) {
   const { showContextMenu } = useContextMenu();
@@ -514,9 +524,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         <h3 className="tag-list-title">
           Tags{" "}
           <span className="tag-list-scope">
-            {selectionCount > 0
-              ? `in ${selectionCount} file${selectionCount !== 1 ? "s" : ""}`
-              : "on this page"}
+            {getScopeLabel(selectionCount)}
           </span>
         </h3>
         <button
@@ -575,11 +583,10 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
           ) : undefined}
           {tagSummary.length === 0 ? (
             <div className="tag-list-empty">
-              {tagCounts.length > 0
-                ? "No tags match the filter"
-                : pageType === "search" && searchTags.length === 0
-                  ? "Enter tags to search"
-                  : "No tags found"}
+              {getEmptyMessage(
+                tagCounts.length > 0,
+                pageType === "search" && searchTags.length === 0,
+              )}
             </div>
           ) : (
             <ul className="tag-list">

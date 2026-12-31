@@ -52,7 +52,7 @@ export function App() {
   return (
     <ErrorBoundary
       fallbackRender={(props) => (
-        <Crash componentName="Hydrui" errorInfo={errorInfo} {...props} />
+        <Crash componentName="Tucana" errorInfo={errorInfo} {...props} />
       )}
       onError={(_, errorInfo) => setErrorInfo(errorInfo)}
     >

@@ -141,7 +141,7 @@ const MainScreen = () => {
 
   const menus: MenuBarMenu[] = [
     {
-      label: "Hydrui",
+      label: "Tucana",
       items: [
         {
           id: "settings",
@@ -175,7 +175,7 @@ const MainScreen = () => {
       items: [
         {
           id: "about",
-          label: "About Hydrui",
+          label: "About Tucana",
           icon: <InformationCircleIcon />,
           onClick: () => setShowAboutModal(true),
         },

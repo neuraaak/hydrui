@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useState } from "react";
 
 import ExprInput from "@/components/widgets/ExprInput/ExprInput";
 import PushButton from "@/components/widgets/PushButton/PushButton";
+import { EXPRESSIONS_URL } from "@/constants/links";
 import { useShortcut } from "@/hooks/useShortcut";
 import { usePageActions, usePageStore } from "@/store/pageStore";
 import { useToastActions } from "@/store/toastStore";
@@ -155,7 +156,7 @@ const ExpressionSortModal: React.FC<ExpressionSortModalProps> = ({
                 style={{
                   marginRight: "auto",
                 }}
-                href="https://hydrui.dev/en/docs/advanced-usage/expressions/"
+                href={EXPRESSIONS_URL}
                 target="_blank"
                 rel="noreferrer"
               >

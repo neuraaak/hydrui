@@ -184,14 +184,6 @@
     "type": "null or absolute path"
   },
   {
-    "default": null,
-    "description": "Allow users to submit issue reports to the Hydrui Mothership. You can\ndisable this to improve privacy if you don't think you will ever use\nthe issue reporting functionality within Hydrui. (server mode only)\n",
-    "example": null,
-    "location": { "column": 7, "file": "nix/module.nix", "line": 184 },
-    "name": "allowReport",
-    "type": "null or boolean"
-  },
-  {
     "default": false,
     "description": "Disables authentication in server mode. Make sure you have appropriate\nsecurity in front of the Hydrui server! (server mode only)\n",
     "example": null,

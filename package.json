@@ -1,19 +1,20 @@
 {
-  "name": "hydrui",
+  "name": "tucana",
+  "version": "1.0.0",
   "private": true,
-  "description": "A web-based client for the hydrus network. Fork of hydrui/hydrui.",
+  "description": "A Hydrui fork: a web-based client for the hydrus network.",
   "license": "ISC",
   "author": "the Hydrui developers (https://github.com/hydrui/hydrui)",
   "contributors": [
     "Neuraaak (https://github.com/neuraaak)"
   ],
-  "homepage": "https://github.com/neuraaak/hydrui#readme",
+  "homepage": "https://github.com/neuraaak/tucana#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/neuraaak/hydrui.git"
+    "url": "https://github.com/neuraaak/tucana.git"
   },
   "bugs": {
-    "url": "https://github.com/neuraaak/hydrui/issues"
+    "url": "https://github.com/neuraaak/tucana/issues"
   },
   "packageManager": "pnpm@12.31.0",
   "engines": {
@@ -28,7 +29,7 @@
     "build:server": "pnpm generate:pack && go build -o hydrui-server ./cmd/hydrui-server",
     "generate": "pnpm generate:go && pnpm generate:license && pnpm generate:pack",
     "generate:go": "go generate ./...",
-    "generate:license": "go run ./cmd/gen-license-data ./web/hydrui-client/public/thirdparty.html ./web/hydrui-site/src/en/docs/thirdparty/index.html",
+    "generate:license": "go run ./cmd/gen-license-data ./web/hydrui-client/public/thirdparty.html",
     "generate:pack": "pnpm -r build && pnpm --filter hydrui-util pack:client",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
@@ -43,7 +44,10 @@
     "check:fix": "biome check --write .",
     "check:fix-all": "biome check --write --unsafe .",
     "go:lint": "golangci-lint run",
+    "go:format:check": "test -z \"$(gofmt -l cmd internal | tee /dev/stderr)\"",
     "go:test": "go test ./...",
+    "go:audit": "go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...",
+    "go:license": "go run github.com/google/go-licenses/v2@v2.0.1 check ./... --allowed_licenses=MIT,ISC,Apache-2.0,BSD-2-Clause,BSD-3-Clause",
     "deps:check": "pnpm outdated -r",
     "deps:update": "pnpm update -r --interactive --latest",
     "deps:audit": "pnpm audit --audit-level high --prod"

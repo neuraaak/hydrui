@@ -43,9 +43,8 @@ let
   ++ optionals (cfg.llmModel != null) [ "-llm-model=${cfg.llmModel}" ]
   ++ optionals (cfg.llmName != null) [ "-llm-name=${cfg.llmName}" ]
   ++ optionals (cfg.htpasswdFile != null) [ "-htpasswd=$CREDENTIALS_DIRECTORY/htpasswd" ]
-  ++ optionals (cfg.allowReport != null) [ "-allow-bug-report=${boolStr cfg.allowReport}" ]
   ++ optionals cfg.noAuth [ "-no-auth=true" ]
-  # # Hydrui Server will create the secret file if it doesn't exist.
+  # # Tucana Server will create the secret file if it doesn't exist.
   # ++ optionals (cfg.serverMode && cfg.secretFile == null) [
   #   "-secret-file"
   #   "$STATE_DIRECTORY/secret"
@@ -58,7 +57,7 @@ in
 {
   options = {
     services.hydrui = {
-      enable = mkEnableOption "Hydrui Server";
+      enable = mkEnableOption "Tucana Server";
 
       # Module options
       package = lib.mkPackageOption pkgs "hydrui-server" { };
@@ -67,13 +66,13 @@ in
         default = true;
       };
 
-      # Hydrui Server options
+      # Tucana Server options
       serverMode = mkEnableOption "" // {
         description = ''
-          Enable Hydrui's server mode, as opposed to the default client-only mode.
+          Enable Tucana's server mode, as opposed to the default client-only mode.
 
-          When enabled, Hydrui Server will act as a proxy to the upstream hydrus client.
-          The API credentials will need to be specified directly to Hydrui Server. When
+          When enabled, Tucana Server will act as a proxy to the upstream hydrus client.
+          The API credentials will need to be specified directly to Tucana Server. When
           this value is set, hydrusUrl and hydrusApiKeyFile must be set.
         '';
       };
@@ -135,7 +134,7 @@ in
         type = types.nullOr types.str;
         default = null;
         example = "0660";
-        description = "Permissions to set on the UNIX domain socket, or null to use Hydrui's default.";
+        description = "Permissions to set on the UNIX domain socket, or null to use Tucana's default.";
       };
       hydrusUrl = mkOption {
         type = types.nullOr types.str;
@@ -181,21 +180,12 @@ in
         default = null;
         description = "Path to a file that contains an htpasswd file for authentication. (server mode only)";
       };
-      allowReport = mkOption {
-        type = types.nullOr types.bool;
-        default = if cfg.serverMode then true else null;
-        description = ''
-          Allow users to submit issue reports to the Hydrui Mothership. You can
-          disable this to improve privacy if you don't think you will ever use
-          the issue reporting functionality within Hydrui. (server mode only)
-        '';
-      };
       noAuth = mkOption {
         type = types.bool;
         default = false;
         description = ''
           Disables authentication in server mode. Make sure you have appropriate
-          security in front of the Hydrui server! (server mode only)
+          security in front of the Tucana server! (server mode only)
         '';
       };
       secretFile = mkOption {
@@ -262,10 +252,6 @@ in
         message = "services.hydrui.noAuth can't be set in client-only mode; see services.hydrui.serverMode";
       }
       {
-        assertion = cfg.serverMode == true || cfg.allowReport == null;
-        message = "services.hydrui.allowReport can't be set in client-only mode; see services.hydrui.serverMode";
-      }
-      {
         assertion = cfg.serverMode == true || cfg.secretFile == null;
         message = "services.hydrui.secretFile can't be set in client-only; see services.hydrui.serverMode";
       }
@@ -295,8 +281,8 @@ in
     nixpkgs.overlays = [ (import ./overlay) ];
     environment.systemPackages = [ cfg.package ];
     systemd.services.hydrui-server = {
-      description = "Hydrui Server";
-      documentation = [ "https://hydrui.dev" ];
+      description = "Tucana Server";
+      documentation = [ "https://github.com/neuraaak/tucana" ];
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];

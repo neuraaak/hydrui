@@ -9,12 +9,13 @@
     environment.systemPackages = [ docker-compose ];
     virtualisation.diskSize = 5 * 1024;
     virtualisation.memorySize = 4 * 1024;
+    virtualisation.cores = 4;
   };
   testScript = ''
     machine.wait_for_unit("multi-user.target")
 
     with subtest("Docker container builds"):
-      machine.succeed("docker build -t ghcr.io/neuraaak/hydrui:latest ${../..}")
+      machine.succeed("docker build -t ghcr.io/neuraaak/tucana:latest ${../..}")
 
     with subtest("Client-only mode compose"):
       machine.succeed("cd ${../../deploy/compose/client-only} && docker compose up -d")

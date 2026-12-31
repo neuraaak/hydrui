@@ -38,7 +38,7 @@ if (!isServerMode) {
       const toastId = (updateToastId = useToastStore
         .getState()
         .actions.addToast(
-          "A new version of Hydrui is available. Would you like to update now? Please save any unsaved changes before updating.",
+          "A new version of Tucana is available. Would you like to update now? Please save any unsaved changes before updating.",
           "info",
           {
             duration: false,
@@ -68,7 +68,7 @@ if (!isServerMode) {
       useToastStore
         .getState()
         .actions.addToast(
-          "Hydrui is now cached and can be used without an Internet connection.",
+          "Tucana is now cached and can be used without an Internet connection.",
           "success",
         );
     },

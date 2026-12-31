@@ -484,10 +484,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
         </div>
 
         {isBrokenImageModalOpen && (
-          <BrokenImageModal
-            onClose={() => setIsBrokenImageModalOpen(false)}
-            url={client.getFileUrl(fileId)}
-          />
+          <BrokenImageModal onClose={() => setIsBrokenImageModalOpen(false)} />
         )}
         {showDiscardModal && (
           <ConfirmModal

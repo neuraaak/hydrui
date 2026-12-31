@@ -19,16 +19,16 @@
     "FileSubType": "00"
   },
   "StringFileInfo": {
-    "Comments": "Hydrui, a remote web UI for the hydrus client",
-    "CompanyName": "Hydrui",
-    "FileDescription": "Hydrui, a remote web UI for the hydrus client",
+    "Comments": "Tucana, a remote web UI for the hydrus client",
+    "CompanyName": "Tucana",
+    "FileDescription": "Tucana, a remote web UI for the hydrus client",
     "FileVersion": "v1.0.0.0",
     "InternalName": "hydrui-server.exe",
     "LegalCopyright": "Copyright (c) 2025 the Hydrui developers",
     "LegalTrademarks": "",
     "OriginalFilename": "main.go",
     "PrivateBuild": "",
-    "ProductName": "Hydrui",
+    "ProductName": "Tucana",
     "ProductVersion": "v1.0.0.0",
     "SpecialBuild": ""
   },

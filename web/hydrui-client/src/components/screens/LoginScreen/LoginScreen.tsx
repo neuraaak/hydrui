@@ -31,7 +31,7 @@ const LoginScreen: React.FC = () => {
           setAuthenticated(true);
         } else {
           setError(
-            "Hydrus API key is invalid. Check Hydrui server configuration.",
+            "Hydrus API key is invalid. Check Tucana server configuration.",
           );
         }
       } catch (err) {
@@ -57,7 +57,7 @@ const LoginScreen: React.FC = () => {
   return (
     <div className="login-screen">
       <div className="login-form-container">
-        <h1 className="login-heading">Hydrui Login</h1>
+        <h1 className="login-heading">Tucana Login</h1>
 
         <form onSubmit={handleSubmit}>
           <div className="login-input-group">

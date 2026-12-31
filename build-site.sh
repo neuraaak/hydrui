@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-export VITE_HYDRUI_VERSION=$(cat VERSION)
+export VITE_HYDRUI_VERSION=$(node -p "require('./package.json').version")
 rm -rf dist && mkdir -p dist
 pnpm --filter hydrui-site build
 pnpm --filter hydrui-client build:subdir

@@ -5,6 +5,7 @@ import React from "react";
 import { ErrorBoundary } from "react-error-boundary";
 
 import PushButton from "@/components/widgets/PushButton/PushButton";
+import { ORIGINAL_PROJECT_URL, REPOSITORY_URL } from "@/constants/links";
 import { useShortcut } from "@/hooks/useShortcut";
 
 import { SpinningCube } from "./SpinningCube";
@@ -36,7 +37,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
 
             <div className="about-modal-content-wrapper">
               <div className="about-modal-header">
-                <h2 className="about-modal-title">About Hydrui</h2>
+                <h2 className="about-modal-title">About Tucana</h2>
                 <button
                   onClick={onClose}
                   className="about-modal-close-button"
@@ -47,7 +48,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
               </div>
 
               <div className="about-modal-body">
-                <p>Hydrui is a web interface for the hydrus network.</p>
+                <p>Tucana is a web interface for the hydrus network.</p>
 
                 <div className="about-modal-section">
                   <h3 className="about-modal-section-title">Version</h3>
@@ -77,9 +78,21 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                 </p>
 
                 <p>
-                  <a href="https://hydrui.dev" rel="noreferrer" target="_blank">
-                    https://hydrui.dev
+                  <a href={REPOSITORY_URL} rel="noreferrer" target="_blank">
+                    {REPOSITORY_URL}
                   </a>
+                </p>
+
+                <p>
+                  A fork of{" "}
+                  <a
+                    href={ORIGINAL_PROJECT_URL}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Hydrui
+                  </a>
+                  , created by jchv and the Hydrui contributors.
                 </p>
               </div>
             </div>

@@ -13,13 +13,11 @@ import (
 	"io"
 	"io/fs"
 	"log"
-	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/gorilla/websocket"
 	"github.com/hydrui/hydrui/internal/pack"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -148,7 +146,6 @@ type Config struct {
 	Secure         bool
 	ServerMode     bool
 	NoAuth         bool
-	AllowBugReport bool
 	ACME           *autocert.Manager
 }
 
@@ -223,72 +220,6 @@ func New(config Config, clientData *pack.Pack) *Server {
 	if config.ServerMode {
 		if config.LLMURL != "" {
 			externalMux.Handle("/llm/", requireSession(config, newLLMProxy(config)))
-		}
-
-		if config.AllowBugReport {
-			// Bug report proxy handler
-			wsUpgrader := websocket.Upgrader{
-				HandshakeTimeout: 5 * time.Second,
-			}
-			wsDialer := websocket.Dialer{}
-			externalMux.HandleFunc("/bug-report", func(w http.ResponseWriter, r *http.Request) {
-				downstream, err := wsUpgrader.Upgrade(w, r, nil)
-				if err != nil {
-					slog.LogAttrs(r.Context(), slog.LevelDebug, "WebSocket Upgrade failed.", slog.Any("error", err))
-					return
-				}
-				defer func() {
-					if err := downstream.Close(); err != nil {
-						slog.LogAttrs(r.Context(), slog.LevelDebug, "Error closing downstream WebSocket connection.", slog.Any("error", err))
-						return
-					}
-				}()
-				upstream, upstreamResp, err := wsDialer.DialContext(r.Context(), "https://hydrui.dev/bug-report", http.Header{})
-				if err == websocket.ErrBadHandshake && upstreamResp != nil {
-					defer func() {
-						if err := upstreamResp.Body.Close(); err != nil {
-							slog.LogAttrs(r.Context(), slog.LevelDebug, "Error closing upstream HTTP response.", slog.Any("error", err))
-							return
-						}
-					}()
-					w.WriteHeader(upstreamResp.StatusCode)
-					if _, err := io.Copy(w, upstreamResp.Body); err != nil {
-						slog.LogAttrs(r.Context(), slog.LevelDebug, "Error forwarding HTTP response.", slog.Any("error", err))
-					}
-					return
-				} else if err != nil {
-					slog.LogAttrs(r.Context(), slog.LevelDebug, "Error opening upstream WebSocket connection.", slog.Any("error", err))
-					return
-				}
-				defer func() {
-					if err := upstream.Close(); err != nil {
-						slog.LogAttrs(r.Context(), slog.LevelDebug, "Error closing upstream WebSocket connection.", slog.Any("error", err))
-						return
-					}
-				}()
-				for {
-					t, mr, err := downstream.NextReader()
-					if websocket.IsCloseError(err, websocket.CloseNormalClosure, websocket.CloseNoStatusReceived) {
-						err := upstream.WriteControl(websocket.CloseMessage, nil, time.Now().Add(5*time.Second))
-						if err != nil {
-							slog.LogAttrs(r.Context(), slog.LevelDebug, "Error sending close message to upstream.", slog.Any("error", err))
-							return
-						}
-						break
-					} else if err != nil {
-						slog.LogAttrs(r.Context(), slog.LevelDebug, "Error reading downstream WebSocket message.", slog.Any("error", err))
-						return
-					}
-					mw, err := upstream.NextWriter(t)
-					if err != nil {
-						slog.LogAttrs(r.Context(), slog.LevelDebug, "Error writing upstream WebSocket message.", slog.Any("error", err))
-						return
-					}
-					if _, err := io.Copy(mw, mr); err != nil {
-						slog.LogAttrs(r.Context(), slog.LevelDebug, "Error forwarding WebSocket message.", slog.Any("error", err))
-					}
-				}
-			})
 		}
 
 		proxyRequest := func(w http.ResponseWriter, method, proxyURL string, body io.Reader, header http.Header) {

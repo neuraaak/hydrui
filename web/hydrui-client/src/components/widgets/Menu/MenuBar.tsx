@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
+import logoUrl from "@/assets/logo.svg";
 import {
   MenuBarMenu,
   MenuItem,
@@ -199,9 +200,7 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
 
   return (
     <div className="menu-bar">
-      <svg className="menu-bar-logo" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3l5.5 5.5a8 7.5 0 1 1-11 0z" />
-      </svg>
+      <img className="menu-bar-logo" src={logoUrl} alt="" />
       {menus.map((menu, index) => (
         <MenuBarItem
           data-menu-item={index}

@@ -69,7 +69,9 @@ func newLLMProxy(config Config) http.Handler {
 	proxy := &httputil.ReverseProxy{
 		Transport:     transport,
 		FlushInterval: -1,
-		Director: func(r *http.Request) {
+		// Unlike Director, Rewrite never adds the caller's address.
+		Rewrite: func(proxied *httputil.ProxyRequest) {
+			r := proxied.Out
 			contentType := r.Header.Get("Content-Type")
 			accept := r.Header.Get("Accept")
 			r.URL.Scheme = target.Scheme
@@ -83,8 +85,6 @@ func newLLMProxy(config Config) http.Handler {
 			if accept != "" {
 				r.Header.Set("Accept", accept)
 			}
-			// A nil value tells ReverseProxy not to add the caller's address.
-			r.Header["X-Forwarded-For"] = nil
 			if config.LLMAPIKey != "" {
 				r.Header.Set("Authorization", "Bearer "+config.LLMAPIKey)
 			}

@@ -1,10 +1,14 @@
 name: 01 · CI
 
 # Quality gate on every pull request and, through 02-tag-sync, on every push to
-# master. Mirrors the local commands: `pnpm check`, `pnpm type-check`,
-# `pnpm test`, `pnpm go:lint`, `pnpm go:test` and `pnpm build:server`.
+# main: lint and types first, then the test matrix, then the build. Security runs
+# in parallel, and blocks merges and releases too. `CI result` gathers them all.
+#
+# Each job checks one aspect of both languages, side by side: its `parallel:`
+# group runs the JavaScript and the Go tools at the same time, each with its own
+# log. A failing step fails the job at the end of the group.
 
-# No bare push trigger: PRs cover feature branches, and on master CI runs as the
+# No bare push trigger: PRs cover feature branches, and on main CI runs as the
 # release gate via workflow_call from 02-tag-sync.yml. This keeps exactly one CI
 # run per change.
 on:
@@ -17,7 +21,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Cancel superseded PR runs; never cancel a run on master (it may be releasing).
+  # Cancel superseded PR runs; never cancel a run on main (it may be releasing).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -34,14 +38,30 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup
+      - name: Check the Node.js version pins
+        run: |
+          pinned="$(tr -d '[:space:]' < .nvmrc)"
+          other="$(tr -d '[:space:]' < .node-version)"
+          engines="$(node -p "require('./package.json').engines.node")"
+          if [ "$pinned" != "$other" ] || [ "${pinned%%.*}.x" != "$engines" ]; then
+            echo "::error::Node.js pins differ: .nvmrc=$pinned .node-version=$other engines.node=$engines"
+            exit 1
+          fi
+      # Installed first: the lint runs next to the other checks, in the group.
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Same command as the pre-commit hook: a green commit stays green here.
-      - run: pnpm check
+          version: v2.15.0
+          install-only: true
+      - parallel:
+          - name: JavaScript · lint (Biome)
+            run: pnpm lint
+          - name: JavaScript · format (Biome)
+            run: pnpm format:check
+          - name: Go · lint (golangci-lint)
+            run: pnpm go:lint
+          - name: Go · format (gofmt)
+            run: pnpm go:format:check
 
   type-check:
     name: Type check
@@ -52,35 +72,43 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm type-check
+      - uses: ./.github/actions/setup
+      # The Windows interface has files that only compile there.
+      - parallel:
+          - name: JavaScript · types (TypeScript)
+            run: pnpm type-check
+          - name: Go · types (go vet, Linux)
+            run: go vet ./...
+          - name: Go · types (go vet, Windows)
+            run: GOOS=windows go vet ./...
 
   security:
-    name: Security & licenses
+    name: Security scan & licences
+    needs: [install-deps]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Runtime dependencies only. Separate from `quality`, so that an upstream
-      # advisory reddens its own job instead of the deterministic gate.
-      - run: pnpm deps:audit
-      - run: pnpm lint:license
+      - uses: ./.github/actions/setup
+      # Separate from `quality`, so that an upstream advisory reddens its own job
+      # instead of the deterministic gate. JavaScript: runtime dependencies only.
+      # Go: only the vulnerabilities in functions that the code calls.
+      - parallel:
+          - name: JavaScript · dependencies (pnpm audit)
+            run: pnpm deps:audit
+          - name: JavaScript · licences (license-checker)
+            run: pnpm lint:license
+          - name: Go · dependencies (govulncheck)
+            run: pnpm go:audit
+          - name: Go · licences (go-licenses)
+            run: pnpm go:license
 
+  # Blocking matrix: both LTS lines of Node.js on Ubuntu and Windows. The Go
+  # tests do not depend on Node.js, so they run in one cell per system.
   test:
-    name: Web tests (${{ matrix.os }})
+    name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
     needs: [quality, type-check]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -90,71 +118,72 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
-    steps:
+        node: ['24', '26']
+    # `engines.node` stays on the version that builds the releases, so the other
+    # majors need the engine check off, for the install and for every script.
+    env: &test-env
+      pnpm_config_engine_strict: 'false'
+    steps: &test-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test:ci
+          node-version: ${{ matrix.node }}
+      - parallel:
+          # Coverage goes to the log, with no threshold yet.
+          - name: JavaScript · tests (Vitest)
+            run: pnpm test:ci
+          - name: Go · tests (go test)
+            if: matrix.node == '26'
+            run: pnpm go:test
 
-  go:
-    name: Go lint & tests (${{ matrix.os }})
+  # Informative only, so `CI result` does not wait for it: the next Node.js major
+  # is still an alpha. Skipped on main, where it has no say in the release.
+  test-informative:
+    name: Tests, not blocking (Node ${{ matrix.node }}, ${{ matrix.os }})
+    needs: [quality, type-check]
+    if: github.event_name != 'push'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    continue-on-error: true
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: stable # go.mod only sets the minimum
-      # The server embeds this file. Lint and tests only need it to exist; the
-      # `build` job makes the real one.
-      - run: touch internal/webdata/client.pack
-        shell: bash
-      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
-        if: runner.os == 'Linux'
-        with:
-          version: v2.15.0
-      - run: go test ./...
+        os: [ubuntu-24.04]
+        node: ['27']
+    env: *test-env
+    steps: *test-steps
 
   build:
-    name: Build
-    needs: [test, go]
+    name: Build app
+    needs: [install-deps, test]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: stable # go.mod only sets the minimum
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
+      # The server embeds the web client, so one build covers both languages.
       - run: pnpm build:server
       # Generated Go files must match their sources.
       - run: pnpm generate:go
       - run: git diff --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tucana-linux-amd64
+          path: hydrui-server
+          retention-days: 7
 
   # Single check to require in the branch rules: it gathers every blocking job,
-  # so the matrix can change without touching the GitHub settings. `always()` is
-  # needed: a skipped required check would count as passed.
+  # so the matrix can change without touching the GitHub settings.
+  # `test-informative` stays out of it. `always()` is needed: a skipped required
+  # check would count as passed.
   result:
     name: CI result
     if: always()
-    needs: [quality, type-check, security, test, go, build]
+    needs: [quality, type-check, security, test, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

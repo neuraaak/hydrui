@@ -1,10 +1,10 @@
 spec:
-  name: hydrui
+  name: tucana
   static_sites:
     - environment_slug: html
       git:
-        branch: master
-        repo_clone_url: https://github.com/neuraaak/hydrui.git
-      name: hydrui
+        branch: main
+        repo_clone_url: https://github.com/neuraaak/tucana.git
+      name: tucana
       output_dir: dist
       build_command: pnpm build

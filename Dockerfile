@@ -3,7 +3,7 @@ COPY . /work
 WORKDIR /work
 RUN npm install --global "$(node -p "require('./package.json').packageManager")" \
   && pnpm install --frozen-lockfile \
-  && VITE_HYDRUI_VERSION=$(cat VERSION) pnpm generate:pack
+  && VITE_HYDRUI_VERSION=$(node -p "require('./package.json').version") pnpm generate:pack
 
 FROM docker.io/library/golang:1-alpine AS gobuild
 COPY . /work

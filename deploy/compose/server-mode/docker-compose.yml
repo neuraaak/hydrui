@@ -23,7 +23,7 @@ services:
       - "hydrus-db:/opt/hydrus/db"
 
   hydrui:
-    image: "ghcr.io/neuraaak/hydrui:latest"
+    image: "ghcr.io/neuraaak/tucana:latest"
     env_file: ./environment.txt
     restart: "unless-stopped"
     command: >

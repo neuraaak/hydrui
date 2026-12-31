@@ -295,7 +295,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         e.key === "Tab" &&
         suggestions.length > 0 &&
         suggestions[selectedOrFirstSuggestionIndex] &&
-        // Do not override tab if there is no input, otherwise tabbing the Hydrui
+        // Do not override tab if there is no input, otherwise tabbing the Tucana
         // UI becomes very annoying.
         trimmedInput !== ""
       ) {

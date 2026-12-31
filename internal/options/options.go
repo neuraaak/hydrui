@@ -48,7 +48,6 @@ type Values struct {
 	Secure         bool
 	ServerMode     bool
 	NoAuth         bool
-	AllowBugReport bool
 	NoGUI          bool
 	*flag.FlagSet  `json:"-" yaml:"-"`
 }
@@ -59,8 +58,6 @@ func NewDefault() *Values {
 		Secure:    true,
 		LLMSecure: true,
 		ACMEURL:   acme.LetsEncryptURL,
-
-		AllowBugReport: true,
 	}
 }
 
@@ -102,7 +99,6 @@ func (v *Values) ParseFlags(args []string) error {
 	set.BoolVar(&v.Secure, "secure", v.Secure, "Use secure cookies")
 	set.BoolVar(&v.ServerMode, "server-mode", v.ServerMode, "Enable or disable server mode; server mode proxies the Hydrus API and provides a login page")
 	set.BoolVar(&v.NoAuth, "no-auth", v.NoAuth, "Disables authentication in server mode")
-	set.BoolVar(&v.AllowBugReport, "allow-bug-report", v.AllowBugReport, "Allow user to submit bug reports to the Hydrui Mothership")
 	set.BoolVar(&v.NoGUI, "nogui", v.NoGUI, "Disable the GUI, if GUI support is available")
 	return set.Parse(args[1:])
 }
@@ -155,7 +151,6 @@ func (v *Values) ParseEnv() {
 	boolEnv(&v.Secure, "HYDRUI_SECURE")
 	boolEnv(&v.ServerMode, "HYDRUI_SERVER_MODE")
 	boolEnv(&v.NoAuth, "HYDRUI_NO_AUTH")
-	boolEnv(&v.AllowBugReport, "HYDRUI_ALLOW_BUG_REPORT")
 	boolEnv(&v.NoGUI, "HYDRUI_NOGUI")
 }
 
@@ -180,7 +175,6 @@ func (v *Values) ServerConfig(ctx context.Context, log *slog.Logger) (server.Con
 		Secure:         v.Secure,
 		ServerMode:     v.ServerMode,
 		NoAuth:         v.NoAuth,
-		AllowBugReport: v.AllowBugReport,
 	}
 
 	if v.Listen != "" && v.Socket != "" {
@@ -269,13 +263,6 @@ func (v *Values) ServerConfig(ctx context.Context, log *slog.Logger) (server.Con
 		} else {
 			result.HtpasswdFile = nil
 		}
-
-		if v.AllowBugReport {
-			log.LogAttrs(ctx, slog.LevelInfo, "allow bug report is enabled. This allows you to make bug reports in the UI.")
-			log.LogAttrs(ctx, slog.LevelInfo, "allow bug report does *not* automatically send information of any kind to anywhere.")
-			log.LogAttrs(ctx, slog.LevelInfo, "If you disable it, the bug report UI remains visible, but requests will be blocked.")
-			log.LogAttrs(ctx, slog.LevelInfo, "Hint: Disable bug reporting in CLI with -allow-bug-report=false.")
-		}
 	} else {
 		if v.LLMURL != "" || v.LLMAPIKey != "" || v.LLMModel != "" || v.LLMName != "" {
 			log.LogAttrs(ctx, slog.LevelWarn, "Language model server options are not used in client-only mode.")
@@ -301,15 +288,10 @@ func (v *Values) ServerConfig(ctx context.Context, log *slog.Logger) (server.Con
 			log.LogAttrs(ctx, slog.LevelWarn, "Secret file is not used in client-only mode.")
 		}
 
-		if !v.AllowBugReport {
-			return server.Config{}, errors.New("'allow bug report' is disabled, but that has no effect in client-only mode; re-enable it if you are OK with this")
-		}
-
-		log.LogAttrs(ctx, slog.LevelInfo, "Note: in client-only mode, the Hydrui Client will access the Internet directly.")
+		log.LogAttrs(ctx, slog.LevelInfo, "Note: in client-only mode, the Tucana Client will access the Internet directly.")
 		log.LogAttrs(ctx, slog.LevelInfo, "Server-only mode can improve security by managing all external requests.")
-		log.LogAttrs(ctx, slog.LevelInfo, "In client-only mode, the issue report functionality is always accessible.")
 		log.LogAttrs(ctx, slog.LevelInfo, "Visit the documentation for more information.")
-		log.LogAttrs(ctx, slog.LevelInfo, "https://hydrui.dev/en/docs/server-mode/")
+		log.LogAttrs(ctx, slog.LevelInfo, "https://github.com/neuraaak/tucana/blob/HEAD/docs/self-hosting.md")
 	}
 
 	if v.UseACME {

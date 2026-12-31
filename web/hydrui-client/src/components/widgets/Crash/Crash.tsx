@@ -1,6 +1,8 @@
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import React from "react";
 
+import { NEW_ISSUE_URL } from "@/constants/links";
+
 import "./index.css";
 
 interface CrashProps {
@@ -17,8 +19,7 @@ const Crash: React.FC<CrashProps> = ({
   componentName = "Component",
 }) => {
   const newIssueURL =
-    "https://github.com/hydrui/hydrui/issues/new" +
-    `?title=Crash+in+${encodeURIComponent(componentName)}` +
+    `${NEW_ISSUE_URL}?title=Crash+in+${encodeURIComponent(componentName)}` +
     `&body=Component+error:+${encodeURIComponent(String(error))}`;
   return (
     <div className="crash-container">
@@ -41,7 +42,7 @@ const Crash: React.FC<CrashProps> = ({
         </p>
 
         <p className="crash-message">
-          If Hydrui has become inaccessible, you may need to clear your local
+          If Tucana has become inaccessible, you may need to clear your local
           storage to continue. Sorry.
         </p>
 

@@ -1,45 +1,109 @@
 name: 03 · Publish
 
-# Builds a tagged version: binaries on its GitHub release, image on GHCR.
-# Called by 02-tag-sync.yml. Run it by hand to retry a failed publication.
+# Builds a version: binaries on its GitHub release, image on GHCR.
+# Dispatched by 02-tag-sync.yml, or by hand to retry a failed publication.
+# create: verify the tag and commit, validate, build, publish.
+# preview (default): validate and build only, nothing is published.
 
 on:
-  workflow_call:
-    inputs:
-      tag_name:
-        required: true
-        type: string
   workflow_dispatch:
     inputs:
-      tag_name:
-        description: Existing tag to publish (vX.Y.Z)
+      tag_action:
+        description: 'create = publish the binaries and the image | preview = build only'
         required: true
+        type: choice
+        default: preview
+        options:
+          - preview
+          - create
+      version:
+        description: 'Expected version (optional for manual runs)'
+        required: false
+        type: string
+      expected_sha:
+        description: 'Expected commit from 02 (optional for manual runs)'
+        required: false
         type: string
 
 permissions: {}
 
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false # never interrupt an in-flight release
+
 jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify the dispatched commit
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          if [ -n "$EXPECTED_SHA" ] && [ "$(git rev-parse HEAD)" != "$EXPECTED_SHA" ]; then
+            echo "::error::The dispatched ref moved since 02 validated it; rerun 02 on the new commit."
+            exit 1
+          fi
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          FILE_VERSION=$(jq -r '.version // empty' package.json)
+          if [ -z "$FILE_VERSION" ] || [ "${INPUT_VERSION:-$FILE_VERSION}" != "$FILE_VERSION" ]; then
+            echo "::error::Version mismatch: input '$INPUT_VERSION' vs package.json '$FILE_VERSION'"
+            exit 1
+          fi
+          echo "version=$FILE_VERSION" >> "$GITHUB_OUTPUT"
+
+      # A release is built from the very commit its tag names, never from a
+      # branch that may have moved on.
+      - name: Verify the run is on the version tag
+        if: inputs.tag_action == 'create'
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+          BUILD_REF: ${{ github.ref }}
+        run: |
+          if [ "$BUILD_REF" != "refs/tags/$TAG" ]; then
+            echo "::error::Release mode must be dispatched from the version tag $TAG."
+            exit 1
+          fi
+
+      - uses: ./.github/actions/setup
+      # Every dispatch goes through the gate, manual recovery included: an input
+      # cannot claim that the CI already passed.
+      - parallel:
+          - name: JavaScript · lint and format (Biome)
+            run: pnpm check
+          - name: JavaScript · types (TypeScript)
+            run: pnpm type-check
+          - name: JavaScript · tests (Vitest)
+            run: pnpm test
+          - name: Go · tests (go test)
+            run: pnpm go:test
+
   binaries:
     name: Binaries
+    needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write # upload release assets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.tag_name }}
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: stable # go.mod only sets the minimum
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Build the web client
-        run: VITE_HYDRUI_VERSION=$(cat VERSION) pnpm generate:pack
+        env:
+          VITE_HYDRUI_VERSION: ${{ needs.validate.outputs.version }}
+        run: pnpm generate:pack
       - name: Build the server for every platform
         run: |
           mkdir -p bin && cp LICENSE bin/
@@ -48,19 +112,28 @@ jobs:
             if [ "$GOOS" = "windows" ]; then EXT=".exe"; FLAGS="-ldflags=-H=windowsgui"; fi
             if [ "$GOOS" = "darwin" ]; then OS="macos"; fi
             for GOARCH in arm64 amd64; do
-              NAME="hydrui-${OS}-${GOARCH}${EXT}"
+              NAME="tucana-${OS}-${GOARCH}${EXT}"
               CGO_ENABLED=0 GOOS=$GOOS GOARCH=$GOARCH go build $FLAGS -o "bin/$NAME" ./cmd/hydrui-server
               (cd bin && zip "$NAME.zip" "$NAME" LICENSE)
             done
           done
+      - name: Keep the preview binaries
+        if: inputs.tag_action == 'preview'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binaries
+          path: bin/*.zip
+          retention-days: 7
       - name: Upload to the release
+        if: inputs.tag_action == 'create'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ inputs.tag_name }}
+          TAG_NAME: v${{ needs.validate.outputs.version }}
         run: gh release upload "$TAG_NAME" bin/*.zip --clobber
 
   image:
     name: Container image
+    needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -68,9 +141,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.tag_name }}
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: inputs.tag_action == 'create'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -81,7 +153,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=semver,pattern={{version}},value=${{ inputs.tag_name }}
+            type=raw,value=${{ needs.validate.outputs.version }}
             type=raw,value=latest
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -91,4 +163,4 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           provenance: mode=max
           sbom: true
-          push: true
+          push: ${{ inputs.tag_action == 'create' }}

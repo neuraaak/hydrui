@@ -50,7 +50,7 @@ func startUI(ctx context.Context) bool {
 
 	defer func() {
 		if r := recover(); r != nil {
-			walk.MsgBox(nil, tr("Panic!"), fmt.Sprintf(tr("Woah! A panic has occurred. Hydrui Server will now close. Panic message: %s"), r), walk.MsgBoxIconError)
+			walk.MsgBox(nil, tr("Panic!"), fmt.Sprintf(tr("Woah! A panic has occurred. Tucana Server will now close. Panic message: %s"), r), walk.MsgBoxIconError)
 			panic(r)
 		}
 	}()
@@ -307,7 +307,7 @@ func runMainWindow(ctx context.Context) {
 
 	w := MainWindow{
 		AssignTo: &mainWin,
-		Title:    tr("Hydrui Server"),
+		Title:    tr("Tucana Server"),
 		Size:     Size{Width: 500, Height: 500},
 		Layout:   VBox{},
 		Children: []Widget{
@@ -331,7 +331,6 @@ func runMainWindow(ctx context.Context) {
 									checkboxField(tr("Use Server Mode"), &newOpts.ServerMode),
 									textField(tr("Hydrus URL"), &newOpts.HydrusURL),
 									textField(tr("Hydrus API key"), &newOpts.HydrusAPIKey),
-									checkboxField(tr("Allow Bug Reports"), &newOpts.AllowBugReport),
 									fileField(tr("Htpasswd File"), tr("Apache httpd-style .htpasswd Files (*.htpasswd,*.txt)|*.htpasswd;*.txt|All Files (*.*)|*.*"), &newOpts.HtpasswdFile),
 								},
 							},

@@ -29,7 +29,7 @@ const NoAuthScreen: React.FC = () => {
           setAuthenticated(true);
         } else {
           setError(
-            "Hydrus API key is invalid. Check Hydrui server configuration.",
+            "Hydrus API key is invalid. Check Tucana server configuration.",
           );
         }
       } catch (err) {

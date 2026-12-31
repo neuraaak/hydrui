@@ -1,12 +1,12 @@
 # Deployment mode; one of "client-only", "server-bundled", or "server-external".
-# - client-only: Runs Hydrui in client-only mode.
-# - server-bundled: Runs Hydrui in server mode with a bundled hydrus client instance.
-# - server-external: Runs Hydrui in server mode connecting to an external hydrus instance.
+# - client-only: Runs Tucana in client-only mode.
+# - server-bundled: Runs Tucana in server mode with a bundled hydrus client instance.
+# - server-external: Runs Tucana in server mode connecting to an external hydrus instance.
 mode: "client-only"
 
 hydrui:
   image:
-    repository: ghcr.io/neuraaak/hydrui
+    repository: ghcr.io/neuraaak/tucana
     pullPolicy: IfNotPresent
     tag: latest
 
@@ -75,7 +75,7 @@ hydrui:
   extraVolumes: []
 
 serverMode:
-  # Configures Hydrui login when using server mode
+  # Configures Tucana login when using server mode
   auth:
     enabled: true
     htpasswd:

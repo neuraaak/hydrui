@@ -21,6 +21,7 @@
     virtualisation.docker.enable = true;
     virtualisation.diskSize = 8 * 1024;
     virtualisation.memorySize = 4 * 1024;
+    virtualisation.cores = 4;
   };
   testScript = ''
     machine.wait_for_unit("k3s")
@@ -29,7 +30,7 @@
       machine.succeed("mkdir -p /var/lib/rancher/k3s/agent/images/")
       machine.succeed("docker build -t ghcr.io/neuraaak/tucana:latest ${../..}")
       machine.succeed("docker save -o /var/lib/rancher/k3s/agent/images/hydrui.tar ghcr.io/neuraaak/tucana:latest")
-      machine.wait_until_succeeds("k3s ctr images list | grep hydrui")
+      machine.wait_until_succeeds("k3s ctr images list | grep neuraaak/tucana")
 
     with subtest("Client-only mode deployment"):
       machine.succeed("kubectl create namespace client-mode")

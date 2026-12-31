@@ -9,6 +9,7 @@
     environment.systemPackages = [ docker-compose ];
     virtualisation.diskSize = 5 * 1024;
     virtualisation.memorySize = 4 * 1024;
+    virtualisation.cores = 4;
   };
   testScript = ''
     machine.wait_for_unit("multi-user.target")

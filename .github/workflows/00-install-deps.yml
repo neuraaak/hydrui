@@ -1,0 +1,28 @@
+name: 00 · Install Deps
+
+# Reusable workflow: primes the pnpm store cache (keyed on pnpm-lock.yaml) so
+# every caller gets a fast cache-hit install instead of a full network download.
+# Called by 01-ci.yml; its installing jobs then restore the warm store.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  install:
+    name: Install & cache deps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # No `version:` input: the action reads `packageManager` from package.json.
+      # Passing both makes the action fail on the mismatch.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm # keys on pnpm-lock.yaml hash — shared across all workflows in this repo
+      - run: pnpm install --frozen-lockfile

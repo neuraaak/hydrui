@@ -15,7 +15,7 @@ import (
 // HashType represents the type of hash used in the htpasswd file.
 type HashType int
 
-//go:generate go run golang.org/x/tools/cmd/stringer@v0.31.0 -type=HashType
+//go:generate go run golang.org/x/tools/cmd/stringer@v0.54.0 -type=HashType
 const (
 	// HashTypeUnknown is the zero value for HashType.
 	HashTypeUnknown HashType = iota

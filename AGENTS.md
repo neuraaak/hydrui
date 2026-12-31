@@ -33,4 +33,4 @@ The Go checks need `internal/webdata/client.pack`: run `pnpm generate:pack` once
 
 ## CI and releases
 
-`.github/workflows/README.md` documents the numbered workflow chain. Follow that structure when changing workflows.
+`.github/workflows/README.md` documents the numbered workflow chain: `00-install-deps` primes the pnpm cache, `01-ci` is the quality gate, `02-tag-sync` gates version tags on CI, `03-publish` releases them, and `07-weekly-audit` audits the dependencies every Monday. Follow that structure when changing workflows.

@@ -147,3 +147,29 @@ jobs:
       # Generated Go files must match their sources.
       - run: pnpm generate:go
       - run: git diff --exit-code
+
+  # Single check to require in the branch rules: it gathers every blocking job,
+  # so the matrix can change without touching the GitHub settings. `always()` is
+  # needed: a skipped required check would count as passed.
+  result:
+    name: CI result
+    if: always()
+    needs: [quality, type-check, security, test, go, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require all blocking checks to succeed
+        env:
+          CHECK_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          results = json.loads(os.environ["CHECK_RESULTS"])
+          failed = [name for name, check in results.items() if check["result"] != "success"]
+          if failed:
+              raise SystemExit("Blocking checks did not succeed: " + ", ".join(failed))
+          print("All blocking checks passed")
+          PY

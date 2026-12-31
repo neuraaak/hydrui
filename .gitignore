@@ -6,3 +6,17 @@ result*
 /.secret
 /.htpasswd
 /.apikey
+
+# Fork tooling
+/coverage/
+web/*/coverage/
+.env
+.env.*.local
+*.tsbuildinfo
+.vscode/
+.idea/
+.claude/
+.remember/
+.superpowers/
+.DS_Store
+Thumbs.db

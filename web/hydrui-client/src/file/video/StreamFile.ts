@@ -100,7 +100,7 @@ export class StreamFile {
         undefined,
         length,
         (dataview, offset_1) =>
-          dataview.buffer.slice(offset_1, offset_1 + length),
+          (dataview.buffer as ArrayBuffer).slice(offset_1, offset_1 + length),
       );
     } finally {
       this.waiting = false;

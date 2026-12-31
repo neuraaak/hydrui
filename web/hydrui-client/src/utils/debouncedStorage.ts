@@ -1,7 +1,7 @@
 import { StateStorage } from "zustand/middleware";
 
 export const createDebouncedStorage = (storage: StateStorage): StateStorage => {
-  let timeout: NodeJS.Timeout | null = null;
+  let timeout: ReturnType<typeof setTimeout> | null = null;
   const pendingSetItem: Map<string, string> = new Map();
 
   // Save pending items before page unload

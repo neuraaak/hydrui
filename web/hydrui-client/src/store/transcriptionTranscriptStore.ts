@@ -11,10 +11,7 @@ import type {
 } from "@/llm";
 
 export type TranscriptionTranscriptStatus =
-  | "running"
-  | "completed"
-  | "cancelled"
-  | "failed";
+  "running" | "completed" | "cancelled" | "failed";
 
 export interface TranscriptionTranscriptRequest {
   fileId: number;

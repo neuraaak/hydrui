@@ -6,9 +6,8 @@
   "description": "Utilities for Hydrui development",
   "main": "index.js",
   "scripts": {
-    "build": "echo \"Nothing to build\"",
-    "pack": "tsx scripts/pack.ts",
-    "test": "echo \"Nothing to test\""
+    "pack:client": "tsx scripts/pack.ts",
+    "type-check": "tsc --noEmit"
   },
   "license": "ISC"
 }

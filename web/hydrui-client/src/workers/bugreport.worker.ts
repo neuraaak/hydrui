@@ -50,8 +50,7 @@ type ReportBrokenImageResponse = {
 };
 
 export type WorkerResponse =
-  | ReportBrokenImageProgressResponse
-  | ReportBrokenImageResponse;
+  ReportBrokenImageProgressResponse | ReportBrokenImageResponse;
 
 function postMessage(response: WorkerResponse) {
   self.postMessage(response);

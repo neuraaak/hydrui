@@ -32,7 +32,7 @@ export default defineConfig({
         name: "Hydrui",
         short_name: "Hydrui",
         description: "A web client for Hydrus",
-        theme_color: "#1e293b",
+        theme_color: "#0e1218",
         icons: [
           {
             src: "icon-192x192.png",
@@ -76,7 +76,7 @@ export default defineConfig({
       globals: true,
       environment: "jsdom",
       setupFiles: ["./src/setupTests.ts"],
-      include: ["./src/**/*test.ts"],
+      include: ["./src/**/*test.{ts,tsx}"],
     },
   }),
 });

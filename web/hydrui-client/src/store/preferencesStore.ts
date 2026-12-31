@@ -7,7 +7,7 @@ import { SEARCH_PAGE_KEY } from "./pageUtils";
 import { jsonStorage } from "./storage";
 
 // Default tag namespace colors
-const DEFAULT_TAG_COLORS: Record<string, string> = {
+export const DEFAULT_TAG_COLORS: Record<string, string> = {
   character: "#00aa00",
   creator: "#aa0000",
   meta: "#000000",
@@ -18,7 +18,7 @@ const DEFAULT_TAG_COLORS: Record<string, string> = {
 };
 
 export const DEFAULT_NAMESPACED_COLOR = "#72a0c1";
-const DEFAULT_UNNAMESPACED_COLOR = "#006ffa";
+export const DEFAULT_UNNAMESPACED_COLOR = "#006ffa";
 
 const DEFAULT_AUTOPREVIEW_FILE_TYPES: HydrusFileType[] = [
   HydrusFileType.IMAGE_PNG,
@@ -34,7 +34,17 @@ const DEFAULT_AUTOPREVIEW_FILE_TYPES: HydrusFileType[] = [
 
 const DEFAULT_THUMBNAIL_SIZE = 100;
 
-interface TagColorPreferences {
+export type Theme = "midnight" | "black" | "light";
+export type Density = "compact" | "normal" | "comfortable";
+export type Corners = "subtle" | "medium" | "round";
+
+export interface AppearancePreferences {
+  theme: Theme;
+  density: Density;
+  corners: Corners;
+}
+
+export interface TagColorPreferences {
   namespaceColors: Record<string, string>;
   defaultNamespacedColor: string;
   defaultUnnamespacedColor: string;
@@ -44,6 +54,7 @@ export type StartupTabMode = "last" | "specific";
 export type StartupSearchMode = "last" | "specific";
 
 interface PreferencesState {
+  appearance: AppearancePreferences;
   tagColors: TagColorPreferences;
   autopreviewFileTypes: Set<HydrusFileType>;
   fileTypeViewerOverride: Map<HydrusFileType, string>;
@@ -61,6 +72,7 @@ interface PreferencesState {
   startupSearchTags: string[];
   searchOnStartup: boolean;
   actions: {
+    setAppearance: (appearance: Partial<AppearancePreferences>) => void;
     setNamespaceColor: (namespace: string, color: string) => void;
     clearNamespaceColor: (namespace: string) => void;
     setDefaultNamespacedColor: (color: string) => void;
@@ -109,6 +121,9 @@ export const usePreferencesActions = () =>
 export const usePreferencesStore = create<PreferencesState>()(
   persist(
     (set) => ({
+      // Theme, density and corners of the interface
+      appearance: { theme: "midnight", density: "compact", corners: "subtle" },
+
       // Tag color preferences with defaults
       tagColors: {
         namespaceColors: { ...DEFAULT_TAG_COLORS },
@@ -150,6 +165,12 @@ export const usePreferencesStore = create<PreferencesState>()(
       fileTypeRendererOverride: new Map(),
 
       actions: {
+        setAppearance: (appearance: Partial<AppearancePreferences>) => {
+          set((state) => ({
+            appearance: { ...state.appearance, ...appearance },
+          }));
+        },
+
         setNamespaceColor: (namespace: string, color: string) => {
           if (!color.match(/^#[0-9a-f]{6}$/i)) {
             console.error("Invalid color format. Must be a 6-digit hex code.");
@@ -400,6 +421,7 @@ export const usePreferencesStore = create<PreferencesState>()(
       storage: jsonStorage,
       version: 1,
       partialize: (state) => ({
+        appearance: state.appearance,
         tagColors: state.tagColors,
         autopreviewFileTypes: state.autopreviewFileTypes,
         thumbnailSize: state.thumbnailSize,

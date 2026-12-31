@@ -5,7 +5,11 @@ import { registerSW } from "virtual:pwa-register";
 import { App } from "./App";
 import "./index.css";
 import { useToastStore } from "./store/toastStore";
+import "./theme.css";
+import { initializeAppearance } from "./utils/appearance";
 import { isServerMode } from "./utils/modes";
+
+initializeAppearance();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -17,7 +21,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 // with server mode the server has to be accessible for anything to work.
 if (!isServerMode) {
   const intervalMS = 60 * 60 * 1000;
-  let updateToastId: string | undefined = undefined;
+  let updateToastId: string | undefined;
 
   const updateSW = registerSW({
     onRegistered(r) {

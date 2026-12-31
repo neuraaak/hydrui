@@ -1,14 +1,16 @@
-# Hydrui (Neuraaak fork)
+# Tucana
 
 A web interface for [the hydrus network](https://hydrusnetwork.github.io/hydrus/), a powerful media organizer.
 
-> This is a personal fork of **[hydrui/hydrui](https://github.com/hydrui/hydrui)**, created by [jchv](https://github.com/jchv) and the Hydrui contributors. They wrote the application. This fork only adapts the tooling and a few features to my own needs, and is not affiliated with or endorsed by the original project.
+> Tucana is based on **[Hydrui](https://github.com/hydrui/hydrui)**, created by [jchv](https://github.com/jchv) and the Hydrui contributors. They wrote most of the application. Tucana adapts its interface, tooling and features to my own needs, and is not affiliated with or endorsed by the original project.
 >
-> Looking for Hydrui itself? Use the [original repository](https://github.com/hydrui/hydrui) and [hydrui.dev](https://hydrui.dev).
+> Tucana, the toucan, is a constellation next to Hydrus in the southern sky.
 
 ## Documentation
 
-The [Hydrui documentation site](https://hydrui.dev/en/docs/) covers usage. It describes the original project, so it can differ from this fork.
+- [Getting started](docs/getting-started.md): connect Tucana to hydrus.
+- [Self-hosting](docs/self-hosting.md): binaries, container image and options.
+- [All pages](docs/README.md), including the architecture and troubleshooting.
 
 ## Stack
 
@@ -16,7 +18,6 @@ The [Hydrui documentation site](https://hydrui.dev/en/docs/) covers usage. It de
 | --------- | --------------------------------------------------- |
 | Client    | React 19, TypeScript 7, Vite 7, Zustand             |
 | Server    | Go, one binary that embeds the client               |
-| Docs site | Eleventy                                            |
 | Quality   | Biome (lint + format), TypeScript, Vitest, golangci |
 
 ## Setup
@@ -24,8 +25,8 @@ The [Hydrui documentation site](https://hydrui.dev/en/docs/) covers usage. It de
 Requires Node.js (version in `.nvmrc`), pnpm (version in `package.json`) and Go 1.25 or later.
 
 ```bash
-git clone https://github.com/neuraaak/hydrui.git
-cd hydrui
+git clone https://github.com/neuraaak/tucana.git
+cd tucana
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -37,10 +38,10 @@ The client opens on `http://localhost:3000` and connects to the hydrus client AP
 | Command             | Effect                                                          |
 | ------------------- | --------------------------------------------------------------- |
 | `pnpm dev`          | client development server                                       |
-| `pnpm dev:site`     | documentation site development server                           |
+| `pnpm dev:site`     | website of the original project, development server             |
 | `pnpm build`        | static client, in `dist/`                                       |
 | `pnpm build:server` | `hydrui-server` binary with the client embedded                 |
-| `pnpm build:site`   | documentation site with the client under `/client/`, in `dist/` |
+| `pnpm build:site`   | that website, with the client under `/client/`, in `dist/`      |
 | `pnpm generate`     | generated Go files, license pages and embedded client           |
 | `pnpm check`        | Biome lint + format, read only                                  |
 | `pnpm check:fix`    | applies the safe fixes                                          |
@@ -58,17 +59,23 @@ The Go commands need `internal/webdata/client.pack`, which `pnpm generate:pack` 
 
 ## Getting changes from the original project
 
+This repository is no longer a GitHub fork, but its updates can still be merged by hand:
+
 ```bash
 git remote add upstream https://github.com/hydrui/hydrui.git   # once
 git fetch --no-tags upstream
 git merge upstream/master
 ```
 
-The code keeps the original formatting (2 spaces, double quotes) so that these merges stay small. If `package-lock.json` conflicts, keep it deleted, carry the dependency changes over to the `package.json` files and run `pnpm install`.
+The code keeps the original formatting (2 spaces, double quotes), folder names and Go module path so that these merges stay small. If `package-lock.json` or `VERSION` conflicts, keep it deleted. Carry the dependency changes over to the `package.json` files, then run `pnpm install`.
 
 ## Releases
 
-Write the new version in `VERSION`, as `<original version>-neuraaak.<n>`. Merging it to `master` tags and publishes it: see [`.github/workflows/README.md`](.github/workflows/README.md).
+Write the new version in `package.json`, as `X.Y.Z`. Merging it to `main` tags and publishes it: see [`.github/workflows/README.md`](.github/workflows/README.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) to report a vulnerability. Open work is listed in [TODO.md](TODO.md).
 
 ## License
 

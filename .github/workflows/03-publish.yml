@@ -77,22 +77,18 @@ jobs:
             exit 1
           fi
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: stable # go.mod only sets the minimum
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       # Every dispatch goes through the gate, manual recovery included: an input
       # cannot claim that the CI already passed.
-      - run: pnpm check
-      - run: pnpm type-check
-      - run: pnpm test
-      - run: touch internal/webdata/client.pack # the build jobs make the real one
-      - run: go test ./...
+      - parallel:
+          - name: JavaScript · lint and format (Biome)
+            run: pnpm check
+          - name: JavaScript · types (TypeScript)
+            run: pnpm type-check
+          - name: JavaScript · tests (Vitest)
+            run: pnpm test
+          - name: Go · tests (go test)
+            run: pnpm go:test
 
   binaries:
     name: Binaries
@@ -103,15 +99,7 @@ jobs:
       contents: write # upload release assets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: stable # go.mod only sets the minimum
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Build the web client
         env:
           VITE_HYDRUI_VERSION: ${{ needs.validate.outputs.version }}

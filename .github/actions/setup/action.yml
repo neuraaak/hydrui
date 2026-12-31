@@ -1,0 +1,32 @@
+name: Set up JavaScript and Go
+description: Install both toolchains and the locked JavaScript dependencies.
+
+# Every job of 01-ci checks its aspect in both languages, so they all start with
+# these steps. Dependabot reads this folder too (see dependabot.yml).
+
+inputs:
+  node-version:
+    description: Node.js version. Without it, .nvmrc decides.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # No `version:` input: the action reads `packageManager` from package.json.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        node-version-file: ${{ inputs.node-version == '' && '.nvmrc' || '' }}
+        allow-alpha: true # only used while a major has no stable release
+        cache: pnpm
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: stable # go.mod only sets the minimum
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # The server embeds this file. The checks only need it to exist; the builds
+    # make the real one.
+    - run: touch internal/webdata/client.pack
+      shell: bash

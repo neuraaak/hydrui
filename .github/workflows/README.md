@@ -3,8 +3,8 @@
 Numbered workflows, one responsibility each, numbered by dependency order. The chain follows the shared `00`–`07` architecture; this repo uses `00`–`03` and `07`.
 
 ```text
-00-install-deps  ← primes the pnpm store cache (keyed on pnpm-lock.yaml)
-01-ci            ← lint, types, audit, licenses, web and Go tests, build
+00-install-deps  ← primes the pnpm and Go caches
+01-ci            ← lint + types + security in parallel → tests → build → CI result
 02-tag-sync      ← CI gate and deployment tests → immutable vX.Y.Z tag + GitHub release → dispatches 03
 03-publish       ← separate run: validates, then binaries and container image
 07-weekly-audit  ← dependency audit every Monday, outside the cascade
@@ -16,18 +16,19 @@ Only `02-tag-sync` (push to `main`), `01-ci` (pull requests), `07-weekly-audit` 
 
 ## `01-ci` jobs
 
-| Job                | Command                                             | Gates |
-| ------------------ | --------------------------------------------------- | ----- |
-| `quality`          | Node.js pins, `pnpm check`                          | yes   |
-| `type-check`       | `pnpm type-check`                                   | yes   |
-| `security`         | `pnpm deps:audit`, `pnpm lint:license`              | yes   |
-| `test`             | `pnpm test:ci`                                      | yes   |
-| `test-informative` | `pnpm test:ci` on the next Node.js major            | no    |
-| `go`               | golangci-lint (Linux only), `go test ./...`         | yes   |
-| `build`            | `pnpm build:server`, then checks generated Go files | yes   |
-| `result`           | every job above marked `yes`, as `CI result`        | yes   |
+Each job covers one aspect of both languages. Its `parallel:` group runs the JavaScript and the Go tools at the same time, each with its own log. They all start with the `.github/actions/setup` action, which installs both toolchains.
 
-The other jobs never wait for `security`, but it counts in `result`: a known high advisory turns `CI result` red and blocks the tag until it is fixed. `07-weekly-audit` runs the same scan every Monday, to report a new advisory even when the code does not change.
+| Job                | Check name                 | JavaScript                         | Go                                 | Gates |
+| ------------------ | -------------------------- | ---------------------------------- | ---------------------------------- | ----- |
+| `quality`          | `Lint & format`            | Node.js pins, Biome                | golangci-lint, gofmt               | yes   |
+| `type-check`       | `Type check`               | TypeScript                         | `go vet`, for Linux and Windows    | yes   |
+| `security`         | `Security scan & licences` | `pnpm audit`, license-checker      | govulncheck, go-licenses           | yes   |
+| `test`             | `Tests (Node …, …)`        | Vitest                             | `go test`, in the Node.js 26 cells | yes   |
+| `test-informative` | `Tests, not blocking (…)`  | Vitest on the next Node.js major   | —                                  | no    |
+| `build`            | `Build app`                | web client, embedded in the server | server, checks generated Go files  | yes   |
+| `result`           | `CI result`                | every job above marked `yes`       | every job above marked `yes`       | yes   |
+
+`quality` and `type-check` block the tests, and the tests block the build. No job waits for `security`, but it counts in `result`: a known vulnerability turns `CI result` red and blocks the tag until it is fixed. `07-weekly-audit` runs the same scan every Monday, to report a new advisory even when the code does not change. `build` keeps the Linux binary for 7 days as an artifact.
 
 **CI result** is the only status check to require in the branch rules of `main`. It fails if a blocking job fails, is cancelled or is skipped. The deployment files are tested by `02`, before a release.
 

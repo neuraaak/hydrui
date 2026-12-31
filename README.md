@@ -16,11 +16,11 @@ A web interface for [the hydrus network](https://hydrusnetwork.github.io/hydrus/
 
 ## Stack
 
-| Area      | Technology                                          |
-| --------- | --------------------------------------------------- |
-| Client    | React 19, TypeScript 7, Vite 7, Zustand             |
-| Server    | Go, one binary that embeds the client               |
-| Quality   | Biome (lint + format), TypeScript, Vitest, golangci |
+| Area    | Technology                                          |
+| ------- | --------------------------------------------------- |
+| Client  | React 19, TypeScript 7, Vite 7, Zustand             |
+| Server  | Go, one binary that embeds the client               |
+| Quality | Biome (lint + format), TypeScript, Vitest, golangci |
 
 ## Setup
 
@@ -37,25 +37,28 @@ The client opens on `http://localhost:3000` and connects to the hydrus client AP
 
 ## Commands
 
-| Command             | Effect                                                          |
-| ------------------- | --------------------------------------------------------------- |
-| `pnpm dev`          | client development server                                       |
-| `pnpm dev:site`     | website of the original project, development server             |
-| `pnpm build`        | static client, in `dist/`                                       |
-| `pnpm build:server` | `hydrui-server` binary with the client embedded                 |
-| `pnpm build:site`   | that website, with the client under `/client/`, in `dist/`      |
-| `pnpm generate`     | generated Go files, license pages and embedded client           |
-| `pnpm check`        | Biome lint + format, read only                                  |
-| `pnpm check:fix`    | applies the safe fixes                                          |
-| `pnpm type-check`   | TypeScript, in every package                                    |
-| `pnpm test`         | Vitest unit tests                                               |
-| `pnpm test:ci`      | the same, with coverage                                         |
-| `pnpm go:lint`      | golangci-lint                                                   |
-| `pnpm go:test`      | Go tests                                                        |
-| `pnpm lint:license` | checks that dependency licenses are allowed                     |
-| `pnpm deps:check`   | outdated dependencies                                           |
-| `pnpm deps:update`  | interactive update                                              |
-| `pnpm deps:audit`   | known vulnerabilities in runtime dependencies                   |
+| Command                | Effect                                                     |
+| ---------------------- | ---------------------------------------------------------- |
+| `pnpm dev`             | client development server                                  |
+| `pnpm dev:site`        | website of the original project, development server        |
+| `pnpm build`           | static client, in `dist/`                                  |
+| `pnpm build:server`    | `hydrui-server` binary with the client embedded            |
+| `pnpm build:site`      | that website, with the client under `/client/`, in `dist/` |
+| `pnpm generate`        | generated Go files, license pages and embedded client      |
+| `pnpm check`           | Biome lint + format, read only                             |
+| `pnpm check:fix`       | applies the safe fixes                                     |
+| `pnpm type-check`      | TypeScript, in every package                               |
+| `pnpm test`            | Vitest unit tests                                          |
+| `pnpm test:ci`         | the same, with coverage                                    |
+| `pnpm go:lint`         | golangci-lint                                              |
+| `pnpm go:format:check` | gofmt, without changing the files                          |
+| `pnpm go:test`         | Go tests                                                   |
+| `pnpm lint:license`    | checks that dependency licenses are allowed                |
+| `pnpm deps:check`      | outdated dependencies                                      |
+| `pnpm deps:update`     | interactive update                                         |
+| `pnpm deps:audit`      | known vulnerabilities in runtime dependencies              |
+| `pnpm go:audit`        | known vulnerabilities in the Go code that is used          |
+| `pnpm go:license`      | licenses of the Go dependencies                            |
 
 The Go commands need `internal/webdata/client.pack`, which `pnpm generate:pack` creates.
 

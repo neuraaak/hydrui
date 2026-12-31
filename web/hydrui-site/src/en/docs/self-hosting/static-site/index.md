@@ -17,7 +17,7 @@ Some static site hosting providers are supported directly, but any static site h
 Build the Hydrui Client:
 
 ```
-npm run build
+pnpm build
 ```
 
 The static files will be saved into the `dist` folder. You can upload these to your static file server.

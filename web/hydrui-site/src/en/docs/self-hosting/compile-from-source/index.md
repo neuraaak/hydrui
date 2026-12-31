@@ -7,13 +7,14 @@ To compile from source, you need to install the following software:
 - [Git](https://git-scm.com)
 - [Go](https://go.dev)
 - [Node](https://nodejs.org)
+- [pnpm](https://pnpm.io)
 
 ## Acquire source code
 
 To acquire source code, clone it using Git. Open a terminal window and use the `git` command.
 
 ```console
-$ git clone https://github.com/hydrui/hydrui.git
+$ git clone https://github.com/neuraaak/hydrui.git
 ...
 $ cd hydrui
 ```
@@ -23,7 +24,7 @@ $ cd hydrui
 The Node.JS dependencies will be needed for compiling the frontend portion of the application.
 
 ```console
-$ npm i
+$ pnpm install
 ...
 $
 ```
@@ -33,7 +34,7 @@ $
 You can now build the frontend portion of Hydrui.
 
 ```console
-$ npm run generate:pack
+$ pnpm generate:pack
 ```
 
 After a couple minutes, this should finish. Asset compression may take longer depending on your CPU.

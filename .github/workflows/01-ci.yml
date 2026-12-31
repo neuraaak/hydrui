@@ -101,6 +101,10 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025]
         node: ['24', '26']
+    # `engines.node` stays on the version that builds the releases, so the other
+    # majors need the engine check off, for the install and for every script.
+    env: &test-env
+      pnpm_config_engine_strict: 'false'
     steps: &test-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -109,9 +113,7 @@ jobs:
           node-version: ${{ matrix.node }}
           allow-alpha: true # only used while a major has no stable release
           cache: pnpm
-      # `engines.node` stays on the version that builds the releases, so the
-      # other majors of the matrix need the engine check off.
-      - run: pnpm install --frozen-lockfile --config.engine-strict=false
+      - run: pnpm install --frozen-lockfile
       # Coverage goes to the log, with no threshold yet.
       - run: pnpm test:ci
 
@@ -131,6 +133,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04]
         node: ['27']
+    env: *test-env
     steps: *test-steps
 
   go:

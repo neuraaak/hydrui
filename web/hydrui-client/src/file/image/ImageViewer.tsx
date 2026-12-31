@@ -581,18 +581,12 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
     }
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    e.preventDefault();
-
+  // Change the file if the swipe that just ended was long or fast enough
+  const finishSwipe = () => {
     if (isTransitioning) {
-      if (transitionDirection === "right" && navigateLeft) {
-        navigateLeft();
-      } else if (transitionDirection === "left" && navigateRight) {
-        navigateRight();
-      }
+      (transitionDirection === "right" ? navigateLeft : navigateRight)?.();
       setIsTransitioning(false);
     } else if (touchInfo && !pinchInfo && scale <= 1) {
-      // A short but fast swipe also changes the file
       const dx = touchInfo.lastX - touchInfo.startX;
       const width = containerRef.current?.clientWidth ?? 0;
       if (isSwipe(dx, width, Date.now() - touchInfo.startTime)) {
@@ -600,30 +594,30 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
       }
     }
     setEdgeTranslationX(0);
+  };
 
-    const lastTouch = e.changedTouches[0];
-    if (touchInfo && !pinchInfo && lastTouch) {
-      const { startX, startY, startTime } = touchInfo;
-      const end = { x: lastTouch.clientX, y: lastTouch.clientY };
-      if (
-        isDoubleTap(
-          { x: startX, y: startY, time: startTime },
-          { ...end, time: Date.now() },
-        )
-      ) {
-        handleDoubleTap(end.x, end.y);
-      }
-    }
+  const checkDoubleTap = (touch: React.Touch) => {
+    if (!touchInfo || pinchInfo) return;
+    const { startX: x, startY: y, startTime: time } = touchInfo;
+    const end = { x: touch.clientX, y: touch.clientY, time: Date.now() };
+    if (isDoubleTap({ x, y, time }, end)) handleDoubleTap(end.x, end.y);
+  };
 
-    // If pinch or pan ended, keep current position and scale
-    if (e.touches.length === 0) {
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    e.preventDefault();
+    finishSwipe();
+    if (e.changedTouches[0]) checkDoubleTap(e.changedTouches[0]);
+
+    const remaining = e.touches[0];
+    if (!remaining) {
+      // If pinch or pan ended, keep current position and scale
       setTouchInfo(null);
       setPinchInfo(null);
       // Pinching out past the fit view comes back to it
       if (scale < 1) handleImageLoad();
-    } else if (e.touches.length === 1 && e.touches[0] && touchInfo) {
+    } else if (e.touches.length === 1 && touchInfo) {
       // Continue from the finger that is left, not from the pinch center
-      const { clientX, clientY } = e.touches[0];
+      const { clientX, clientY } = remaining;
       setTouchInfo({ ...touchInfo, lastX: clientX, lastY: clientY });
     }
   };

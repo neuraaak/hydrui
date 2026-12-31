@@ -104,7 +104,7 @@
 /* These viewers handle the touches, see useVideoGestures and ImageViewer. */
 .file-viewer-modal-viewer-container:has(
   video,
-  ogvjs,
+  .player-chrome,
   .image-viewer-container
 ) {
   touch-action: none;

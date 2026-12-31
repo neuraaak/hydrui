@@ -178,6 +178,29 @@ export function useVideoGestures(
       }
     };
 
+    const finishSwipe = (ended: Gesture, end: TouchPoint) => {
+      const dx = end.x - ended.start.x;
+      if (!isSwipe(dx, container.clientWidth, end.time - ended.start.time)) {
+        return;
+      }
+      const { navigateLeft, navigateRight } = optionsRef.current;
+      (dx > 0 ? navigateLeft : navigateRight)?.();
+    };
+
+    const finishDoubleTap = (player: HTMLVideoElement, event: TouchEvent) => {
+      const { onDoubleTap } = optionsRef.current;
+      const onPlayer =
+        event.target instanceof Node && player.contains(event.target);
+      if (!onDoubleTap || !onPlayer) return;
+      event.preventDefault();
+      // The first tap may have played or paused the video.
+      if (player.paused !== pausedBeforeFirstTap) {
+        if (pausedBeforeFirstTap) player.pause();
+        else resume(player);
+      }
+      onDoubleTap();
+    };
+
     const handleEnd = (event: TouchEvent) => {
       const touch = event.changedTouches[0];
       const ended = endGesture();
@@ -190,28 +213,11 @@ export function useVideoGestures(
       const doubleTap = isDoubleTap(ended.start, end);
 
       if (ended.mode === "pending") {
-        const { onDoubleTap } = optionsRef.current;
-        const onPlayer =
-          event.target instanceof Node && ended.player.contains(event.target);
-        if (!doubleTap || !onDoubleTap || !onPlayer) return;
-        event.preventDefault();
-        // The first tap may have played or paused the video.
-        if (ended.player.paused !== pausedBeforeFirstTap) {
-          if (pausedBeforeFirstTap) ended.player.pause();
-          else resume(ended.player);
-        }
-        onDoubleTap();
-        return;
-      }
-
-      // Without this, the browser would also send a click.
-      if (ended.mode !== "ignored" && event.cancelable) event.preventDefault();
-      if (ended.mode === "swipe") {
-        const dx = end.x - ended.start.x;
-        if (isSwipe(dx, container.clientWidth, end.time - ended.start.time)) {
-          const { navigateLeft, navigateRight } = optionsRef.current;
-          (dx > 0 ? navigateLeft : navigateRight)?.();
-        }
+        if (doubleTap) finishDoubleTap(ended.player, event);
+      } else if (ended.mode !== "ignored") {
+        // Without this, the browser would also send a click.
+        if (event.cancelable) event.preventDefault();
+        if (ended.mode === "swipe") finishSwipe(ended, end);
       }
     };
 

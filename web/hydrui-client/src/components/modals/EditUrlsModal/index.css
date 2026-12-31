@@ -22,7 +22,7 @@
 .edit-urls-modal-content {
   position: relative;
   background-color: var(--color-gray-800);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -113,7 +113,7 @@
   padding: 0.5rem;
   background-color: var(--color-gray-700);
   border: 1px solid var(--color-gray-600);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   color: var(--color-white);
   font-size: 0.875rem;
 }
@@ -126,9 +126,9 @@
 .edit-urls-modal-add-button {
   padding: 0.5rem 1rem;
   background-color: var(--color-blue-600);
-  color: var(--color-white);
+  color: var(--color-on-accent);
   font-size: 0.875rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
 }
@@ -171,7 +171,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
 }
 
 .edit-urls-modal-url-item:hover {
@@ -286,13 +286,13 @@
 .edit-urls-modal-change-item-add {
   background-color: rgba(6, 78, 59, 0.2);
   padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
 }
 
 .edit-urls-modal-change-item-remove {
   background-color: rgba(127, 29, 29, 0.2);
   padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
 }
 
 .edit-urls-modal-footer {

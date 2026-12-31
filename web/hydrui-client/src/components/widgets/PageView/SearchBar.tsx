@@ -431,6 +431,20 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           searchError ? "page-search-bar-input-error" : ""
         }`}
       >
+        {controls && (
+          <button
+            onClick={handleSearch}
+            disabled={searchStatus === "loading"}
+            className={`page-search-button ${
+              searchStatus === "loading" ? "page-search-button-loading" : ""
+            }`}
+            title="Search"
+            aria-label="Search"
+          >
+            <MagnifyingGlassIcon className="page-search-button-icon" />
+          </button>
+        )}
+
         {/* Render icon to signify error */}
         {searchError && (
           <ExclamationCircleIcon className="page-search-bar-error-icon" />
@@ -528,16 +542,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               >
                 <BoltIcon className="page-auto-search-button-icon" />
               </button>
-
-              <button
-                onClick={handleSearch}
-                disabled={searchStatus === "loading"}
-                className={`page-search-button ${
-                  searchStatus === "loading" ? "page-search-button-loading" : ""
-                }`}
-              >
-                <MagnifyingGlassIcon className="page-search-button-icon" />
-              </button>
             </>
           )}
         </div>
@@ -572,6 +576,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                         ? "-" + suggestion.value
                         : suggestion.value
                     }
+                    selected={index === selectedSuggestionIndex}
                   />
                   {suggestion.count && (
                     <span className="page-search-suggestion-count">

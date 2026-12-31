@@ -148,21 +148,12 @@ function Sidebar() {
         <TagList
           style={
             tagsHeight.previewHidden
-              ? { height: "calc(100% - 12px)" }
+              ? { height: "calc(100% - var(--gutter))" }
               : { height: tagsHeight.pixels || `${tagsHeight.percent}%` }
           }
         />
       )}
-      <div
-        className="sidebar-divider"
-        style={
-          tagsHeight.tagsHidden
-            ? { borderTop: "none" }
-            : tagsHeight.previewHidden
-              ? { borderBottom: "none" }
-              : undefined
-        }
-      >
+      <div className="sidebar-divider">
         <svg
           height="10"
           width="100%"

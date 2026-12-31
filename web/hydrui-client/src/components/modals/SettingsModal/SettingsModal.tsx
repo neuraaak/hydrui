@@ -33,16 +33,18 @@ import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
 import { useToastActions } from "@/store/toastStore";
 import { isServerMode } from "@/utils/modes";
+import * as resolveTagColor from "@/utils/tagColors";
 
 import AddTagModelModal from "../AddTagModelModal/AddTagModelModal";
 import SetViewerOverrideModal from "../SetViewerOverrideModal/SetViewerOverrideModal";
+import AppearanceSettings from "./AppearanceSettings";
 import "./index.css";
 
 interface SettingsModalProps {
   onClose: () => void;
 }
 
-type TabType = "general" | "pageview" | "fileview" | "models";
+type TabType = "general" | "appearance" | "pageview" | "fileview" | "models";
 
 function SettingsModal({ onClose }: SettingsModalProps) {
   const [activeTab, setActiveTab] = useState<TabType>("general");
@@ -101,6 +103,17 @@ function SettingsModal({ onClose }: SettingsModalProps) {
                   }`}
                 >
                   General
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("appearance")}
+                  className={`settings-modal-tab ${
+                    activeTab === "appearance"
+                      ? "settings-modal-tab-active"
+                      : "settings-modal-tab-inactive"
+                  }`}
+                >
+                  Appearance
                 </button>
                 <button
                   onClick={() => setActiveTab("pageview")}
@@ -166,6 +179,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
                   <TagColorsEditor editColor={setEditingColor} />
                 </>
               )}
+              {activeTab === "appearance" && <AppearanceSettings />}
               {activeTab === "pageview" && (
                 <>
                   <PageViewSettings />
@@ -791,13 +805,10 @@ const TagColorsEditor: React.FC<{
   editColor: (namespace: string | boolean | undefined) => void;
 }> = ({ editColor }) => {
   const {
-    tagColors: {
-      namespaceColors,
-      defaultNamespacedColor,
-      defaultUnnamespacedColor,
-    },
+    tagColors,
     actions: { setNamespaceColor, clearNamespaceColor, resetNamespaceColors },
   } = usePreferencesStore();
+  const { namespaceColors, defaultNamespacedColor } = tagColors;
   const namespaceInputRef = useRef<HTMLInputElement>(null);
 
   const handleInputKeyDown = useCallback(
@@ -830,7 +841,7 @@ const TagColorsEditor: React.FC<{
       <ul className="settings-modal-namespace-colors">
         <li className="settings-modal-namespace-colors-item">
           <ColorSwatch
-            color={defaultNamespacedColor}
+            color={resolveTagColor.defaultNamespacedColor(tagColors)}
             onClick={() => editColor(true)}
           />
           <div className="settings-modal-namespace-colors-namespace">
@@ -839,7 +850,7 @@ const TagColorsEditor: React.FC<{
         </li>
         <li className="settings-modal-namespace-colors-item">
           <ColorSwatch
-            color={defaultUnnamespacedColor}
+            color={resolveTagColor.defaultUnnamespacedColor(tagColors)}
             onClick={() => editColor(false)}
           />
           <div className="settings-modal-namespace-colors-namespace">
@@ -854,7 +865,7 @@ const TagColorsEditor: React.FC<{
               key={namespace}
             >
               <ColorSwatch
-                color={namespaceColors[namespace] ?? ""}
+                color={resolveTagColor.namespaceColor(namespace, tagColors)}
                 onClick={() => editColor(namespace)}
               />
               <div className="settings-modal-namespace-colors-namespace">

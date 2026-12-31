@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 
 import { usePreferencesStore } from "@/store/preferencesStore";
+import { defaultUnnamespacedColor, namespaceColor } from "@/utils/tagColors";
 
 interface TagLabelProps {
   tag: string;
@@ -8,28 +9,8 @@ interface TagLabelProps {
   className?: string;
 }
 
-// Helper function to adjust color for selected state
-const adjustColor = (hexColor: string): string => {
-  const r = parseInt(hexColor.slice(1, 3), 16);
-  const g = parseInt(hexColor.slice(3, 5), 16);
-  const b = parseInt(hexColor.slice(5, 7), 16);
-
-  let newR = r,
-    newG = g,
-    newB = b;
-  // The background is blue, so red text would be very unreadable.
-  // Make the text a lot darker.
-  if (newR > 128) {
-    newR = 128;
-    newG = Math.round(newG * 0.3);
-    newB = Math.round(newB * 0.3);
-  } else {
-    newR = Math.min(255, Math.round(r * 2));
-    newG = Math.min(255, Math.round(g * 2));
-    newB = Math.min(255, Math.round(b * 2));
-  }
-  return `#${newR.toString(16).padStart(2, "0")}${newG.toString(16).padStart(2, "0")}${newB.toString(16).padStart(2, "0")}`;
-};
+// A selected tag is on a solid accent background.
+const SELECTED_COLOR = "var(--color-on-accent)";
 
 const TagLabel: React.FC<TagLabelProps> = React.memo(function TagLabel({
   tag,
@@ -43,7 +24,7 @@ const TagLabel: React.FC<TagLabelProps> = React.memo(function TagLabel({
     if (!tag) {
       return {
         displayText: "",
-        color: tagColors.defaultUnnamespacedColor,
+        color: defaultUnnamespacedColor(tagColors),
       };
     }
 
@@ -52,10 +33,10 @@ const TagLabel: React.FC<TagLabelProps> = React.memo(function TagLabel({
 
     // If no colon, it's an unnamespaced tag
     if (colonIndex === -1) {
-      const baseColor = tagColors.defaultUnnamespacedColor;
+      const baseColor = defaultUnnamespacedColor(tagColors);
       return {
         displayText: tag,
-        color: selected ? adjustColor(baseColor) : baseColor,
+        color: selected ? SELECTED_COLOR : baseColor,
       };
     }
 
@@ -64,19 +45,18 @@ const TagLabel: React.FC<TagLabelProps> = React.memo(function TagLabel({
 
     // If empty namespace (tag starts with colon), remove the colon and treat as unnamespaced
     if (namespace === "") {
-      const baseColor = tagColors.defaultUnnamespacedColor;
+      const baseColor = defaultUnnamespacedColor(tagColors);
       return {
         displayText: tag.substring(1), // Remove the leading colon
-        color: selected ? adjustColor(baseColor) : baseColor,
+        color: selected ? SELECTED_COLOR : baseColor,
       };
     }
 
     // Otherwise, it's a namespaced tag
-    const baseColor =
-      tagColors.namespaceColors[namespace] || tagColors.defaultNamespacedColor;
+    const baseColor = namespaceColor(namespace, tagColors);
     return {
       displayText: tag,
-      color: selected ? adjustColor(baseColor) : baseColor,
+      color: selected ? SELECTED_COLOR : baseColor,
     };
   }, [tag, tagColors, selected]);
 

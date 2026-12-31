@@ -5,17 +5,19 @@
 
 .tag-input-field {
   width: 100%;
-  background-color: var(--color-gray-700);
+  background-color: var(--color-gray-900);
   border: 1px solid var(--color-gray-600);
   border-radius: var(--radius-sm);
-  padding: 0.5rem;
+  padding: 0 0.625rem;
   color: var(--color-white);
+  height: var(--control-height);
+  font-size: var(--text-sm);
 }
 
 .tag-input-field:focus {
   outline: none;
   border-color: var(--color-blue-500);
-  box-shadow: 0 0 0 2px var(--color-blue-500, rgba(59, 130, 246, 0.5));
+  box-shadow: none;
 }
 
 .tag-input-field::placeholder {
@@ -36,17 +38,19 @@
   background-color: var(--color-gray-700);
   border-radius: var(--radius-sm);
   z-index: 10;
+  box-shadow: var(--shadow-popup);
 }
 
 .tag-suggestion-item {
-  padding-left: 1rem;
-  padding-right: 1rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: var(--text-sm);
 }
 
 .tag-suggestion-item:hover {
@@ -55,9 +59,14 @@
 
 .tag-suggestion-item.selected {
   background-color: var(--color-blue-600);
+  color: var(--color-on-accent);
 }
 
 .tag-suggestion-count {
   color: var(--color-gray-400);
   font-size: var(--text-sm);
+}
+
+.tag-suggestion-item.selected .tag-suggestion-count {
+  color: inherit;
 }

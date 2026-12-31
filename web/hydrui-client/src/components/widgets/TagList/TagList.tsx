@@ -26,6 +26,13 @@ import { useSearchStore } from "@/store/searchStore";
 import { useServices } from "@/store/servicesStore";
 import { useToastActions } from "@/store/toastStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
+import { ROW_HEIGHT } from "@/utils/appearance";
+import {
+  countOffsetsBelow,
+  getNamespace,
+  getRowOffsets,
+  groupByNamespace,
+} from "@/utils/tagGroups";
 
 import TagInput from "../TagInput/TagInput";
 import "./index.css";
@@ -43,15 +50,8 @@ const SCROLL_SLACK = 200;
 // Number of files to process during tag counting before yielding.
 const COUNT_YIELD_INTERVAL = 1000;
 
-// Height of a tag list entry, in pixels.
-const TAG_LIST_ENTRY_HEIGHT = 24;
-
-// Margin of a tag list entry, in pixels.
-const TAG_LIST_ENTRY_MARGIN = 4;
-
-// Height of a tag list entry with margin.
-const TAG_LIST_ENTRY_FULL_HEIGHT =
-  TAG_LIST_ENTRY_HEIGHT + TAG_LIST_ENTRY_MARGIN;
+// Space between two groups of tags, in pixels.
+const TAG_GROUP_GAP = 6;
 
 async function getTagCounts(files: FileMetadata[], useDisplay: boolean) {
   const fileTagCounts = new Map<string, Set<number>>();
@@ -93,6 +93,16 @@ async function getTagSummary(
     .sort((a, b) => b.count - a.count);
 }
 
+function getScopeLabel(selectionCount: number): string {
+  if (selectionCount === 0) return "on this page";
+  return selectionCount === 1 ? "in 1 file" : `in ${selectionCount} files`;
+}
+
+function getEmptyMessage(isFiltered: boolean, isEmptySearch: boolean): string {
+  if (isFiltered) return "No tags match the filter";
+  return isEmptySearch ? "Enter tags to search" : "No tags found";
+}
+
 // TagList component to display tags of selected files or current view
 function TagList({ style }: { style?: CSSProperties | undefined }) {
   const { showContextMenu } = useContextMenu();
@@ -116,7 +126,10 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
     actions: { addSearchTag },
     searchTags,
   } = useSearchStore();
-  const { useVirtualViewport } = usePreferencesStore();
+  const {
+    useVirtualViewport,
+    appearance: { density },
+  } = usePreferencesStore();
   const selectedFiles = useMemo(() => {
     if (loadedFileCount) {
       // Dummy dependency. For performance reasons we re-use the same sparse
@@ -146,11 +159,29 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
     loadedFileCount,
   ]);
 
+  const selectionCount = activePageKey
+    ? (selectedFilesByPage[activePageKey]?.length ?? 0)
+    : 0;
+
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [quickEdit, setQuickEdit] = useState<boolean>(false);
   const useDisplayTags = !quickEdit;
 
-  const [tagSummary, setTagSummary] = useState<TagSummary[]>([]);
+  const [tagCounts, setTagCounts] = useState<TagSummary[]>([]);
+  const [tagFilter, setTagFilter] = useState("");
+
+  const tagSummary = useMemo(() => {
+    const filter = quickEdit ? "" : tagFilter.trim().toLowerCase();
+    return groupByNamespace(
+      filter
+        ? tagCounts.filter((tag) => tag.value.toLowerCase().includes(filter))
+        : tagCounts,
+    );
+  }, [tagCounts, tagFilter, quickEdit]);
+  const rowOffsets = useMemo(
+    () => getRowOffsets(tagSummary, ROW_HEIGHT[density], TAG_GROUP_GAP),
+    [tagSummary, density],
+  );
 
   const tagServices = useMemo(
     () =>
@@ -165,7 +196,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
     let stale = false;
     getTagSummary(selectedFiles, useDisplayTags).then((summary) => {
       if (stale) return;
-      setTagSummary(summary);
+      setTagCounts(summary);
     });
     return () => {
       stale = true;
@@ -176,8 +207,6 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
   const [renderView, setRenderView] = useState({
     firstIndex: 0,
     lastIndex: tagSummary.length,
-    topRows: 0,
-    bottomRows: 0,
   });
 
   let renderTags: typeof tagSummary;
@@ -187,49 +216,27 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
     renderTags = tagSummary;
   }
 
-  const handleRecalculateRenderView = useCallback(
-    (rows: number) => {
-      if (!useVirtualViewport) return;
-      if (!listRef.current) return;
-      const firstIndex = Math.min(
+  const handleRecalculateRenderView = useCallback(() => {
+    if (!useVirtualViewport) return;
+    if (!listRef.current) return;
+    const rows = rowOffsets.length - 1;
+    const viewTop = listRef.current.scrollTop - SCROLL_SLACK;
+    const viewBottom =
+      listRef.current.scrollTop +
+      listRef.current.parentElement!.clientHeight +
+      SCROLL_SLACK;
+    setRenderView({
+      firstIndex: Math.min(
         rows,
-        Math.max(
-          0,
-          Math.ceil(
-            (-SCROLL_SLACK +
-              listRef.current.scrollTop -
-              TAG_LIST_ENTRY_FULL_HEIGHT) /
-              TAG_LIST_ENTRY_FULL_HEIGHT,
-          ),
-        ),
-      );
-      const lastIndex = Math.min(
-        rows,
-        Math.max(
-          0,
-          Math.floor(
-            (SCROLL_SLACK +
-              listRef.current.scrollTop +
-              listRef.current.parentElement!.clientHeight) /
-              TAG_LIST_ENTRY_FULL_HEIGHT,
-          ),
-        ),
-      );
-      const topRows = firstIndex;
-      const bottomRows = rows - lastIndex;
-      setRenderView({
-        firstIndex,
-        lastIndex,
-        topRows,
-        bottomRows,
-      });
-    },
-    [useVirtualViewport],
-  );
+        Math.max(0, countOffsetsBelow(rowOffsets, viewTop) - 1),
+      ),
+      lastIndex: Math.min(rows, countOffsetsBelow(rowOffsets, viewBottom)),
+    });
+  }, [rowOffsets, useVirtualViewport]);
 
   useLayoutEffect(() => {
     const calculateRenderView = () => {
-      handleRecalculateRenderView(tagSummary.length);
+      handleRecalculateRenderView();
     };
     calculateRenderView();
     // ResizeObserver isn't supported in Servo yet, so let's have a fallback for now.
@@ -249,7 +256,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         window.removeEventListener("resize", calculateRenderView);
       }
     };
-  }, [tagSummary.length, handleRecalculateRenderView]);
+  }, [handleRecalculateRenderView]);
 
   const handleTagClick = useCallback(
     (tag: string, event: React.MouseEvent) => {
@@ -514,15 +521,20 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
   return (
     <div className="tag-list-container" style={style}>
       <div className="tag-list-header">
-        <h3 className="tag-list-title">Tags</h3>
-        <label>
-          <input
-            type="checkbox"
-            checked={quickEdit}
-            onChange={(e) => setQuickEdit(e.currentTarget.checked)}
-          />
-          Quick Edit
-        </label>
+        <h3 className="tag-list-title">
+          Tags{" "}
+          <span className="tag-list-scope">
+            {getScopeLabel(selectionCount)}
+          </span>
+        </h3>
+        <button
+          type="button"
+          className="tag-list-quick-edit"
+          aria-pressed={quickEdit}
+          onClick={() => setQuickEdit(!quickEdit)}
+        >
+          Quick edit
+        </button>
       </div>
       {quickEdit && activeServiceKey ? (
         <div className="tag-list-quick-input">
@@ -533,7 +545,16 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
             disabled={isSubmitting}
           />
         </div>
-      ) : undefined}
+      ) : (
+        <input
+          type="search"
+          className="tag-list-filter"
+          placeholder="Filter tags"
+          aria-label="Filter tags"
+          value={tagFilter}
+          onChange={(e) => setTagFilter(e.currentTarget.value)}
+        />
+      )}
 
       {!isLoadingPaused && isLoadingFiles && selectedFiles.length === 0 ? (
         <div className="tag-list-loading">
@@ -543,7 +564,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         <div
           className="tag-list-content"
           ref={listRef}
-          onScroll={() => handleRecalculateRenderView(tagSummary.length)}
+          onScroll={handleRecalculateRenderView}
         >
           {isLoadingFiles && isLoadingPaused ? (
             <div className="tag-list-paused">
@@ -562,9 +583,10 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
           ) : undefined}
           {tagSummary.length === 0 ? (
             <div className="tag-list-empty">
-              {pageType === "search" && searchTags.length === 0
-                ? "Enter tags to search"
-                : "No tags found"}
+              {getEmptyMessage(
+                tagCounts.length > 0,
+                pageType === "search" && searchTags.length === 0,
+              )}
             </div>
           ) : (
             <ul className="tag-list">
@@ -572,13 +594,13 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
                 <li
                   style={{
                     visibility: "hidden",
-                    height: renderView.topRows * TAG_LIST_ENTRY_FULL_HEIGHT,
+                    height: rowOffsets[renderView.firstIndex],
                     margin: "0px",
                     padding: "0px",
                   }}
                 ></li>
               )}
-              {renderTags.map((tag) => (
+              {renderTags.map((tag, index) => (
                 <TagListEntry
                   key={tag.value}
                   tag={tag.value}
@@ -590,13 +612,20 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
                   handleAddTag={handleAddTag}
                   handleRemoveTag={handleRemoveTag}
                   quickEdit={quickEdit}
+                  startsGroup={
+                    index > 0 &&
+                    getNamespace(tag.value) !==
+                      getNamespace(renderTags[index - 1]!.value)
+                  }
                 />
               ))}
               {useVirtualViewport && (
                 <li
                   style={{
                     visibility: "hidden",
-                    height: renderView.bottomRows * TAG_LIST_ENTRY_FULL_HEIGHT,
+                    height:
+                      (rowOffsets[tagSummary.length] ?? 0) -
+                      (rowOffsets[renderView.lastIndex] ?? 0),
                     margin: "0px",
                     padding: "0px",
                   }}
@@ -620,7 +649,7 @@ interface TagListEntryProps {
   handleAddTag: (tag: string) => void;
   handleRemoveTag: (tag: string) => void;
   quickEdit: boolean;
-  style?: React.CSSProperties | undefined;
+  startsGroup: boolean;
 }
 
 const TagListEntry: React.FC<TagListEntryProps> = React.memo(
@@ -634,7 +663,7 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
     handleAddTag,
     handleRemoveTag,
     quickEdit,
-    style,
+    startsGroup,
   }: TagListEntryProps) {
     const handleClick = useCallback(
       (e: React.MouseEvent) => {
@@ -659,7 +688,7 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
         className={`tag-list-entry ${selectedTags.includes(tag) ? "selected" : ""}`}
         onContextMenu={handleContextMenuClick}
         tabIndex={0}
-        style={style}
+        style={startsGroup ? { marginTop: TAG_GROUP_GAP } : undefined}
       >
         <div className="tag-name" onClick={handleClick}>
           <TagLabel tag={tag} selected={selectedTags.includes(tag)} />

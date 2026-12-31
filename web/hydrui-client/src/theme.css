@@ -1,0 +1,203 @@
+/*
+ * Appearance settings. The attributes are set on the root element by
+ * utils/appearance.ts.
+ *
+ * Every theme redefines the palette of index.css, so component styles do not
+ * need to know about themes. The names keep their role, not their literal
+ * color: gray-900 is the app background, gray-800 the panels, gray-700 raised
+ * controls, gray-600 borders, gray-400 to 100 and white are text. On a solid
+ * accent color or on top of an image, use --color-on-accent instead of white.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --color-on-accent: #fff;
+
+  --color-gray-900: #0e1218;
+  --color-gray-800: #171c25;
+  --color-gray-700: #222a37;
+  --color-gray-600: #3b4658;
+  --color-gray-500: #6b7890;
+  --color-gray-400: #9aa6b8;
+  --color-gray-300: #c3ccda;
+  --color-gray-200: #e6eaf1;
+  --color-gray-100: #e6eaf1;
+
+  --color-blue-400: #6aa8ff;
+  --color-blue-500: #4b86f5;
+  --color-blue-600: #2f66e0;
+  --color-blue-700: #2858c9;
+  --color-blue-800: #214aab;
+
+  --color-red-400: #ff8d84;
+  --color-red-600: #c9372c;
+  --color-red-700: #ad2f26;
+
+  --color-line: #262e3b;
+  --color-hover: #283142;
+  --color-track: #465268;
+  --color-viewer: #0a0d12;
+  --color-tab-nested: #2a3445;
+  --color-tile-hover: #1d2430;
+  --color-tile-selected: rgba(64, 124, 248, 0.34);
+  --color-overlay: rgba(23, 28, 37, 0.8);
+  --color-favourite: #ff7a70;
+  --color-tab-search: var(--color-blue-400);
+  --color-tab-hydrus: #46c25a;
+  --color-tab-virtual: #b27bff;
+  --shadow-popup: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  --tag-creator: #ff8078;
+  --tag-character: #55d364;
+  --tag-series: #e68cf2;
+  --tag-person: #45cfa8;
+  --tag-studio: #e8a062;
+  --tag-meta: #a9b5c7;
+  --tag-system: #d6b25e;
+  --tag-namespaced: #8cc0de;
+  --tag-unnamespaced: #72adff;
+
+  /* Compact density. --row-height is set by utils/appearance.ts, because the
+   * virtual tag list needs the same value. */
+  --row-height: 24px;
+  --control-height: 28px;
+  --gutter: 6px;
+  --panel-padding: 8px;
+
+  /* Subtle corners */
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-thumbnail: 3px;
+
+  color: var(--color-gray-200);
+  background-color: var(--color-gray-900);
+}
+
+:root[data-theme="black"] {
+  --color-gray-900: #000;
+  --color-gray-800: #121212;
+  --color-gray-700: #202020;
+  --color-gray-600: #3a3a3a;
+  --color-gray-500: #757575;
+  --color-gray-400: #a3a3a3;
+  --color-gray-300: #ccc;
+  --color-gray-200: #ededed;
+  --color-gray-100: #ededed;
+
+  --color-blue-400: #7ab0ff;
+  --color-blue-500: #5b93fb;
+
+  --color-line: #262626;
+  --color-hover: #2b2b2b;
+  --color-track: #4a4a4a;
+  --color-viewer: #000;
+  --color-tab-nested: #303030;
+  --color-tile-hover: #1b1b1b;
+  --color-tile-selected: rgba(64, 124, 248, 0.38);
+  --color-overlay: rgba(24, 24, 24, 0.8);
+  --shadow-popup: 0 12px 32px rgba(0, 0, 0, 0.7);
+
+  --tag-meta: #b5b5b5;
+  --tag-unnamespaced: #7ab0ff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-white: #0b0f16;
+
+  --color-gray-900: #e8ebf0;
+  --color-gray-800: #fff;
+  --color-gray-700: #eceff4;
+  --color-gray-600: #c5ccd8;
+  --color-gray-500: #7b8799;
+  --color-gray-400: #586475;
+  --color-gray-300: #3d4757;
+  --color-gray-200: #1b212b;
+  --color-gray-100: #1b212b;
+
+  --color-blue-100: #1a4fb5;
+  --color-blue-200: #1a4fb5;
+  --color-blue-300: #1f5fd6;
+  --color-blue-400: #1f5fd6;
+  --color-blue-500: #2560dc;
+  --color-blue-600: #2560dc;
+  --color-blue-700: #1e50bb;
+  --color-blue-800: #194499;
+  --color-blue-900: #dce6fa;
+
+  --color-red-100: #8f1f19;
+  --color-red-200: #8f1f19;
+  --color-red-300: #a3251f;
+  --color-red-400: #bf3029;
+  --color-red-500: #d63a31;
+
+  --color-yellow-100: #6b4a00;
+  --color-yellow-200: #6b4a00;
+  --color-yellow-300: #7d5700;
+  --color-yellow-400: #946700;
+  --color-yellow-500: #a87600;
+
+  --color-green-100: #14532d;
+  --color-green-200: #14532d;
+  --color-green-300: #166534;
+  --color-green-400: #15713a;
+  --color-green-500: #178041;
+
+  --color-purple-100: #5b2a9d;
+  --color-purple-200: #5b2a9d;
+  --color-purple-300: #6d35b8;
+  --color-purple-400: #7a3fcb;
+
+  --color-line: #e2e6ed;
+  --color-hover: #e1e6ee;
+  --color-track: #8390a3;
+  --color-viewer: #d9dee6;
+  --color-tab-nested: #dce6fa;
+  --color-tile-hover: #f0f3f8;
+  --color-tile-selected: rgba(47, 102, 224, 0.18);
+  --color-favourite: #d63a31;
+  --color-tab-hydrus: #1c8a35;
+  --color-tab-virtual: #8244d6;
+  --shadow-popup: 0 12px 32px rgba(30, 40, 60, 0.24);
+
+  --tag-creator: #c0272d;
+  --tag-character: #0b7a24;
+  --tag-series: #a3279b;
+  --tag-person: #0a7560;
+  --tag-studio: #96530a;
+  --tag-meta: #566275;
+  --tag-system: #7d5700;
+  --tag-namespaced: #2a6c8f;
+  --tag-unnamespaced: #1d5fd1;
+}
+
+/* Density */
+:root[data-density="normal"] {
+  --control-height: 32px;
+  --gutter: 8px;
+  --panel-padding: 12px;
+}
+
+:root[data-density="comfortable"] {
+  --control-height: 36px;
+  --gutter: 12px;
+  --panel-padding: 16px;
+}
+
+/* Corners */
+:root[data-corners="medium"] {
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-thumbnail: 6px;
+}
+
+:root[data-corners="round"] {
+  --radius-sm: 12px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-thumbnail: 12px;
+}

@@ -28,10 +28,12 @@
 
 .popup-collapsed-button-unread {
   background-color: var(--color-blue-600);
+  color: var(--color-on-accent);
 }
 
 .popup-collapsed-button-error {
   background-color: var(--color-red-600);
+  color: var(--color-on-accent);
 }
 
 .popup-collapsed-icon {
@@ -58,6 +60,7 @@
   background-color: var(--color-gray-800);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-gray-700);
+  box-shadow: var(--shadow-popup);
 }
 
 .popup-panel-header {
@@ -130,7 +133,7 @@
 
 .popup-job-item {
   background-color: var(--color-gray-700);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   padding: 0.5rem;
   font-size: var(--text-sm);
   position: relative;

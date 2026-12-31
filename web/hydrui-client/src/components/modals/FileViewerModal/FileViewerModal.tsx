@@ -1,26 +1,39 @@
 import {
+  ArchiveBoxIcon,
+  ArchiveBoxXMarkIcon,
   ArrowDownTrayIcon,
+  ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
   ChatBubbleBottomCenterTextIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HeartIcon as HeartOutlineIcon,
+  InformationCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { HeartIcon } from "@heroicons/react/24/solid";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { FileMetadata } from "@/api/types";
 import BrokenImageModal from "@/components/modals/BrokenImageModal/BrokenImageModal";
 import ConfirmModal from "@/components/modals/ConfirmModal/ConfirmModal";
+import FilePreview from "@/components/widgets/FilePreview/FilePreview";
 import FileViewer, {
   UpdateAnnotationStateFn,
 } from "@/components/widgets/FileViewer/FileViewer";
 import PushButton from "@/components/widgets/PushButton/PushButton";
 import { ContentUpdateAction } from "@/constants/contentUpdates";
+import { useFavourite } from "@/hooks/useFavourite";
 import { useShortcut } from "@/hooks/useShortcut";
 import { client } from "@/store/apiStore";
+import { usePageActions } from "@/store/pageStore";
+import { useToastActions } from "@/store/toastStore";
+import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 import { formatDuration, formatFileSize } from "@/utils/format";
+import { SEEK_SECONDS, seekMedia } from "@/utils/seekMedia";
 
+import ViewerTags from "./ViewerTags";
 import "./index.css";
 
 interface FileViewerModalProps {
@@ -31,6 +44,7 @@ interface FileViewerModalProps {
   onNext: () => void;
   hasPrevious: boolean;
   hasNext: boolean;
+  position: string;
 }
 
 function nextAnnotationVisibility(
@@ -167,7 +181,12 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
   onNext,
   hasPrevious,
   hasNext,
+  position,
 }) => {
+  const { archiveFiles, unarchiveFiles } = usePageActions();
+  const { addToast } = useToastActions();
+  const { setViewerPanelsHidden } = useUIStateActions();
+  const panelsHidden = useUIStateStore((state) => state.viewerPanelsHidden);
   const [isBrokenImageModalOpen, setIsBrokenImageModalOpen] = useState(false);
   const [canShowAnnotations, setCanShowAnnotations] = useState(false);
   const [showAnnotations, setShowAnnotations] = useState(false);
@@ -238,14 +257,23 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     setShowDiscardModal(false);
   }, []);
 
-  // Handle keyboard navigation
+  const previewRef = useRef<HTMLDivElement>(null);
+  const { canFavourite, isFavourite, toggleFavourite } = useFavourite(fileData);
+
+  const handleFavouriteKey = (event: KeyboardEvent) => {
+    if (!event.repeat) void toggleFavourite();
+  };
+
+  // Handle keyboard shortcuts
   useShortcut({
     Escape: handleClose,
     ArrowLeft: handlePrevious,
     ArrowRight: handleNext,
+    f: handleFavouriteKey,
+    F: handleFavouriteKey, // Caps Lock
+    "Control+ArrowLeft": () => seekMedia(previewRef.current, -SEEK_SECONDS),
+    "Control+ArrowRight": () => seekMedia(previewRef.current, SEEK_SECONDS),
   });
-
-  const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -267,6 +295,16 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [hasUnsavedAnnotationChanges]);
 
+  const handleToggleArchived = async () => {
+    try {
+      await (fileData?.is_inbox
+        ? archiveFiles([fileId])
+        : unarchiveFiles([fileId]));
+    } catch (e) {
+      addToast(`Error updating file: ${e}`, "error");
+    }
+  };
+
   const showBrokenImageReport = fileData?.mime === "image/vnd.adobe.photoshop";
 
   return (
@@ -274,8 +312,17 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
       <div className="file-viewer-modal-container">
         {/* Header */}
         <div className="file-viewer-modal-header">
+          <button
+            type="button"
+            onClick={handleClose}
+            className="file-viewer-modal-back-button"
+          >
+            <ArrowLeftIcon className="file-viewer-modal-small-icon" />
+            Back
+          </button>
           {fileData ? (
             <div className="file-viewer-modal-file-info">
+              <span className="file-viewer-modal-position">{position}</span>
               {fileData.width &&
                 fileData.height &&
                 `${fileData.width} × ${fileData.height} • `}
@@ -298,6 +345,26 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 Broken image?
               </PushButton>
             )}
+            {fileData && canFavourite && (
+              <button
+                type="button"
+                onClick={() => void toggleFavourite()}
+                title={
+                  isFavourite
+                    ? "Remove from favourites (F)"
+                    : "Add to favourites (F)"
+                }
+                aria-label="Favourite"
+                aria-pressed={isFavourite}
+                className="file-viewer-modal-action-button file-viewer-modal-favourite-button"
+              >
+                {isFavourite ? (
+                  <HeartIcon className="file-viewer-modal-small-icon" />
+                ) : (
+                  <HeartOutlineIcon className="file-viewer-modal-small-icon" />
+                )}
+              </button>
+            )}
             {canShowAnnotations && (
               <button
                 type="button"
@@ -312,11 +379,28 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 <ChatBubbleBottomCenterTextIcon className="file-viewer-modal-small-icon" />
               </button>
             )}
+            {fileData && (
+              <button
+                type="button"
+                onClick={() => setViewerPanelsHidden(!panelsHidden)}
+                title={
+                  panelsHidden
+                    ? "Show tags and details"
+                    : "Hide tags and details"
+                }
+                aria-label="Tags and details"
+                aria-pressed={!panelsHidden}
+                className="file-viewer-modal-action-button file-viewer-modal-panels-button"
+              >
+                <InformationCircleIcon className="file-viewer-modal-small-icon" />
+              </button>
+            )}
             <a
               href={client.getFileUrl(fileId)}
               target="_blank"
               rel="noopener noreferrer"
               className="file-viewer-modal-action-button"
+              title="Open in new tab"
             >
               <ArrowTopRightOnSquareIcon className="file-viewer-modal-small-icon" />
             </a>
@@ -324,50 +408,79 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               href={`${client.getFileUrl(fileId, true)}`}
               download={fileData ? generateFileName(fileData) : ""}
               className="file-viewer-modal-action-button"
+              title="Download"
             >
               <ArrowDownTrayIcon className="file-viewer-modal-small-icon" />
             </a>
             <button
               onClick={handleClose}
               className="file-viewer-modal-action-button"
+              title="Close"
             >
-              <XMarkIcon className="file-viewer-modal-medium-icon" />
+              <XMarkIcon className="file-viewer-modal-small-icon" />
             </button>
           </div>
         </div>
 
-        {/* Main content */}
-        <div className="file-viewer-modal-content">
-          {/* Navigation buttons */}
-          <button
-            onClick={handlePrevious}
-            disabled={!hasPrevious}
-            className="file-viewer-modal-nav-button file-viewer-modal-prev-button"
-          >
-            <ChevronLeftIcon className="file-viewer-modal-large-icon" />
-          </button>
+        <div className="file-viewer-modal-body">
+          {fileData && !panelsHidden && <ViewerTags fileData={fileData} />}
 
-          <button
-            onClick={handleNext}
-            disabled={!hasNext}
-            className="file-viewer-modal-nav-button file-viewer-modal-next-button"
-          >
-            <ChevronRightIcon className="file-viewer-modal-large-icon" />
-          </button>
+          {/* Main content */}
+          <div className="file-viewer-modal-content">
+            {/* Navigation buttons */}
+            <button
+              onClick={handlePrevious}
+              disabled={!hasPrevious}
+              aria-label="Previous file"
+              className="file-viewer-modal-nav-button file-viewer-modal-prev-button"
+            >
+              <ChevronLeftIcon className="file-viewer-modal-medium-icon" />
+            </button>
 
-          {/* File content */}
-          <div className="file-viewer-modal-viewer-container" ref={previewRef}>
-            <FileViewer
-              fileId={fileId}
-              fileData={fileData}
-              autoActivate={true}
-              showAnnotations={showAnnotations}
-              onUpdateAnnotationState={handleUpdateAnnotationState}
-              onAnnotationDirtyChange={setHasUnsavedAnnotationChanges}
-              navigateLeft={hasPrevious ? handlePrevious : undefined}
-              navigateRight={hasNext ? handleNext : undefined}
-            />
+            <button
+              onClick={handleNext}
+              disabled={!hasNext}
+              aria-label="Next file"
+              className="file-viewer-modal-nav-button file-viewer-modal-next-button"
+            >
+              <ChevronRightIcon className="file-viewer-modal-medium-icon" />
+            </button>
+
+            {/* File content */}
+            <div
+              className="file-viewer-modal-viewer-container"
+              ref={previewRef}
+            >
+              <FileViewer
+                fileId={fileId}
+                fileData={fileData}
+                autoActivate={true}
+                showAnnotations={showAnnotations}
+                onUpdateAnnotationState={handleUpdateAnnotationState}
+                onAnnotationDirtyChange={setHasUnsavedAnnotationChanges}
+                navigateLeft={hasPrevious ? handlePrevious : undefined}
+                navigateRight={hasNext ? handleNext : undefined}
+              />
+            </div>
           </div>
+
+          {fileData && !panelsHidden && (
+            <div className="file-viewer-modal-panel file-viewer-modal-details">
+              <FilePreview fileId={fileId} detailsOnly={true} />
+              <button
+                type="button"
+                onClick={handleToggleArchived}
+                className="file-viewer-modal-archive-button"
+              >
+                {fileData.is_inbox ? (
+                  <ArchiveBoxIcon />
+                ) : (
+                  <ArchiveBoxXMarkIcon />
+                )}
+                {fileData.is_inbox ? "Archive" : "Re-inbox"}
+              </button>
+            </div>
+          )}
         </div>
 
         {isBrokenImageModalOpen && (

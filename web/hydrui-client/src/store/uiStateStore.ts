@@ -21,6 +21,9 @@ interface UIState {
   tagListHidden: boolean;
   previewHidden: boolean;
 
+  // File viewer panels (tags and details)
+  viewerPanelsHidden: boolean;
+
   // Filter expressions
   filterExpressionHistory: string[];
   savedFilterExpressions: Record<string, string>;
@@ -40,6 +43,7 @@ interface UIState {
     setTagListHeightPercent: (value: number) => void;
     setTagListHidden: (value: boolean) => void;
     setPreviewHidden: (value: boolean) => void;
+    setViewerPanelsHidden: (value: boolean) => void;
     recordFilterExpression: (expression: string) => void;
     clearFilterExpressionHistory: () => void;
     saveFilterExpression: (name: string, expression: string) => void;
@@ -68,6 +72,7 @@ export const useUIStateStore = create<UIState>()(
       tagListHeightPercent: 50,
       tagListHidden: false,
       previewHidden: false,
+      viewerPanelsHidden: false,
       filterExpressionHistory: [],
       savedFilterExpressions: {},
       sortExpressionHistory: [],
@@ -114,6 +119,10 @@ export const useUIStateStore = create<UIState>()(
 
         setPreviewHidden(value: boolean) {
           set({ previewHidden: value });
+        },
+
+        setViewerPanelsHidden(value: boolean) {
+          set({ viewerPanelsHidden: value });
         },
 
         recordFilterExpression(expression: string) {
@@ -204,6 +213,7 @@ export const useUIStateStore = create<UIState>()(
         tagListHeightPercent: state.tagListHeightPercent,
         tagListHidden: state.tagListHidden,
         previewHidden: state.previewHidden,
+        viewerPanelsHidden: state.viewerPanelsHidden,
         filterExpressionHistory: state.filterExpressionHistory,
         savedFilterExpressions: state.savedFilterExpressions,
         sortExpressionHistory: state.sortExpressionHistory,

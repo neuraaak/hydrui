@@ -168,6 +168,19 @@ describe("useShortcut", () => {
     window.removeEventListener = removeEventListenerMock;
   });
 
+  it("should leave combinations with the Meta key to the browser", () => {
+    window.addEventListener = addEventListenerMock;
+    const callback = vi.fn();
+    renderHook(() => useShortcut({ f: callback }));
+    const handler = addEventListenerMock.mock.calls[0]![1];
+
+    handler(new KeyboardEvent("keydown", { key: "f", metaKey: true }));
+    expect(callback).not.toHaveBeenCalled();
+
+    handler(new KeyboardEvent("keydown", { key: "f" }));
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
+
   it("should only add one global listener for multiple hook instances", () => {
     const callback1 = vi.fn();
     const callback2 = vi.fn();

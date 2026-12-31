@@ -46,14 +46,6 @@
   margin-bottom: 1rem;
 }
 
-.broken-image-modal-checkbox {
-  margin-right: 0.5rem;
-}
-
-.broken-image-modal-checkbox-label {
-  color: var(--color-gray-300);
-}
-
 .broken-image-modal-footer {
   padding: 1rem;
   border-top: 1px solid var(--color-gray-700);

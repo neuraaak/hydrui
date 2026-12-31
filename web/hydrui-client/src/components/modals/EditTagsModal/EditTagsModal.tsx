@@ -597,8 +597,8 @@ const EditTagsModal: React.FC<EditTagsModalProps> = ({ files, onClose }) => {
                     <div className="edit-tags-modal-autotag-form-row">
                       <p>
                         <b>
-                          Hydrui is in server mode and is not allowed to
-                          download models. Please install models in Hydrui →
+                          Tucana is in server mode and is not allowed to
+                          download models. Please install models in Tucana →
                           Settings before using Autotag.
                         </b>
                       </p>

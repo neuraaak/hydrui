@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import PushButton from "@/components/widgets/PushButton/PushButton";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
+import { GETTING_STARTED_URL } from "@/constants/links";
 import { client, useApiStore, verifyAuthentication } from "@/store/apiStore";
 
 import "./index.css";
@@ -86,7 +87,7 @@ const SetupScreen: React.FC = () => {
   return (
     <div className="setup-screen">
       <div className="setup-form-container">
-        <h1 className="setup-heading">Hydrui Setup</h1>
+        <h1 className="setup-heading">Tucana Setup</h1>
         <form onSubmit={handleSubmit}>
           <div className="setup-input-group">
             <label htmlFor="baseUrl" className="setup-label">
@@ -130,10 +131,7 @@ const SetupScreen: React.FC = () => {
               <p>{error}</p>
               <p>
                 <small>
-                  Check the{" "}
-                  <a href="https://hydrui.dev/en/docs/basic-usage/getting-started/">
-                    Getting Started
-                  </a>{" "}
+                  Check the <a href={GETTING_STARTED_URL}>Getting Started</a>{" "}
                   documentation if you need help.
                 </small>
               </p>
@@ -150,7 +148,7 @@ const SetupScreen: React.FC = () => {
             </PushButton>
             <a
               className={"push-button primary"}
-              href="https://hydrui.dev/en/docs/basic-usage/getting-started/"
+              href={GETTING_STARTED_URL}
               title={
                 "The Getting Started documentation walks you through setting up an API key."
               }

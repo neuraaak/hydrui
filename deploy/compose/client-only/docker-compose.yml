@@ -1,6 +1,6 @@
 services:
   hydrui:
-    image: "ghcr.io/neuraaak/hydrui:latest"
+    image: "ghcr.io/neuraaak/tucana:latest"
     restart: "unless-stopped"
     ports:
       - "0.0.0.0:8080:8080"

@@ -1,23 +1,23 @@
-# Hydrui Client-only Mode Kubernetes Manifests
+# Tucana Client-only Mode Kubernetes Manifests
 
-This is a set of Kubernetes manifests that deploy Hydrui in client-only mode.
+This is a set of Kubernetes manifests that deploy Tucana in client-only mode.
 
 ## What's Included
 
-- `deployment.yaml`: Deployment for Hydrui in client-only mode
-- `service.yaml`: ClusterIP service exposing Hydrui on port 8080
+- `deployment.yaml`: Deployment for Tucana in client-only mode
+- `service.yaml`: ClusterIP service exposing Tucana on port 8080
 
 ## Deployment
 
-To deploy Hydrui in client-only mode:
+To deploy Tucana in client-only mode:
 
 ```bash
 kubectl apply -k .
 ```
 
-## Accessing Hydrui
+## Accessing Tucana
 
-The service is configured as `ClusterIP` by default, which makes it accessible only within the cluster. To access Hydrui from your local machine, you have several options:
+The service is configured as `ClusterIP` by default, which makes it accessible only within the cluster. To access Tucana from your local machine, you have several options:
 
 ### Option 1: Port Forward
 
@@ -27,7 +27,7 @@ For testing, you can use kubectl port forwarding.
 kubectl port-forward service/hydrui 8080:8080
 ```
 
-You can then access Hydrui at <http://localhost:8080> on your local machine.
+You can then access Tucana at <http://localhost:8080> on your local machine.
 
 ### Option 2: Override Service Type
 
@@ -60,11 +60,11 @@ Find the assigned NodePort:
 kubectl get service hydrui
 ```
 
-You can then access Hydrui at `http://<node-ip>:<node-port>`.
+You can then access Tucana at `http://<node-ip>:<node-port>`.
 
 ### Option 3: Use an Ingress
 
-You can create an Ingress resource to expose Hydrui through your ingress controller. For example:
+You can create an Ingress resource to expose Tucana through your ingress controller. For example:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -91,7 +91,7 @@ If you are using Kustomize manifests, you can add this to your overlay.
 
 The cleanest way to customize these manifests would be to use Kustomize overlays. For more information, see the Kubernetes documentation regarding [bases and overlays](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/#bases-and-overlays).
 
-For information about configuring Hydrui itself, see the [run locally](https://hydrui.dev/en/docs/self-hosting/run-locally/) documentation for more information.
+For information about configuring Tucana itself, see the [run locally](https://github.com/neuraaak/tucana/blob/HEAD/docs/self-hosting.md) documentation for more information.
 
 ## Cleanup
 

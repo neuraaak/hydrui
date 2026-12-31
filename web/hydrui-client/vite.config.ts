@@ -29,8 +29,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["icon.svg", "thirdparty.html"],
       manifest: {
-        name: "Hydrui",
-        short_name: "Hydrui",
+        name: "Tucana",
+        short_name: "Tucana",
         description: "A web client for Hydrus",
         theme_color: "#0e1218",
         icons: [

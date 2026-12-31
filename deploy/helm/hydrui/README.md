@@ -1,14 +1,14 @@
-# Hydrui Helm Chart
+# Tucana Helm Chart
 
-This Helm chart deploys Hydrui, and optionally hydrus network, on a Kubernetes cluster.
+This Helm chart deploys Tucana, and optionally hydrus network, on a Kubernetes cluster.
 
 ## Modes
 
 This Helm chart supports three deployment modes:
 
-1. **Client-Only Mode**: Deploys Hydrui to connect to the hydrus client API from the browser, just like the hosted service.
-2. **Server-Bundled Mode**: Deploys Hydrui with a "bundled" hydrus network client instance.
-3. **Server-External Mode**: Deploys Hydrui connected to an external hydrus network client instance.
+1. **Client-Only Mode**: Deploys Tucana to connect to the hydrus client API from the browser, just like the hosted service.
+2. **Server-Bundled Mode**: Deploys Tucana with a "bundled" hydrus network client instance.
+3. **Server-External Mode**: Deploys Tucana connected to an external hydrus network client instance.
 
 ## Configuration
 
@@ -49,7 +49,7 @@ helm install my-hydrui hydrui/ -f values-server-bundled.yaml
 
 ### Server Mode with External Hydrus
 
-Deploy Hydrui to connect to an existing hydrus network client using custom values:
+Deploy Tucana to connect to an existing hydrus network client using custom values:
 
 ```yaml
 # values-server-external.yaml

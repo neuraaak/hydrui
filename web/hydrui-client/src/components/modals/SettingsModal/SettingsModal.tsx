@@ -16,6 +16,7 @@ import ProviderTranscriptionOptions from "@/components/widgets/ProviderTranscrip
 import PushButton from "@/components/widgets/PushButton/PushButton";
 import SystemPromptInput from "@/components/widgets/SystemPromptInput/SystemPromptInput";
 import { HydrusFileType, filetypeEnumToString } from "@/constants/filetypes";
+import { MODEL_DOWNLOADS_URL } from "@/constants/links";
 import { useShortcut } from "@/hooks/useShortcut";
 import {
   ProviderConfig,
@@ -156,7 +157,7 @@ function SettingsModal({ onClose }: SettingsModalProps) {
                     <legend>Connection</legend>
                     {isServerMode ? (
                       <>
-                        <p>Connected to the Hydrui Server.</p>
+                        <p>Connected to the Tucana Server.</p>
                         <div>
                           <PushButton onClick={logout} variant="danger">
                             Log Out
@@ -308,7 +309,7 @@ function StartupSettings() {
   return (
     <fieldset className="settings-form">
       <legend>Startup</legend>
-      <p>These options take effect the next time Hydrui loads.</p>
+      <p>These options take effect the next time Tucana loads.</p>
       <div className="settings-row">
         <label htmlFor="startup-tab">Open tab</label>
         <select
@@ -391,7 +392,7 @@ function StartupSettings() {
               setSearchOnStartup(event.currentTarget.checked)
             }
           />{" "}
-          Run the search automatically when Hydrui loads
+          Run the search automatically when Tucana loads
         </label>
       </div>
     </fieldset>
@@ -521,9 +522,9 @@ function PageViewSettings() {
           ></input>
         </div>
         <p>
-          Hydrui eagerly loads all metadata for pages with up to{" "}
+          Tucana eagerly loads all metadata for pages with up to{" "}
           {eagerLoadThreshold} files. By default, it will only load metadata for
-          larger pages strictly on-demand. If you would rather Hydrui load
+          larger pages strictly on-demand. If you would rather Tucana load
           metadata for the first {eagerLoadThreshold} files on larger pages,
           enable the option below.
         </p>
@@ -1020,7 +1021,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
       <fieldset className="settings-form">
         <legend>Tagging Models</legend>
         <p>
-          Hydrui can suggest tags for images using tagging models that run
+          Tucana can suggest tags for images using tagging models that run
           locally in your web browser. Please note that model weights are
           generally large, so using this feature will use some bandwidth and
           disk space.
@@ -1028,7 +1029,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
         {isServerMode ? (
           <p>
             <b>
-              Since Hydrui is running in server mode, it will not be able to
+              Since Tucana is running in server mode, it will not be able to
               fetch models on its own, as all external requests are blocked. You
               can still upload models here by dragging them in.
             </b>
@@ -1163,7 +1164,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
           <a
             className="push-button primary"
             style={{ marginLeft: "auto" }}
-            href="https://github.com/hydrui/hydrui/releases/tag/models"
+            href={MODEL_DOWNLOADS_URL}
             target="_blank"
             rel="noreferrer"
           >
@@ -1237,7 +1238,7 @@ function LanguageModelProviderSettings() {
           <legend>Language Model Provider</legend>
           <p>
             In server mode, language model connection settings and credentials
-            are managed by Hydrui Server.
+            are managed by Tucana Server.
           </p>
           {provider ? (
             <fieldset className="settings-llm-provider">

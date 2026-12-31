@@ -47,7 +47,7 @@ const TokenPassingModal: React.FC<TokenPassingModalProps> = ({ onClose }) => {
                   the external web application can use this token to access your
                   hydrus network API if it is malicious
                 </b>
-                . If you want to mitigate this risk, when self-hosting Hydrui,
+                . If you want to mitigate this risk, when self-hosting Tucana,
                 server mode provides a more secure way to proxy requests from
                 external web applications to the hydrus network API.
               </p>

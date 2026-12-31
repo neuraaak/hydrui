@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: hydrui
-          image: ghcr.io/neuraaak/hydrui:latest
+          image: ghcr.io/neuraaak/tucana:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

@@ -224,8 +224,8 @@ const BatchAutoTagModal: React.FC<BatchAutoTagModalProps> = ({
                   <div className="batch-autotag-modal-form-row">
                     <p>
                       <b>
-                        Hydrui is in server mode and is not allowed to download
-                        models. Please install models in Hydrui → Settings
+                        Tucana is in server mode and is not allowed to download
+                        models. Please install models in Tucana → Settings
                         before using Autotag.
                       </b>
                     </p>

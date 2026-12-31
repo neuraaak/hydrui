@@ -1,5 +1,5 @@
 {
-  description = "Hydrui, a remote web UI for the hydrus client";
+  description = "Tucana, a remote web UI for the hydrus client";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

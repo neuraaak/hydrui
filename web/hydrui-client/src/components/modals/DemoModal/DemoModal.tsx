@@ -3,6 +3,7 @@ import { FocusTrap } from "focus-trap-react";
 import React from "react";
 
 import PushButton from "@/components/widgets/PushButton/PushButton";
+import { GETTING_STARTED_URL } from "@/constants/links";
 import { useShortcut } from "@/hooks/useShortcut";
 
 import "./index.css";
@@ -38,7 +39,7 @@ const DemoModal: React.FC<DemoModalProps> = ({ onClose }) => {
               </div>
 
               <div className="demo-modal-body">
-                <p>This is a local-only demo of Hydrui.</p>
+                <p>This is a local-only demo of Tucana.</p>
                 <p>
                   <b>
                     This demo runs entirely in your browser. No data is ever
@@ -49,21 +50,18 @@ const DemoModal: React.FC<DemoModalProps> = ({ onClose }) => {
                 <p>
                   You can upload files, edit tags, URLs, notes, and play with
                   search queries here. Not all functionality is 100% identical
-                  to using Hydrui with a real hydrus network instance, but it is
-                  fairly similar. You can get an idea of what Hydrui feels like
+                  to using Tucana with a real hydrus network instance, but it is
+                  fairly similar. You can get an idea of what Tucana feels like
                   and is capable of.
                 </p>
                 <p>
                   For example, you can drag in a Photoshop .psd file to test
-                  Hydrui&rsquo;s PSD viewer.
+                  Tucana&rsquo;s PSD viewer.
                 </p>
                 <p>
                   If you like this demo, be sure to check out the{" "}
-                  <a href="https://hydrui.dev/en/docs/basic-usage/getting-started/">
-                    documentation
-                  </a>{" "}
-                  and try setting up Hydrui with your own hydrus network
-                  instance.
+                  <a href={GETTING_STARTED_URL}>documentation</a> and try
+                  setting up Tucana with your own hydrus network instance.
                 </p>
               </div>
             </div>

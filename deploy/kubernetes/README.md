@@ -1,6 +1,6 @@
-# Hydrui Kubernetes + Kustomize Manifests
+# Tucana Kubernetes + Kustomize Manifests
 
-This directory contains manifests for deploying Hydrui using Kubernetes and Kustomize.
+This directory contains manifests for deploying Tucana using Kubernetes and Kustomize.
 
 - [Client-only Mode](./client-only)
 - [Server Mode](./server-mode)

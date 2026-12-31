@@ -47,7 +47,7 @@ func (m *SelfSignedCertManager) GetCertificate(i *tls.ClientHelloInfo) (*tls.Cer
 
 		SerialNumber: serialNumber,
 		Subject: pkix.Name{
-			Organization: []string{"Hydrui Self-Signed"},
+			Organization: []string{"Tucana Self-Signed"},
 		},
 		NotBefore:   time.Now(),
 		NotAfter:    time.Now().Add(selfSignedCertValidFor),

@@ -24,7 +24,7 @@ A web interface for [the hydrus network](https://hydrusnetwork.github.io/hydrus/
 
 ## Setup
 
-Requires Node.js (version in `.nvmrc`), pnpm (version in `package.json`) and Go 1.25 or later.
+Requires Node.js (version in `.nvmrc`), pnpm (version in `package.json`) and Go 1.26 or later.
 
 ```bash
 git clone https://github.com/neuraaak/tucana.git

@@ -8,7 +8,7 @@ Tucana is a fork of [Hydrui](https://github.com/hydrui/hydrui). A problem that a
 
 1. Check existing issues and pull requests for related work. For a large change, discuss it in an issue first.
 2. Fork the repository if you need write access. In your clone, create a branch from the latest `main` and keep it focused on one change.
-3. Install Node.js (version in `.nvmrc`), pnpm (version in `package.json`) and Go 1.25 or later, then run these commands from the repository root.
+3. Install Node.js (version in `.nvmrc`), pnpm (version in `package.json`) and Go 1.26 or later, then run these commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile

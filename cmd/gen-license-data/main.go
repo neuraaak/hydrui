@@ -121,18 +121,18 @@ func main() {
 	}
 	if _, err := fmt.Fprint(outfile, `<h1>Third Party Licenses</h1>
 <p>
-Hydrui has a number of build and runtime dependencies with different open source
+Tucana has a number of build and runtime dependencies with different open source
 licenses. This list is intended to be a complete list of all software that may
-be included in the final Hydrui builds. Please be aware that while most packages
+be included in the final Tucana builds. Please be aware that while most packages
 listed here are <i>not</i> included in the final build, and only referenced at
 build-time, not all build-time dependencies are listed here.
 </p>
 <p>
 We are grateful for all the open source projects that have provided us powerful
-tools to build with. Hydrui is not affiliated with or endorsed by any of the
+tools to build with. Tucana is not affiliated with or endorsed by any of the
 following projects or developers.
 </p>
-<h2>Hydrui Client/Website (NPM)</h2><ul>
+<h2>Tucana Client/Website (NPM)</h2><ul>
 `); err != nil {
 		log.Fatal(err)
 	}
@@ -142,7 +142,7 @@ following projects or developers.
 			log.Fatal(err)
 		}
 	}
-	if _, err := fmt.Fprint(outfile, "</ul><h2> Hydrui Server (Go)</h2><ul>"); err != nil {
+	if _, err := fmt.Fprint(outfile, "</ul><h2> Tucana Server (Go)</h2><ul>"); err != nil {
 		log.Fatal(err)
 	}
 	for _, pkg := range goPackages {

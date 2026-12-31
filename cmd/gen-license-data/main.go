@@ -30,17 +30,15 @@ func main() {
 				if err := f.Close(); err != nil {
 					log.Fatalf("Error closing output file: %v", err)
 				}
-				if err := exec.Command("npx", "prettier", "--write", filename).Run(); err != nil {
-					log.Fatalf("Error formatting output file: %v", err)
-				}
 			}()
 			writers = append(writers, f)
 		}
 		outfile = io.MultiWriter(writers...)
 	}
 	cmd := exec.Command(
-		"npx",
-		"license-checker-rseidelsohn",
+		"pnpm",
+		"dlx",
+		"license-checker-rseidelsohn@4.4.2",
 		"--json",
 		"--excludePrivatePackages",
 		"--relativeLicensePath",
@@ -139,7 +137,8 @@ following projects or developers.
 		log.Fatal(err)
 	}
 	for _, pkg := range npmPackages {
-		if _, err := fmt.Fprintf(outfile, `<li><a href="%s">%s %s</a>, %s`, pkg.Repository, pkg.Name, pkg.Version, pkg.Licenses); err != nil {
+		if _, err := fmt.Fprintf(outfile, `<li><a href="%s">%s %s</a>, %s</li>
+`, pkg.Repository, pkg.Name, pkg.Version, pkg.Licenses); err != nil {
 			log.Fatal(err)
 		}
 	}
@@ -147,11 +146,12 @@ following projects or developers.
 		log.Fatal(err)
 	}
 	for _, pkg := range goPackages {
-		if _, err := fmt.Fprintf(outfile, `<li><a href="%s">%s</a>, <a href="%s">%s</a>`, "https://"+pkg.URL, pkg.URL, pkg.LicenseURL, pkg.License); err != nil {
+		if _, err := fmt.Fprintf(outfile, `<li><a href="%s">%s</a>, <a href="%s">%s</a></li>
+`, "https://"+pkg.URL, pkg.URL, pkg.LicenseURL, pkg.License); err != nil {
 			log.Fatal(err)
 		}
 	}
-	if _, err := fmt.Fprintf(outfile, "</ul>"); err != nil {
+	if _, err := fmt.Fprintln(outfile, "</ul>"); err != nil {
 		log.Fatal(err)
 	}
 }

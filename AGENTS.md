@@ -1,0 +1,36 @@
+# Agent guide
+
+This repository is a fork of [hydrui/hydrui](https://github.com/hydrui/hydrui): a React client and a Go server for the hydrus network. The root `README.md` describes the stack, setup and commands. Where a page and the code disagree, the code is right: correct the page in the same change.
+
+## Toolchain
+
+- Use the Node version in `.nvmrc` and the pnpm version in `package.json`.
+- Install dependencies with `pnpm install --frozen-lockfile`.
+- Use Biome for formatting and linting, and TypeScript for type checks. Do not bring back npm, ESLint or Prettier.
+
+## Local checks
+
+Run checks that match the files changed:
+
+```bash
+pnpm check
+pnpm type-check
+pnpm test
+pnpm go:lint
+pnpm go:test
+```
+
+The Go checks need `internal/webdata/client.pack`: run `pnpm generate:pack` once.
+
+## Project conventions
+
+- Keep the diff with the original project small, so that its updates still merge. Do not reformat, rename or move original code without a reason.
+- Keep the credit to the original project in `README.md`, and leave the notice in `LICENSE` as it is.
+- Lint rules set to `warn` in `biome.json` are the ones the original code already breaks. Follow them in new code.
+- After a dependency change, run `pnpm deps:audit` and `pnpm generate:license`, and update `hash` in `nix/overlay/hydrui-www.nix`.
+- Write commits, comments and documentation in English, with Conventional Commits subjects.
+- Do not commit unless the user asks.
+
+## CI and releases
+
+`.github/workflows/README.md` documents the numbered workflow chain. Follow that structure when changing workflows.

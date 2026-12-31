@@ -1,0 +1,24 @@
+packages:
+  - web/hydrui-client
+  - web/hydrui-site
+  - web/hydrui-util
+
+# Do not reinstall before every `pnpm <script>`: the pre-commit hook stashes
+# unstaged files, and pnpm would then resync the lockfile on an old package.json.
+verifyDepsBeforeRun: warn
+engineStrict: true
+# Switch to the exact `packageManager` version instead of failing.
+pmOnFail: download
+saveExact: true
+strictPeerDependencies: false
+autoInstallPeers: true
+
+# Flat node_modules, like npm: the Vite config copies Ruffle and OGV.js from the
+# root node_modules, and license-checker only reads a flat tree.
+nodeLinker: hoisted
+
+allowBuilds:
+  "@parcel/watcher": true
+  canvas: false # optional dependency of pdfjs-dist, unused in the browser
+  esbuild: true
+  protobufjs: false # postinstall only prints a version warning

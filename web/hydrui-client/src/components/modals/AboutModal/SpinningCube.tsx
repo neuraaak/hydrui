@@ -230,6 +230,7 @@ export const SpinningCube: React.FC<SpinningCubeProps> = ({
       // Indices
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
 
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL call, not a React hook
       gl.useProgram(programInfo.program);
       gl.uniformMatrix4fv(
         programInfo.uniformLocations.projectionMatrix,

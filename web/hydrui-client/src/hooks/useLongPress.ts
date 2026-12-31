@@ -8,7 +8,7 @@ export default function useLongPress(
   const eventRef = useRef<React.PointerEvent>(null);
 
   useEffect(() => {
-    let timerId: NodeJS.Timeout | string | number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
     const event = eventRef.current;
     if (startLongPress && event) {
       timerId = setTimeout(() => callback(event), ms);

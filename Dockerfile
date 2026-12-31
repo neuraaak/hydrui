@@ -1,12 +1,14 @@
-FROM docker.io/library/node:alpine AS npmbuild
+FROM docker.io/library/node:26-alpine AS webbuild
 COPY . /work
 WORKDIR /work
-RUN npm ci && VITE_HYDRUI_VERSION=$(cat VERSION) npm run generate:pack
+RUN npm install --global "$(node -p "require('./package.json').packageManager")" \
+  && pnpm install --frozen-lockfile \
+  && VITE_HYDRUI_VERSION=$(cat VERSION) pnpm generate:pack
 
 FROM docker.io/library/golang:1-alpine AS gobuild
 COPY . /work
 WORKDIR /work
-COPY --from=npmbuild /work/internal/webdata/*.pack /work/internal/webdata
+COPY --from=webbuild /work/internal/webdata/*.pack /work/internal/webdata
 RUN go build -o /hydrui-server ./cmd/hydrui-server
 
 FROM scratch

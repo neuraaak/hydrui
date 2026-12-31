@@ -7,8 +7,10 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:subdir": "tsc && vite build --base /client/",
+    "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:ci": "vitest run --coverage"
   },
   "peerDependencies": {
     "pdfjs-dist": "^5",
@@ -32,13 +34,14 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^26",
     "terser": "^5.51.2",
-    "typescript": "^5",
+    "typescript": "^7.1.2",
     "vite": "^7",
     "vite-plugin-pwa": "^1.1.0",
     "vite-plugin-static-copy": "^3",
-    "vitest": "^3"
+    "vitest": "^5.1.2"
   },
   "license": "ISC"
 }

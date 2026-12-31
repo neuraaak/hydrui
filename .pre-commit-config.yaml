@@ -1,0 +1,61 @@
+# ///////////////////////////////////////////////////////////////
+# PRE-COMMIT CONFIGURATION — TypeScript / Go
+# ///////////////////////////////////////////////////////////////
+# Setup (run once per clone):
+#   pre-commit install
+#
+# Run manually on all files:
+#   pre-commit run --all-files
+#
+# package.json scripts used:
+#   pnpm check       → biome check .   (lint + format, whole project)
+#   pnpm type-check  → tsc --noEmit, in every package
+
+default_language_version:
+    node: system
+
+repos:
+    # ///////////////////////////////////////////////////////////////
+    # FILE HYGIENE
+    # ///////////////////////////////////////////////////////////////
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      rev: v5.0.0
+      hooks:
+          - id: trailing-whitespace
+            exclude: '\.md$'
+          - id: end-of-file-fixer
+          - id: check-yaml
+            args: ['--unsafe']
+            exclude: '^deploy/helm/.*/templates/'
+          - id: check-json
+            exclude: 'tsconfig.*\.json$'
+          - id: check-toml
+          - id: check-merge-conflict
+          - id: check-added-large-files
+            args: ['--maxkb=500']
+            exclude: 'pnpm-lock\.yaml$'
+
+    # ///////////////////////////////////////////////////////////////
+    # LOCAL HOOKS — via scripts package.json
+    # ///////////////////////////////////////////////////////////////
+    - repo: local
+      hooks:
+          - id: biome
+            name: Biome (lint + format)
+            language: system
+            entry: pnpm check
+            pass_filenames: false
+            types_or: [javascript, jsx, ts, tsx, json]
+
+          - id: tsc
+            name: TypeScript type-check
+            language: system
+            entry: pnpm type-check
+            pass_filenames: false
+            types_or: [ts, tsx]
+
+          - id: gofmt
+            name: gofmt
+            language: system
+            entry: gofmt -l -w
+            types: [go]

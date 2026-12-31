@@ -37,7 +37,7 @@ writeShellApplication {
   name = "gen-module-options";
   text = ''
     < ${builtins.toFile "nixosModuleOptions.json" (builtins.toJSON options)} \
-    npx prettier --stdin-filepath nixosModuleOptions.json \
+    pnpm exec biome format --stdin-file-path nixosModuleOptions.json \
     >./web/hydrui-site/src/_data/nixosModuleOptions.json
   '';
 }

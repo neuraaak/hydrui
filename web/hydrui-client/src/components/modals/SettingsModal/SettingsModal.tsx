@@ -1028,9 +1028,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
             You are currently using about{" "}
             {(usage.usage / 1024 / 1024).toFixed(2)} MiB (
             {((usage.usage / usage.quota) * 100).toFixed(2)}
-            %) of your storage quota ({(usage.quota / 1024 / 1024).toFixed(
-              2,
-            )}{" "}
+            %) of your storage quota ({(usage.quota / 1024 / 1024).toFixed(2)}{" "}
             MiB).
           </p>
         ) : undefined}

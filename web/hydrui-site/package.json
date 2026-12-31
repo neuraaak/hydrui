@@ -4,15 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npx @11ty/eleventy",
-    "dev": "npx @11ty/eleventy --serve",
-    "test": "echo \"Nothing to test\""
+    "build": "eleventy",
+    "dev": "eleventy --serve",
+    "type-check": "tsc --noEmit"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3",
     "@11ty/eleventy-plugin-vite": "^7",
-    "@shopify/prettier-plugin-liquid": "^1",
-    "prettier": "^3",
     "sass": "^1"
   },
   "license": "ISC"

@@ -1,0 +1,149 @@
+name: 01 · CI
+
+# Quality gate on every pull request and, through 02-tag-sync, on every push to
+# master. Mirrors the local commands: `pnpm check`, `pnpm type-check`,
+# `pnpm test`, `pnpm go:lint`, `pnpm go:test` and `pnpm build:server`.
+
+# No bare push trigger: PRs cover feature branches, and on master CI runs as the
+# release gate via workflow_call from 02-tag-sync.yml. This keeps exactly one CI
+# run per change.
+on:
+  pull_request:
+  workflow_call: # called by 02-tag-sync.yml as the release gate
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Cancel superseded PR runs; never cancel a run on master (it may be releasing).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install-deps:
+    name: Install & cache deps
+    uses: ./.github/workflows/00-install-deps.yml
+
+  quality:
+    name: Lint & format
+    needs: [install-deps]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Same command as the pre-commit hook: a green commit stays green here.
+      - run: pnpm check
+
+  type-check:
+    name: Type check
+    needs: [install-deps]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm type-check
+
+  security:
+    name: Security & licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Runtime dependencies only. Separate from `quality`, so that an upstream
+      # advisory reddens its own job instead of the deterministic gate.
+      - run: pnpm deps:audit
+      - run: pnpm lint:license
+
+  test:
+    name: Web tests (${{ matrix.os }})
+    needs: [quality, type-check]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:ci
+
+  go:
+    name: Go lint & tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable # go.mod only sets the minimum
+      # The server embeds this file. Lint and tests only need it to exist; the
+      # `build` job makes the real one.
+      - run: touch internal/webdata/client.pack
+        shell: bash
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        if: runner.os == 'Linux'
+        with:
+          version: v2.15.0
+      - run: go test ./...
+
+  build:
+    name: Build
+    needs: [test, go]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable # go.mod only sets the minimum
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:server
+      # Generated Go files must match their sources.
+      - run: pnpm generate:go
+      - run: git diff --exit-code

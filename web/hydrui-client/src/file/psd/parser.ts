@@ -559,7 +559,7 @@ export class PSDParser {
    * @param layer The layer with loaded channel data
    * @returns RGBA pixel data as Uint8ClampedArray or null if data couldn't be extracted
    */
-  extractLayerPixels(layer: PSDLayer): Uint8ClampedArray | null {
+  extractLayerPixels(layer: PSDLayer): Uint8ClampedArray<ArrayBuffer> | null {
     if (!this.document.header) return null;
     if (layer.width <= 0 || layer.height <= 0) return null;
 
@@ -654,7 +654,7 @@ export class PSDParser {
    * @param layer The layer with loaded channel data
    * @returns Mask pixel data (RGBA) as Uint8ClampedArray, or null if no mask exists
    */
-  extractLayerMask(mask: PSDLayerMask): Uint8ClampedArray | null {
+  extractLayerMask(mask: PSDLayerMask): Uint8ClampedArray<ArrayBuffer> | null {
     if (!mask.maskData) return null;
 
     const maskWidth = mask.right - mask.left;

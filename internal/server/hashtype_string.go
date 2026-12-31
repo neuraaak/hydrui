@@ -18,8 +18,9 @@ const _HashType_name = "HashTypeUnknownHashTypeBcryptHashTypeSHA1"
 var _HashType_index = [...]uint8{0, 15, 29, 41}
 
 func (i HashType) String() string {
-	if i < 0 || i >= HashType(len(_HashType_index)-1) {
+	if i < 0 || i > 2 {
 		return "HashType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _HashType_name[_HashType_index[i]:_HashType_index[i+1]]
+	idx := int64(i) - 0
+	return _HashType_name[_HashType_index[idx]:_HashType_index[idx+1]]
 }

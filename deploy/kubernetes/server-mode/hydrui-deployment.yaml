@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
         - name: hydrui
-          image: ghcr.io/hydrui/hydrui:edge
+          image: ghcr.io/neuraaak/hydrui:latest
+          imagePullPolicy: IfNotPresent
           args:
             - "-htpasswd=/secrets/htpasswd"
             - "-hydrus-url=http://hydrus:45869"

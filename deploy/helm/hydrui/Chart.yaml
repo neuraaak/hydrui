@@ -3,7 +3,7 @@ name: hydrui
 description: A Helm chart for Hydrui - A web-based UI for Hydrus Network
 type: application
 version: 0.1.0
-appVersion: edge
+appVersion: latest
 keywords:
   - hydrui
   - hydrus

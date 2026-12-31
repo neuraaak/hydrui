@@ -27,8 +27,8 @@
 
     with subtest("Docker container builds"):
       machine.succeed("mkdir -p /var/lib/rancher/k3s/agent/images/")
-      machine.succeed("docker build -t ghcr.io/hydrui/hydrui:edge ${../..}")
-      machine.succeed("docker save -o /var/lib/rancher/k3s/agent/images/hydrui.tar ghcr.io/hydrui/hydrui:edge")
+      machine.succeed("docker build -t ghcr.io/neuraaak/hydrui:latest ${../..}")
+      machine.succeed("docker save -o /var/lib/rancher/k3s/agent/images/hydrui.tar ghcr.io/neuraaak/hydrui:latest")
       machine.wait_until_succeeds("k3s ctr images list | grep hydrui")
 
     with subtest("Client-only mode deployment"):

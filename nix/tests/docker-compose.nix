@@ -14,7 +14,7 @@
     machine.wait_for_unit("multi-user.target")
 
     with subtest("Docker container builds"):
-      machine.succeed("docker build -t ghcr.io/hydrui/hydrui:edge ${../..}")
+      machine.succeed("docker build -t ghcr.io/neuraaak/hydrui:latest ${../..}")
 
     with subtest("Client-only mode compose"):
       machine.succeed("cd ${../../deploy/compose/client-only} && docker compose up -d")

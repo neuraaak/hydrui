@@ -6,9 +6,9 @@ mode: "client-only"
 
 hydrui:
   image:
-    repository: ghcr.io/hydrui/hydrui
+    repository: ghcr.io/neuraaak/hydrui
     pullPolicy: IfNotPresent
-    tag: edge
+    tag: latest
 
   imagePullSecrets: []
 

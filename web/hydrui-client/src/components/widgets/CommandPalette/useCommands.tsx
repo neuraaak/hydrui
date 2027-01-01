@@ -1,4 +1,5 @@
 import {
+  ChartPieIcon,
   CopyIcon,
   FolderIcon,
   GalleryHorizontalEndIcon,
@@ -36,6 +37,9 @@ export interface CommandGroup {
 
 interface AppActions {
   openReview: () => void;
+  openOverview: () => void;
+  // Leaves the overview, for the commands about the files of a page.
+  openLibrary: () => void;
   toggleSidePanel: () => void;
   openSettings: () => void;
   openAbout: () => void;
@@ -60,6 +64,8 @@ function listPages(tabs: Tab[], parents: string[] = []): [string, Tab][] {
 
 export function useCommands({
   openReview,
+  openOverview,
+  openLibrary,
   toggleSidePanel,
   openSettings,
   openAbout,
@@ -73,6 +79,11 @@ export function useCommands({
   } = usePageStore();
   const { setFileLayout, setAppearance } = usePreferencesActions();
 
+  const showAs = (layout: Parameters<typeof setFileLayout>[0]) => {
+    openLibrary();
+    setFileLayout(layout);
+  };
+
   return [
     {
       label: "Go to",
@@ -83,11 +94,20 @@ export function useCommands({
           icon: <ListChecksIcon />,
           run: openReview,
         },
+        {
+          id: "overview",
+          label: "Open the overview",
+          icon: <ChartPieIcon />,
+          run: openOverview,
+        },
         ...listPages(tabs).map(([name, { key, type }]) => ({
           id: `page-${key}`,
           label: name,
           icon: PAGE_ICONS[type],
-          run: () => setPage(key, type),
+          run: () => {
+            openLibrary();
+            setPage(key, type);
+          },
         })),
       ],
     },
@@ -98,19 +118,19 @@ export function useCommands({
           id: "mosaic",
           label: "Show as mosaic",
           icon: <GalleryHorizontalEndIcon />,
-          run: () => setFileLayout("mosaic"),
+          run: () => showAs("mosaic"),
         },
         {
           id: "grid",
           label: "Show as grid",
           icon: <LayoutGridIcon />,
-          run: () => setFileLayout("grid"),
+          run: () => showAs("grid"),
         },
         {
           id: "table",
           label: "Show as table",
           icon: <Table2Icon />,
-          run: () => setFileLayout("table"),
+          run: () => showAs("table"),
         },
         {
           id: "side-panel",

@@ -31,11 +31,12 @@ import { useServices } from "@/store/servicesStore";
 import { useToastActions } from "@/store/toastStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 import { ROW_HEIGHT } from "@/utils/appearance";
-import { defaultUnnamespacedColor, namespaceColor } from "@/utils/tagColors";
+import { tagGroupColor } from "@/utils/tagColors";
 import {
   countOffsetsBelow,
   getNamespace,
   getRowOffsets,
+  getTagName,
   getTagRows,
   groupByNamespace,
 } from "@/utils/tagGroups";
@@ -638,9 +639,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
                 const namespace = row.isGroup
                   ? row.namespace
                   : getNamespace(row.tag.value);
-                const color = namespace
-                  ? namespaceColor(namespace, tagColors)
-                  : defaultUnnamespacedColor(tagColors);
+                const color = tagGroupColor(namespace, tagColors);
                 if (row.isGroup) {
                   return (
                     <TagGroupHeader
@@ -799,7 +798,7 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
         >
           <span style={isSelected ? undefined : { color }}>
             {/* The header of the group already shows the namespace. */}
-            {tag.slice(tag.indexOf(":") + 1) || tag}
+            {getTagName(tag)}
           </span>
         </button>
         <span

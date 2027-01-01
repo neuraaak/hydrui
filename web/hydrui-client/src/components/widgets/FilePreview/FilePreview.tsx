@@ -1,7 +1,6 @@
 import { ArchiveIcon, ArchiveRestoreIcon } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 
-import type { FileMetadata } from "@/api/types";
 import FileRating from "@/components/widgets/FileRating/FileRating";
 import FileViewer from "@/components/widgets/FileViewer/FileViewer";
 import { ServiceType } from "@/constants/services";
@@ -16,20 +15,9 @@ import {
   formatTimestampFull,
 } from "@/utils/format";
 import { saveRating } from "@/utils/saveRating";
-import { getDisplayTags, getNamespace } from "@/utils/tagGroups";
+import { getFileTitle } from "@/utils/tagGroups";
 
 import { getFileDomains, getFileTimeImported } from "./fileMetadata";
-
-// Names a file after its first tags, as hydrus files have no name.
-function getTitle(fileData: FileMetadata): string {
-  return (
-    getDisplayTags(fileData)
-      .filter(({ value }) => getNamespace(value) === "")
-      .slice(0, 3)
-      .map(({ value }) => value)
-      .join(", ") || `File ${fileData.file_id}`
-  );
-}
 
 interface FilePreviewProps {
   // Shows this file instead of the active one.
@@ -146,7 +134,9 @@ const FilePreview: React.FC<FilePreviewProps> = ({
   }
 
   return (
-    <div className="flex grow flex-col overflow-x-hidden overflow-y-auto rounded-box border border-line bg-base-100 p-panel">
+    <div
+      className={`flex flex-col p-panel ${detailsOnly ? "" : "grow overflow-x-hidden overflow-y-auto rounded-box border border-line bg-base-100"}`}
+    >
       {!detailsOnly && (
         <div className="relative flex min-h-25 grow items-center justify-center overflow-hidden rounded-thumbnail bg-base-200">
           <FileViewer
@@ -168,7 +158,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
       {!detailsOnly && (
         <div className="mt-2 flex h-8 shrink-0 items-center gap-2">
           <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">
-            {getTitle(fileData)}
+            {getFileTitle(fileData)}
           </h3>
           {favourite && (
             <FileRating

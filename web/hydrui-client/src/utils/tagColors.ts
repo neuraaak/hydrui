@@ -33,3 +33,13 @@ export function defaultUnnamespacedColor(
     ? "var(--tag-unnamespaced)"
     : tagColors.defaultUnnamespacedColor;
 }
+
+// Color of the tags of a namespace, which is empty for the tags without one.
+export function tagGroupColor(
+  namespace: string,
+  tagColors: TagColorPreferences,
+): string {
+  return namespace
+    ? namespaceColor(namespace, tagColors)
+    : defaultUnnamespacedColor(tagColors);
+}

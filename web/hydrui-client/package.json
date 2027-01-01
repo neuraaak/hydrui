@@ -22,6 +22,7 @@
     "@fontsource-variable/inter": "6.0.2",
     "@fontsource-variable/jetbrains-mono": "6.0.2",
     "@ruffle-rs/ruffle": "^0.1.0-nightly.2025.3.15",
+    "blurhash": "2.0.5",
     "focus-trap-react": "^11.0.4",
     "lucide-react": "1.97.0",
     "ogv": "^1.9.0",

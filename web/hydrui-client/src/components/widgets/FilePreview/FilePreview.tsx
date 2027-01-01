@@ -1,10 +1,12 @@
+import { ArchiveIcon, ArchiveRestoreIcon } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 
+import type { FileMetadata } from "@/api/types";
 import FileRating from "@/components/widgets/FileRating/FileRating";
 import FileViewer from "@/components/widgets/FileViewer/FileViewer";
 import { ServiceType } from "@/constants/services";
 import { useFileRatings } from "@/hooks/useFileRatings";
-import { usePageStore } from "@/store/pageStore";
+import { usePageActions, usePageStore } from "@/store/pageStore";
 import { useServices } from "@/store/servicesStore";
 import { useToastStore } from "@/store/toastStore";
 import {
@@ -14,8 +16,20 @@ import {
   formatTimestampFull,
 } from "@/utils/format";
 import { saveRating } from "@/utils/saveRating";
+import { getDisplayTags, getNamespace } from "@/utils/tagGroups";
 
 import { getFileDomains, getFileTimeImported } from "./fileMetadata";
+
+// Names a file after its first tags, as hydrus files have no name.
+function getTitle(fileData: FileMetadata): string {
+  return (
+    getDisplayTags(fileData)
+      .filter(({ value }) => getNamespace(value) === "")
+      .slice(0, 3)
+      .map(({ value }) => value)
+      .join(", ") || `File ${fileData.file_id}`
+  );
+}
 
 interface FilePreviewProps {
   // Shows this file instead of the active one.
@@ -46,7 +60,11 @@ const FilePreview: React.FC<FilePreviewProps> = ({
     : -1;
   const fileData = loadedFiles[activeFileIndex];
   const services = useServices();
-  const { ratings } = useFileRatings(fileData || null);
+  const { ratings, likeRatings } = useFileRatings(fileData || null);
+  const { archiveFiles, unarchiveFiles } = usePageActions();
+  // The first like is next to the title, the other ratings are in the list.
+  const favourite = detailsOnly ? undefined : likeRatings[0];
+  const listedRatings = ratings.filter((rating) => rating !== favourite);
   const {
     actions: { addToast },
   } = useToastStore();
@@ -90,9 +108,22 @@ const FilePreview: React.FC<FilePreviewProps> = ({
     }
   };
 
+  const handleArchive = async () => {
+    if (!fileData) return;
+    try {
+      await (fileData.is_inbox ? archiveFiles : unarchiveFiles)([
+        fileData.file_id,
+      ]);
+    } catch (error) {
+      console.error("Failed to update the file:", error);
+      addToast("Failed to update the file", "error");
+    }
+  };
+  const archiveLabel = fileData?.is_inbox ? "Archive" : "Re-inbox";
+
   if (!activeFileId) {
     return (
-      <div className="grow rounded-box bg-base-100 py-4 text-center text-sm text-content-muted">
+      <div className="grow rounded-box border border-line bg-base-100 py-4 text-center text-sm text-content-muted">
         No file selected
       </div>
     );
@@ -100,7 +131,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
 
   if (isLoadingFiles && !fileData) {
     return (
-      <div className="flex h-1/2 grow items-center justify-center rounded-box bg-base-100">
+      <div className="flex h-1/2 grow items-center justify-center rounded-box border border-line bg-base-100">
         <div className="loading size-8 loading-spinner text-content-muted"></div>
       </div>
     );
@@ -108,14 +139,14 @@ const FilePreview: React.FC<FilePreviewProps> = ({
 
   if (!fileData) {
     return (
-      <div className="grow rounded-box bg-base-100 py-4 text-center text-sm text-content-muted">
+      <div className="grow rounded-box border border-line bg-base-100 py-4 text-center text-sm text-content-muted">
         File not found
       </div>
     );
   }
 
   return (
-    <div className="flex grow flex-col overflow-x-hidden overflow-y-auto rounded-box bg-base-100 p-panel">
+    <div className="flex grow flex-col overflow-x-hidden overflow-y-auto rounded-box border border-line bg-base-100 p-panel">
       {!detailsOnly && (
         <div className="relative flex min-h-25 grow items-center justify-center overflow-hidden rounded-thumbnail bg-base-200">
           <FileViewer
@@ -134,112 +165,138 @@ const FilePreview: React.FC<FilePreviewProps> = ({
         </div>
       )}
 
-      <div className={`flex-none text-xs ${detailsOnly ? "" : "mt-panel"}`}>
-        <div className="mb-1 flex justify-between gap-2 leading-4">
-          <span className="shrink-0 text-content-muted">Dimensions</span>
-          <span className="min-w-0 text-right wrap-anywhere text-base-content">
-            {fileData.width} × {fileData.height}
-          </span>
+      {!detailsOnly && (
+        <div className="mt-2 flex h-8 shrink-0 items-center gap-2">
+          <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">
+            {getTitle(fileData)}
+          </h3>
+          {favourite && (
+            <FileRating
+              rating={favourite}
+              readOnly={updatingServices.has(favourite.serviceKey)}
+              isLoading={updatingServices.has(favourite.serviceKey)}
+              onChange={(value) =>
+                handleRatingChange(favourite.serviceKey, value)
+              }
+            />
+          )}
+          <button
+            type="button"
+            className="flex size-8 shrink-0 items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content [&_svg]:size-4.5"
+            title={archiveLabel}
+            aria-label={archiveLabel}
+            onClick={handleArchive}
+          >
+            {fileData.is_inbox ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
+          </button>
         </div>
-        <div className="mb-1 flex justify-between gap-2 leading-4">
-          <span className="shrink-0 text-content-muted">Size</span>
-          <span className="min-w-0 text-right wrap-anywhere text-base-content">
-            {formatFileSize(fileData.size)}
-          </span>
-        </div>
-        <div className="mb-1 flex justify-between gap-2 leading-4">
-          <span className="shrink-0 text-content-muted">Type</span>
-          <span className="min-w-0 text-right wrap-anywhere text-base-content">
-            {fileData.mime}
-          </span>
-        </div>
-        {fileData.duration && (
-          <div className="mb-1 flex justify-between gap-2 leading-4">
-            <span className="shrink-0 text-content-muted">Duration</span>
-            <span className="min-w-0 text-right wrap-anywhere text-base-content">
-              {formatDuration(Math.ceil(fileData.duration / 1000))}
-            </span>
+      )}
+
+      <div className={`flex-none text-xs ${detailsOnly ? "" : "mt-1"}`}>
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 leading-4">
+          <div className="min-w-0">
+            <dt className="text-content-muted">Dimensions</dt>
+            <dd className="font-mono wrap-anywhere text-base-content">
+              {fileData.width} × {fileData.height}
+            </dd>
           </div>
-        )}
-        <div className="mb-1 flex justify-between gap-2 leading-4">
-          <span className="shrink-0 text-content-muted">Status</span>
-          <span className="min-w-0 text-right wrap-anywhere text-base-content">
-            {fileData.is_deleted
-              ? "Deleted"
-              : fileData.is_trashed
-                ? "Trashed"
-                : fileData.is_inbox
-                  ? "Inbox"
-                  : "Archived"}
-          </span>
-        </div>
-        {domains.length > 0 && (
-          <div className="mb-1 flex justify-between gap-2 leading-4">
-            <span className="shrink-0 text-content-muted">Domains</span>
-            <span className="min-w-0 text-right wrap-anywhere text-base-content">
-              {domains.map((domain, index) => {
-                const formattedTime =
-                  domain.timeImported !== undefined
-                    ? formatTimestampFull(domain.timeImported)
-                    : "";
-                const timeLabel =
-                  domain.type === ServiceType.LOCAL_FILE_TRASH_DOMAIN
-                    ? "Trashed"
-                    : "Imported";
-                return (
-                  <React.Fragment key={domain.serviceKey}>
-                    {index > 0 && ", "}
-                    <span
-                      title={
-                        formattedTime
-                          ? `${timeLabel}: ${formattedTime}`
-                          : undefined
-                      }
-                    >
-                      {domain.name}
-                    </span>
-                  </React.Fragment>
-                );
-              })}
-            </span>
+          <div className="min-w-0">
+            <dt className="text-content-muted">Size</dt>
+            <dd className="font-mono wrap-anywhere text-base-content">
+              {formatFileSize(fileData.size)}
+            </dd>
           </div>
-        )}
-        {(
-          [
-            ["Imported", timeImported],
-            ["Modified", fileData.time_modified],
-            ["Archived", fileData.time_archived],
-          ] as const
-        ).map(([label, timestamp]) => {
-          if (timestamp == null) {
-            return null;
-          }
-          const formatted = formatTimestamp(timestamp);
-          if (!formatted) {
-            return null;
-          }
-          return (
-            <div
-              className="mb-1 flex justify-between gap-2 leading-4"
-              key={label}
-            >
-              <span className="shrink-0 text-content-muted">{label}</span>
-              <span
-                className="min-w-0 text-right wrap-anywhere text-base-content"
-                title={formatTimestampFull(timestamp) || undefined}
-              >
-                {formatted}
-              </span>
+          <div className="min-w-0">
+            <dt className="text-content-muted">Type</dt>
+            <dd className="font-mono wrap-anywhere text-base-content">
+              {fileData.mime}
+            </dd>
+          </div>
+          {fileData.duration && (
+            <div className="min-w-0">
+              <dt className="text-content-muted">Duration</dt>
+              <dd className="font-mono wrap-anywhere text-base-content">
+                {formatDuration(Math.ceil(fileData.duration / 1000))}
+              </dd>
             </div>
-          );
-        })}
+          )}
+          <div className="min-w-0">
+            <dt className="text-content-muted">Status</dt>
+            <dd className="font-mono wrap-anywhere text-base-content">
+              {fileData.is_deleted
+                ? "Deleted"
+                : fileData.is_trashed
+                  ? "Trashed"
+                  : fileData.is_inbox
+                    ? "Inbox"
+                    : "Archived"}
+            </dd>
+          </div>
+          {domains.length > 0 && (
+            <div className="col-span-2 min-w-0">
+              <dt className="text-content-muted">Domains</dt>
+              <dd className="font-mono wrap-anywhere text-base-content">
+                {domains.map((domain, index) => {
+                  const formattedTime =
+                    domain.timeImported !== undefined
+                      ? formatTimestampFull(domain.timeImported)
+                      : "";
+                  const timeLabel =
+                    domain.type === ServiceType.LOCAL_FILE_TRASH_DOMAIN
+                      ? "Trashed"
+                      : "Imported";
+                  return (
+                    <React.Fragment key={domain.serviceKey}>
+                      {index > 0 && ", "}
+                      <span
+                        title={
+                          formattedTime
+                            ? `${timeLabel}: ${formattedTime}`
+                            : undefined
+                        }
+                      >
+                        {domain.name}
+                      </span>
+                    </React.Fragment>
+                  );
+                })}
+              </dd>
+            </div>
+          )}
+          {(
+            [
+              ["Imported", timeImported],
+              ["Modified", fileData.time_modified],
+              ["Archived", fileData.time_archived],
+            ] as const
+          ).map(([label, timestamp]) => {
+            if (timestamp == null) {
+              return null;
+            }
+            const formatted = formatTimestamp(timestamp);
+            if (!formatted) {
+              return null;
+            }
+            return (
+              <div className="min-w-0" key={label}>
+                <dt className="text-content-muted">{label}</dt>
+                <dd
+                  className="font-mono wrap-anywhere text-base-content"
+                  title={formatTimestampFull(timestamp) || undefined}
+                >
+                  {formatted}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
 
         {/* Ratings section */}
-        {ratings.length > 0 && (
+        {listedRatings.length > 0 && (
           <>
             <div className="my-2 border-t border-line"></div>
             <div className="file-preview-ratings-list">
-              {ratings.map((rating) => (
+              {listedRatings.map((rating) => (
                 <div
                   className="mb-1 flex items-center justify-between"
                   key={rating.serviceKey}

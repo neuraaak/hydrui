@@ -67,7 +67,7 @@ export const useUIStateStore = create<UIState>()(
       scrollLocks: {},
       autotagModel: "",
       autotagThreshold: 0.85,
-      sidebarWidthPercent: 25,
+      sidebarWidthPercent: 20,
       sidebarHidden: false,
       tagListHeightPercent: 50,
       tagListHidden: false,

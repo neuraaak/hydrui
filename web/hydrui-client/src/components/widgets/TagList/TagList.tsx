@@ -1,4 +1,10 @@
-import { MinusIcon, PlusIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  MinusIcon,
+  PencilIcon,
+  PlusIcon,
+  TagIcon,
+} from "lucide-react";
 import React, {
   CSSProperties,
   useCallback,
@@ -10,7 +16,6 @@ import React, {
 } from "react";
 
 import { FileMetadata } from "@/api/types";
-import TagLabel from "@/components/widgets/TagLabel/TagLabel";
 import { ContentUpdateAction } from "@/constants/contentUpdates";
 import { REAL_TAG_SERVICES } from "@/constants/services";
 import { useContextMenu } from "@/hooks/useContextMenu";
@@ -26,10 +31,12 @@ import { useServices } from "@/store/servicesStore";
 import { useToastActions } from "@/store/toastStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 import { ROW_HEIGHT } from "@/utils/appearance";
+import { defaultUnnamespacedColor, namespaceColor } from "@/utils/tagColors";
 import {
   countOffsetsBelow,
   getNamespace,
   getRowOffsets,
+  getTagRows,
   groupByNamespace,
 } from "@/utils/tagGroups";
 
@@ -49,7 +56,7 @@ const SCROLL_SLACK = 200;
 const COUNT_YIELD_INTERVAL = 1000;
 
 // Space between two groups of tags, in pixels.
-const TAG_GROUP_GAP = 6;
+const TAG_GROUP_GAP = 8;
 
 async function getTagCounts(files: FileMetadata[], useDisplay: boolean) {
   const fileTagCounts = new Map<string, Set<number>>();
@@ -127,6 +134,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
   const {
     useVirtualViewport,
     appearance: { density },
+    tagColors,
   } = usePreferencesStore();
   const selectedFiles = useMemo(() => {
     if (loadedFileCount) {
@@ -176,10 +184,31 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         : tagCounts,
     );
   }, [tagCounts, tagFilter, quickEdit]);
-  const rowOffsets = useMemo(
-    () => getRowOffsets(tagSummary, ROW_HEIGHT[density], TAG_GROUP_GAP),
-    [tagSummary, density],
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const isFiltering = !quickEdit && tagFilter.trim() !== "";
+  // Every match of the filter shows, also in a collapsed group.
+  const rows = useMemo(
+    () => getTagRows(tagSummary, isFiltering ? undefined : collapsed),
+    [tagSummary, collapsed, isFiltering],
   );
+  const visibleTags = useMemo(
+    () => rows.flatMap((row) => (row.isGroup ? [] : row.tag)),
+    [rows],
+  );
+  const highestCount = useMemo(
+    () => tagCounts.reduce((highest, tag) => Math.max(highest, tag.count), 1),
+    [tagCounts],
+  );
+  const rowOffsets = useMemo(
+    () => getRowOffsets(rows, ROW_HEIGHT[density], TAG_GROUP_GAP),
+    [rows, density],
+  );
+
+  const toggleGroup = (namespace: string) => {
+    const next = new Set(collapsed);
+    if (!next.delete(namespace)) next.add(namespace);
+    setCollapsed(next);
+  };
 
   const tagServices = useMemo(
     () =>
@@ -204,20 +233,20 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [renderView, setRenderView] = useState({
     firstIndex: 0,
-    lastIndex: tagSummary.length,
+    lastIndex: rows.length,
   });
 
-  let renderTags: typeof tagSummary;
+  let renderRows: typeof rows;
   if (useVirtualViewport) {
-    renderTags = tagSummary.slice(renderView.firstIndex, renderView.lastIndex);
+    renderRows = rows.slice(renderView.firstIndex, renderView.lastIndex);
   } else {
-    renderTags = tagSummary;
+    renderRows = rows;
   }
 
   const handleRecalculateRenderView = useCallback(() => {
     if (!useVirtualViewport) return;
     if (!listRef.current) return;
-    const rows = rowOffsets.length - 1;
+    const rowCount = rowOffsets.length - 1;
     const viewTop = listRef.current.scrollTop - SCROLL_SLACK;
     const viewBottom =
       listRef.current.scrollTop +
@@ -225,10 +254,10 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
       SCROLL_SLACK;
     setRenderView({
       firstIndex: Math.min(
-        rows,
+        rowCount,
         Math.max(0, countOffsetsBelow(rowOffsets, viewTop) - 1),
       ),
-      lastIndex: Math.min(rows, countOffsetsBelow(rowOffsets, viewBottom)),
+      lastIndex: Math.min(rowCount, countOffsetsBelow(rowOffsets, viewBottom)),
     });
   }, [rowOffsets, useVirtualViewport]);
 
@@ -261,8 +290,8 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
       // Handle multi-select with Shift or Ctrl/Cmd
       if (event.shiftKey) {
         // Select range of tags
-        const tagIndex = tagSummary.findIndex((t) => t.value === tag);
-        const lastSelectedTagIndex = tagSummary.findIndex(
+        const tagIndex = visibleTags.findIndex((t) => t.value === tag);
+        const lastSelectedTagIndex = visibleTags.findIndex(
           (t) => t.value === selectedTags[selectedTags.length - 1],
         );
 
@@ -270,7 +299,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
           const start = Math.min(tagIndex, lastSelectedTagIndex);
           const end = Math.max(tagIndex, lastSelectedTagIndex);
 
-          const tagsInRange = tagSummary
+          const tagsInRange = visibleTags
             .slice(start, end + 1)
             .map((t) => t.value);
 
@@ -290,7 +319,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         setSelectedTags([tag]);
       }
     },
-    [tagSummary, selectedTags, setSelectedTags],
+    [visibleTags, selectedTags, setSelectedTags],
   );
 
   // Add tag to search
@@ -518,7 +547,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
 
   return (
     <div
-      className="flex shrink-0 flex-col overflow-hidden rounded-box bg-base-100 pt-panel"
+      className="flex shrink-0 flex-col overflow-hidden rounded-box border border-line bg-base-100 pt-panel"
       style={style}
     >
       <div className="mb-2 flex items-center justify-between gap-2 px-panel">
@@ -530,11 +559,12 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         </h3>
         <button
           type="button"
-          className="h-row shrink-0 rounded-field bg-base-300 px-2.5 text-sm text-base-content hover:bg-hover aria-pressed:bg-primary aria-pressed:text-primary-content"
+          className="flex h-row shrink-0 items-center gap-1.5 rounded-field border border-line bg-base-300 px-2.5 text-sm text-base-content hover:bg-hover aria-pressed:bg-primary aria-pressed:text-primary-content"
           aria-pressed={quickEdit}
           onClick={() => setQuickEdit(!quickEdit)}
         >
-          Quick edit
+          <PencilIcon className="size-3.5" />
+          {quickEdit ? "Done" : "Edit"}
         </button>
       </div>
       {quickEdit && activeServiceKey ? (
@@ -547,14 +577,17 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
           />
         </div>
       ) : (
-        <input
-          type="search"
-          className="mx-panel mb-2 h-control shrink-0 rounded-field border border-edge bg-base-200 px-2.5 text-sm text-base-content focus:border-primary-edge focus:outline-hidden"
-          placeholder="Filter tags"
-          aria-label="Filter tags"
-          value={tagFilter}
-          onChange={(e) => setTagFilter(e.currentTarget.value)}
-        />
+        <label className="mx-panel mb-2 flex h-control shrink-0 items-center gap-2 rounded-field border border-line bg-base-200 px-2.5 text-sm text-content-muted focus-within:border-primary-edge">
+          <TagIcon className="size-3.5 shrink-0" />
+          <input
+            type="search"
+            className="min-w-0 flex-1 text-base-content focus:outline-hidden"
+            placeholder="Filter tags"
+            aria-label="Filter tags"
+            value={tagFilter}
+            onChange={(e) => setTagFilter(e.currentTarget.value)}
+          />
+        </label>
       )}
 
       {!isLoadingPaused && isLoadingFiles && selectedFiles.length === 0 ? (
@@ -563,7 +596,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         </div>
       ) : (
         <div
-          className="grow overflow-y-auto px-[calc(var(--panel-padding)-6px)]"
+          className="grow overflow-y-auto px-[calc(var(--panel-padding)-6px)] pb-2"
           ref={listRef}
           onScroll={handleRecalculateRenderView}
         >
@@ -601,31 +634,50 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
                   }}
                 ></li>
               )}
-              {renderTags.map((tag, index) => (
-                <TagListEntry
-                  key={tag.value}
-                  tag={tag.value}
-                  count={tag.count}
-                  totalCount={selectedFiles.length}
-                  selectedTags={selectedTags}
-                  handleTagClick={handleTagClick}
-                  handleContextMenu={handleContextMenu}
-                  handleAddTag={handleAddTag}
-                  handleRemoveTag={handleRemoveTag}
-                  quickEdit={quickEdit}
-                  startsGroup={
-                    index > 0 &&
-                    getNamespace(tag.value) !==
-                      getNamespace(renderTags[index - 1]!.value)
-                  }
-                />
-              ))}
+              {renderRows.map((row, index) => {
+                const namespace = row.isGroup
+                  ? row.namespace
+                  : getNamespace(row.tag.value);
+                const color = namespace
+                  ? namespaceColor(namespace, tagColors)
+                  : defaultUnnamespacedColor(tagColors);
+                if (row.isGroup) {
+                  return (
+                    <TagGroupHeader
+                      key={`group ${namespace}`}
+                      name={namespace || "general"}
+                      size={row.size}
+                      color={color}
+                      expanded={isFiltering || !collapsed.has(namespace)}
+                      hasGap={index > 0}
+                      onToggle={() => toggleGroup(namespace)}
+                    />
+                  );
+                }
+                const { tag } = row;
+                return (
+                  <TagListEntry
+                    key={tag.value}
+                    color={color}
+                    share={tag.count / highestCount}
+                    tag={tag.value}
+                    count={tag.count}
+                    totalCount={selectedFiles.length}
+                    selectedTags={selectedTags}
+                    handleTagClick={handleTagClick}
+                    handleContextMenu={handleContextMenu}
+                    handleAddTag={handleAddTag}
+                    handleRemoveTag={handleRemoveTag}
+                    quickEdit={quickEdit}
+                  />
+                );
+              })}
               {useVirtualViewport && (
                 <li
                   style={{
                     visibility: "hidden",
                     height:
-                      (rowOffsets[tagSummary.length] ?? 0) -
+                      (rowOffsets[rows.length] ?? 0) -
                       (rowOffsets[renderView.lastIndex] ?? 0),
                     margin: "0px",
                     padding: "0px",
@@ -640,8 +692,48 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
   );
 }
 
+function TagGroupHeader({
+  name,
+  size,
+  color,
+  expanded,
+  hasGap,
+  onToggle,
+}: Readonly<{
+  name: string;
+  size: number;
+  color: string;
+  expanded: boolean;
+  hasGap: boolean;
+  onToggle: () => void;
+}>) {
+  return (
+    <li style={hasGap ? { marginTop: TAG_GROUP_GAP } : undefined}>
+      <button
+        type="button"
+        className="group flex h-row w-full items-center gap-2 rounded-field px-1.5 text-left text-xs font-medium text-content-muted hover:text-base-content focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-text"
+        aria-expanded={expanded}
+        onClick={onToggle}
+      >
+        <span
+          className="size-2 shrink-0 rounded-[3px]"
+          style={{ backgroundColor: color }}
+        />
+        <span className="truncate">{name}</span>
+        <ChevronDownIcon
+          className={`size-3.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 ${expanded ? "" : "-rotate-90 opacity-100"}`}
+        />
+        <span className="ml-auto font-normal tabular-nums">{size}</span>
+      </button>
+    </li>
+  );
+}
+
 interface TagListEntryProps {
   tag: string;
+  color: string;
+  // Part of the row that the bar behind the tag fills, from 0 to 1
+  share: number;
   count: number;
   totalCount: number;
   selectedTags: string[];
@@ -650,12 +742,13 @@ interface TagListEntryProps {
   handleAddTag: (tag: string) => void;
   handleRemoveTag: (tag: string) => void;
   quickEdit: boolean;
-  startsGroup: boolean;
 }
 
 const TagListEntry: React.FC<TagListEntryProps> = React.memo(
   function TagListEntry({
     tag,
+    color,
+    share,
     count,
     totalCount,
     selectedTags,
@@ -664,7 +757,6 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
     handleAddTag,
     handleRemoveTag,
     quickEdit,
-    startsGroup,
   }: TagListEntryProps) {
     const handleClick = useCallback(
       (e: React.MouseEvent) => {
@@ -684,23 +776,34 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
       [handleContextMenu, tag],
     );
 
+    const isSelected = selectedTags.includes(tag);
+
     return (
       <li
-        className={`flex h-row cursor-pointer items-center rounded-field px-1.5 text-sm leading-5 ${selectedTags.includes(tag) ? "bg-primary text-primary-content" : "hover:bg-hover"}`}
+        className={`relative isolate flex h-row cursor-pointer items-center rounded-field px-1.5 text-sm leading-5 ${isSelected ? "bg-primary text-primary-content" : "hover:bg-hover"}`}
         onContextMenu={handleContextMenuClick}
         tabIndex={0}
-        style={startsGroup ? { marginTop: TAG_GROUP_GAP } : undefined}
+        title={tag}
       >
+        {!isSelected && (
+          <span
+            className="absolute inset-y-0.5 left-0 -z-10 rounded-r-[4px] opacity-15"
+            style={{ width: `${share * 100}%`, backgroundColor: color }}
+          />
+        )}
         <button
           type="button"
           className="grow truncate text-left"
           tabIndex={-1}
           onClick={handleClick}
         >
-          <TagLabel tag={tag} selected={selectedTags.includes(tag)} />
+          <span style={isSelected ? undefined : { color }}>
+            {/* The header of the group already shows the namespace. */}
+            {tag.slice(tag.indexOf(":") + 1) || tag}
+          </span>
         </button>
         <span
-          className={`text-xs ${selectedTags.includes(tag) ? "" : "text-content-muted"}`}
+          className={`text-xs tabular-nums ${isSelected ? "" : "text-content-muted"}`}
         >
           {count}
         </span>

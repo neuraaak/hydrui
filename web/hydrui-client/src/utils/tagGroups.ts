@@ -36,24 +36,43 @@ export function groupByNamespace<T extends { value: string }>(tags: T[]): T[] {
     .flatMap(([, group]) => group);
 }
 
+export type TagRow<T> =
+  | { isGroup: true; namespace: string; size: number }
+  | { isGroup: false; tag: T };
+
+// Adds a header row above each group of tags. The tags must already be grouped.
+// A collapsed namespace only keeps its header.
+export function getTagRows<T extends { value: string }>(
+  tags: T[],
+  collapsed: ReadonlySet<string> = new Set(),
+): TagRow<T>[] {
+  const rows: TagRow<T>[] = [];
+  let header: { isGroup: true; namespace: string; size: number } | undefined;
+  for (const tag of tags) {
+    const namespace = getNamespace(tag.value);
+    if (header?.namespace !== namespace) {
+      header = { isGroup: true, namespace, size: 0 };
+      rows.push(header);
+    }
+    header.size++;
+    if (!collapsed.has(namespace)) rows.push({ isGroup: false, tag });
+  }
+  return rows;
+}
+
 // Returns the top position of every row, and the total height as last item.
-// Every namespace after the first one is preceded by a gap.
+// Every group after the first one is preceded by a gap.
 export function getRowOffsets(
-  tags: { value: string }[],
+  rows: { isGroup: boolean }[],
   rowHeight: number,
   groupGap: number,
 ): number[] {
   const offsets: number[] = [];
   let top = 0;
-  let previousNamespace: string | undefined;
-  for (const { value } of tags) {
-    const namespace = getNamespace(value);
-    if (previousNamespace !== undefined && namespace !== previousNamespace) {
-      top += groupGap;
-    }
+  for (const [i, { isGroup }] of rows.entries()) {
+    if (isGroup && i > 0) top += groupGap;
     offsets.push(top);
     top += rowHeight;
-    previousNamespace = namespace;
   }
   offsets.push(top);
   return offsets;

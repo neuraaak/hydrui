@@ -76,6 +76,7 @@ export const FileMetadataSchema = z.looseObject({
   has_audio: z.optional(z.nullable(z.boolean())),
   thumbnail_width: z.optional(z.number()),
   thumbnail_height: z.optional(z.number()),
+  blurhash: z.optional(z.nullable(z.string())),
   is_inbox: z.optional(z.boolean()),
   is_local: z.optional(z.boolean()),
   is_trashed: z.optional(z.boolean()),

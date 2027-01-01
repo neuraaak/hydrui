@@ -32,7 +32,7 @@ stdenv.mkDerivation (finalAttrs: {
     fetcherVersion = 4;
     pnpm_config_pm_on_fail = "ignore";
     pnpm_config_engine_strict = "false";
-    hash = "sha256-sgNO2D59QFGYaO6lIcFZqCdcmWLP/8T6Nx+Ivf5XfqY=";
+    hash = "sha256-cA5ooZxM9rCKXYYMSFhwK8+u73DtU/GqR6ygaz6Vc6k=";
   };
 
   buildPhase = ''

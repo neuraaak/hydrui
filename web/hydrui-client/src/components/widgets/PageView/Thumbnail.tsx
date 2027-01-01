@@ -5,6 +5,8 @@ import type { FileMetadata } from "@/api/types";
 import { client } from "@/store/apiStore";
 import { formatDuration } from "@/utils/format";
 
+import { BlurredPreview } from "./BlurredPreview";
+
 interface ThumbnailProps {
   fileId: number;
   fileData?: FileMetadata | undefined;
@@ -13,6 +15,9 @@ interface ThumbnailProps {
   fill?: boolean;
 }
 
+const getRatio = (fileData: FileMetadata | undefined) =>
+  fileData?.width && fileData.height ? fileData.width / fileData.height : 1;
+
 export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
   ({ fileId, fileData, className, fill = false }: ThumbnailProps) => {
     const thumbnailUrl = client.getThumbnailUrl(fileId);
@@ -20,19 +25,21 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
     const [hasError, setHasError] = useState(false);
     // The image gets its exact size, so that its corners can be rounded and the
     // badges stay on top of it.
-    const [aspectRatio, setAspectRatio] = useState(1);
+    const [loadedRatio, setLoadedRatio] = useState<number | null>(null);
+    const aspectRatio = loadedRatio ?? getRatio(fileData);
     const isLiked = Object.values(fileData?.ratings ?? {}).includes(true);
 
     const handleLoad = (img: HTMLImageElement) => {
       setIsLoading(false);
       if (img.naturalWidth && img.naturalHeight) {
-        setAspectRatio(img.naturalWidth / img.naturalHeight);
+        setLoadedRatio(img.naturalWidth / img.naturalHeight);
       }
     };
 
     useEffect(() => {
       setIsLoading(true);
       setHasError(false);
+      setLoadedRatio(null);
     }, [fileId]);
 
     return (
@@ -48,10 +55,13 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
                 }
           }
         >
+          {isLoading && fileData?.blurhash && (
+            <BlurredPreview hash={fileData.blurhash} />
+          )}
           <img
             src={thumbnailUrl}
             alt={`Thumbnail ${fileId}`}
-            className={`size-full ${fill ? "object-cover" : "object-contain"}`}
+            className={`relative size-full ${fill ? "object-cover motion-safe:transition-[scale] motion-safe:duration-350 motion-safe:group-hover:scale-104" : "object-contain"}`}
             loading="lazy"
             draggable="false"
             onLoad={(e) => handleLoad(e.currentTarget)}
@@ -91,7 +101,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
           </div>
 
           {/* Loading overlay */}
-          {isLoading && (
+          {isLoading && !fileData?.blurhash && (
             <div className="absolute inset-0 flex items-center justify-center bg-base-content/10">
               <div className="loading size-8 loading-spinner text-content-muted"></div>
             </div>

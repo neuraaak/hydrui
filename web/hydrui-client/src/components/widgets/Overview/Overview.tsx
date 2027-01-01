@@ -206,7 +206,7 @@ function Overview({
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-8 max-sm:pb-18">
-      <div className="mx-auto flex max-w-310 flex-col gap-3">
+      <div className="mx-auto flex max-w-310 animate-gate-in flex-col gap-3 motion-reduce:animate-none">
         <h1 className="px-1 pt-2 pb-1 text-2xl font-semibold tracking-tight">
           Overview
         </h1>

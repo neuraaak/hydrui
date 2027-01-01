@@ -30,10 +30,16 @@ import { useCommands } from "@/components/widgets/CommandPalette/useCommands";
 import ContextMenu from "@/components/widgets/Menu/ContextMenu";
 import MenuBar from "@/components/widgets/Menu/MenuBar";
 import Overview from "@/components/widgets/Overview/Overview";
+import PhonePanel from "@/components/widgets/Sidebar/PhonePanel";
 import Sidebar from "@/components/widgets/Sidebar/Sidebar";
 import StatusBar from "@/components/widgets/StatusBar/StatusBar";
 import TabView from "@/components/widgets/TabView/TabView";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
+import {
+  PHONE_QUERY,
+  matchesMedia,
+  useMediaQuery,
+} from "@/hooks/useMediaQuery";
 import { useApiActions } from "@/store/apiStore";
 import { MenuBarMenu } from "@/store/contextMenuStore";
 import { useInboxActions, useInboxStore } from "@/store/inboxStore";
@@ -89,12 +95,12 @@ const MainScreen = () => {
   const [sidebarWidth, setSidebarWidth] = useState({
     // The side panel covers the files on a phone, so it starts closed there.
     hidden:
-      useUIStateStore.getState().sidebarHidden ||
-      window.matchMedia("(max-width: 640px)").matches,
+      useUIStateStore.getState().sidebarHidden || matchesMedia(PHONE_QUERY),
     percent: useUIStateStore.getState().sidebarWidthPercent,
     pixels: 0,
     lastX: -1,
   });
+  const isPhone = useMediaQuery(PHONE_QUERY);
   setSidebarHidden(sidebarWidth.hidden);
   setSidebarWidthPercent(sidebarWidth.percent);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -156,6 +162,10 @@ const MainScreen = () => {
   );
   const handleDoubleClick = useCallback(() => {
     setSidebarWidth((value) => ({ ...value, hidden: !value.hidden }));
+  }, []);
+
+  const closeSidebar = useCallback(() => {
+    setSidebarWidth((value) => ({ ...value, hidden: true }));
   }, []);
 
   useLayoutEffect(() => {
@@ -256,6 +266,8 @@ const MainScreen = () => {
     setActiveFileId(LARGEST_PAGE_KEY, fileId);
     setShowOverview(false);
   };
+
+  const isPanelOpen = isPhone && !sidebarWidth.hidden && !showOverview;
 
   const navItems = [
     {
@@ -366,7 +378,7 @@ const MainScreen = () => {
           </button>
           <button
             type="button"
-            className={HEADER_BUTTON}
+            className={`${HEADER_BUTTON} max-sm:border max-sm:border-line max-sm:bg-base-100`}
             aria-label="Settings"
             title="Settings"
             onClick={() => setShowSettingsModal(true)}
@@ -386,9 +398,9 @@ const MainScreen = () => {
       <div
         className={`flex flex-1 overflow-hidden px-gutter ${showOverview ? "hidden" : ""}`}
       >
-        {sidebarWidth.hidden ? undefined : (
+        {sidebarWidth.hidden || isPhone ? undefined : (
           <div
-            className="overflow-y-auto max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-[calc(57px+max(4px,env(safe-area-inset-bottom)))] max-sm:z-40 max-sm:h-[60dvh] max-sm:w-full! max-sm:rounded-t-box max-sm:rounded-b-none max-sm:border-t max-sm:border-edge max-sm:bg-base-200 max-sm:p-gutter max-sm:shadow-popup"
+            className="overflow-y-auto"
             style={{ width: sidebarWidth.pixels || `${sidebarWidth.percent}%` }}
           >
             <Sidebar />
@@ -419,6 +431,7 @@ const MainScreen = () => {
         </div>
       )}
 
+      {isPanelOpen && <PhonePanel onClose={closeSidebar} />}
       <nav
         aria-label="Main"
         className="flex shrink-0 border-t border-line px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] sm:hidden"
@@ -428,14 +441,21 @@ const MainScreen = () => {
             <button
               type="button"
               className={BOTTOM_BUTTON}
-              aria-current={isCurrent ? "page" : undefined}
-              onClick={onClick}
+              aria-current={
+                isCurrent && !(label === "Library" && isPanelOpen)
+                  ? "page"
+                  : undefined
+              }
+              onClick={() => {
+                closeSidebar();
+                onClick();
+              }}
             >
               {icon}
               {label}
               {badge && (
                 <span
-                  className={`${NAV_BADGE} absolute top-0.5 left-[calc(50%+4px)]`}
+                  className={`${NAV_BADGE} absolute top-0 left-[calc(50%+9px)]`}
                 >
                   {badge}
                 </span>
@@ -445,10 +465,12 @@ const MainScreen = () => {
               <button
                 type="button"
                 className={BOTTOM_BUTTON}
-                aria-pressed={!sidebarWidth.hidden && !showOverview}
+                aria-pressed={isPanelOpen}
                 onClick={() => {
-                  // From the overview, a panel that is already open stays so.
-                  if (!showOverview || sidebarWidth.hidden) handleDoubleClick();
+                  setSidebarWidth((value) => ({
+                    ...value,
+                    hidden: isPanelOpen,
+                  }));
                   setShowOverview(false);
                 }}
               >

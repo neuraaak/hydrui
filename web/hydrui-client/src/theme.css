@@ -315,6 +315,27 @@
   --panel-padding: 16px;
 }
 
+/* On a phone, text is easier to read and controls are high enough for a finger.
+ * iOS also zooms on a field whose text is under 16px. */
+@media (width < 40rem) {
+  :root {
+    --text-xs: 0.8125rem;
+    --text-sm: 1rem;
+    --text-base: 1.0625rem;
+  }
+
+  :root,
+  :root[data-density] {
+    --size-field: 4.4px;
+    --control-height: 44px;
+  }
+
+  :root[data-density="compact"] {
+    --size-field: 4px;
+    --control-height: 40px;
+  }
+}
+
 /* Corners */
 :root[data-corners="medium"] {
   --radius-field: 8px;

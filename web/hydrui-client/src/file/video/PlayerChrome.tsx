@@ -10,6 +10,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { StreamFile } from "./StreamFile";
 
+// An iPhone only has full screen for a video with its native controls. There,
+// the viewer already fills the page.
+const canFullscreen = () => document.fullscreenEnabled === true;
+
 interface PlayerChrome {
   player: HTMLVideoElement;
 }
@@ -37,6 +41,10 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(false);
+
+  const areControlsVisible = showControls || !isPlaying;
+  // Whether the controls were visible when the press started.
+  const pressedWithControls = useRef(true);
 
   const played = duration > 0 ? currentTime / duration : 0;
 
@@ -75,6 +83,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
   );
 
   const toggleFullscreen = useCallback(() => {
+    if (!canFullscreen()) return;
     if (!document.fullscreenElement) {
       containerRef.current
         ?.requestFullscreen()
@@ -154,7 +163,8 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
     };
 
     const onClick = () => {
-      if (idleTimer.current === null && !player.paused) {
+      // A first tap on a touch screen only shows the controls.
+      if (!pressedWithControls.current) {
         resetIdleTimer();
       } else {
         togglePlay();
@@ -219,9 +229,15 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
       ref={containerRef}
       data-viewer="player"
       className={`relative size-full overflow-hidden select-none ${!showControls ? "cursor-none" : ""}`}
+      onPointerDownCapture={() => {
+        pressedWithControls.current = areControlsVisible;
+      }}
       onPointerMove={resetIdleTimer}
       onPointerUp={resetIdleTimer}
-      onMouseLeave={hideControlsSoon}
+      onPointerLeave={(event) => {
+        // A finger leaves as soon as it is lifted.
+        if (event.pointerType === "mouse") hideControlsSoon();
+      }}
     >
       <div
         className="block size-full [&_canvas]:block [&_canvas]:size-full [&_ogvjs]:block [&_ogvjs]:size-full [&_video]:block [&_video]:size-full"
@@ -235,16 +251,16 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
 
       {/* Controls Overlay */}
       <div
-        className={`pointer-events-none absolute inset-0 z-10 flex flex-col justify-end transition-opacity duration-300 ${showControls || !isPlaying ? "" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-0 z-10 flex flex-col justify-end transition-opacity duration-300 ${areControlsVisible ? "" : "opacity-0"}`}
       >
         <div className="pointer-events-none absolute bottom-0 h-1/2 w-full bg-[linear-gradient(transparent,rgba(0,0,0,0.8))]" />
 
         <div
           data-player-controls
-          className="pointer-events-auto relative px-4 pb-3"
+          className={`relative px-4 pb-3 ${areControlsVisible ? "pointer-events-auto" : ""}`}
         >
           {/* Progress Bar */}
-          <div className="relative mb-3 h-1 rounded-xs bg-white/20">
+          <div className="relative mb-3 h-1 pointer-coarse:mb-4 rounded-xs bg-white/20">
             <div
               className="absolute h-full rounded-xs bg-white/90"
               style={{ width: `${buffered * 100}%` }}
@@ -261,14 +277,14 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
               value={currentTime}
               onChange={handleSeek}
               onPointerUp={releaseFocus}
-              className="absolute -top-1.5 left-0 h-4 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-error [&::-webkit-slider-thumb]:shadow-[0_0_4px_rgba(0,0,0,0.5)]"
+              className="absolute -top-1.5 left-0 h-4 w-full pointer-coarse:-top-5 pointer-coarse:h-11 cursor-pointer appearance-none bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-error [&::-webkit-slider-thumb]:shadow-[0_0_4px_rgba(0,0,0,0.5)]"
             />
           </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
-                className="size-7 text-white transition-transform duration-100 hover:scale-110"
+                className="size-7 pointer-coarse:size-11 pointer-coarse:p-2 text-white transition-transform duration-100 hover:scale-110"
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
@@ -281,7 +297,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
 
               <div className="group flex items-center gap-2">
                 <button
-                  className="size-7 text-white transition-transform duration-100 hover:scale-110"
+                  className="size-7 pointer-coarse:size-11 pointer-coarse:p-2 text-white transition-transform duration-100 hover:scale-110"
                   onClick={() => (player.muted = !isMuted)}
                   aria-label={player.muted ? "Unmute" : "Mute"}
                 >
@@ -295,7 +311,7 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
                   value={isMuted ? 0 : volume}
                   onChange={handleVolume}
                   onPointerUp={releaseFocus}
-                  className="w-px opacity-0 transition-[width,opacity] duration-200 group-hover:w-20 group-hover:opacity-100"
+                  className="w-px opacity-0 pointer-coarse:hidden transition-[width,opacity] duration-200 group-hover:w-20 group-hover:opacity-100"
                 />
               </div>
 
@@ -304,13 +320,17 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
               </span>
             </div>
 
-            <button
-              onClick={toggleFullscreen}
-              className="size-7 text-white transition-transform duration-100 hover:scale-110"
-              aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
-            >
-              {isFullscreen ? <Minimize2Icon /> : <Maximize2Icon />}
-            </button>
+            {canFullscreen() && (
+              <button
+                onClick={toggleFullscreen}
+                className="size-7 pointer-coarse:size-11 pointer-coarse:p-2 text-white transition-transform duration-100 hover:scale-110"
+                aria-label={
+                  isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"
+                }
+              >
+                {isFullscreen ? <Minimize2Icon /> : <Maximize2Icon />}
+              </button>
+            )}
           </div>
         </div>
       </div>

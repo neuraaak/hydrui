@@ -1,3 +1,4 @@
+import { PHONE_QUERY, matchesMedia, watchMedia } from "@/hooks/useMediaQuery";
 import {
   type AppearancePreferences,
   type Density,
@@ -5,11 +6,21 @@ import {
 } from "@/store/preferencesStore";
 
 // Height of a tag list row, in pixels.
-export const ROW_HEIGHT: Record<Density, number> = {
+const ROW_HEIGHT: Record<Density, number> = {
   compact: 24,
   normal: 28,
   comfortable: 32,
 };
+
+// On a phone, rows are high enough for a finger.
+const PHONE_ROW_HEIGHT: Record<Density, number> = {
+  compact: 36,
+  normal: 40,
+  comfortable: 44,
+};
+
+export const getRowHeight = (density: Density, isPhone: boolean): number =>
+  (isPhone ? PHONE_ROW_HEIGHT : ROW_HEIGHT)[density];
 
 // Space between two thumbnails, in pixels.
 export const GRID_GAP: Record<Density, number> = {
@@ -32,15 +43,24 @@ export function applyAppearance(
   root.dataset["theme"] = theme;
   root.dataset["density"] = density;
   root.dataset["corners"] = corners;
-  root.style.setProperty("--row-height", `${ROW_HEIGHT[density]}px`);
+  const rowHeight = getRowHeight(density, matchesMedia(PHONE_QUERY));
+  root.style.setProperty("--row-height", `${rowHeight}px`);
 }
 
-// Applies the saved appearance, and applies it again whenever it changes.
+// Applies the saved appearance, and applies it again whenever it
+// changes, or the window becomes as narrow as a phone.
 export function initializeAppearance(): () => void {
-  applyAppearance(usePreferencesStore.getState().appearance);
-  return usePreferencesStore.subscribe((state, previous) => {
+  const apply = () =>
+    applyAppearance(usePreferencesStore.getState().appearance);
+  apply();
+  const stopWatching = watchMedia(PHONE_QUERY, apply);
+  const unsubscribe = usePreferencesStore.subscribe((state, previous) => {
     if (state.appearance !== previous.appearance) {
-      applyAppearance(state.appearance);
+      apply();
     }
   });
+  return () => {
+    stopWatching();
+    unsubscribe();
+  };
 }

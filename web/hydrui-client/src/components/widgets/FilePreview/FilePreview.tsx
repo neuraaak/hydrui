@@ -138,7 +138,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
       className={`flex flex-col p-panel ${detailsOnly ? "" : "grow overflow-x-hidden overflow-y-auto rounded-box border border-line bg-base-100"}`}
     >
       {!detailsOnly && (
-        <div className="relative flex min-h-25 grow items-center justify-center overflow-hidden rounded-thumbnail bg-base-200">
+        <div className="relative flex min-h-25 max-sm:min-h-48 grow items-center justify-center overflow-hidden rounded-thumbnail bg-base-200">
           <FileViewer
             fileId={activeFileId}
             fileData={fileData}

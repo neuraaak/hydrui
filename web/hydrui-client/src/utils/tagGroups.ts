@@ -1,3 +1,6 @@
+import type { FileMetadata } from "@/api/types";
+import { ContentUpdateAction } from "@/constants/contentUpdates";
+
 // Namespaces shown first in tag lists. Other namespaces follow alphabetically.
 const FIRST_NAMESPACES = ["creator", "character", "series", "person", "studio"];
 
@@ -69,4 +72,16 @@ export function countOffsetsBelow(offsets: number[], position: number): number {
     }
   }
   return low;
+}
+
+// Lists the tags that hydrus shows for a file, grouped by namespace.
+export function getDisplayTags(fileData: FileMetadata): { value: string }[] {
+  const names = Object.values(fileData.tags ?? {}).flatMap(
+    (service) => service.display_tags?.[ContentUpdateAction.ADD] ?? [],
+  );
+  return groupByNamespace(
+    [...new Set(names)]
+      .sort((a, b) => a.localeCompare(b))
+      .map((value) => ({ value })),
+  );
 }

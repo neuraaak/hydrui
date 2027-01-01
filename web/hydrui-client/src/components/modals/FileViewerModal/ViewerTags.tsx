@@ -2,21 +2,11 @@ import { useMemo } from "react";
 
 import type { FileMetadata } from "@/api/types";
 import TagLabel from "@/components/widgets/TagLabel/TagLabel";
-import { ContentUpdateAction } from "@/constants/contentUpdates";
-import { groupByNamespace } from "@/utils/tagGroups";
+import { getDisplayTags } from "@/utils/tagGroups";
 
 // Lists the tags of the displayed file.
 function ViewerTags({ fileData }: Readonly<{ fileData: FileMetadata }>) {
-  const tags = useMemo(() => {
-    const names = Object.values(fileData.tags ?? {}).flatMap(
-      (service) => service.display_tags?.[ContentUpdateAction.ADD] ?? [],
-    );
-    return groupByNamespace(
-      [...new Set(names)]
-        .sort((a, b) => a.localeCompare(b))
-        .map((value) => ({ value })),
-    );
-  }, [fileData]);
+  const tags = useMemo(() => getDisplayTags(fileData), [fileData]);
 
   if (tags.length === 0) return null;
 

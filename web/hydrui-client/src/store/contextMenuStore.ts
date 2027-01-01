@@ -18,6 +18,8 @@ export interface MenuItem {
 
 export interface MenuBarMenu {
   label: string;
+  // Image shown before the label, which a phone hides
+  imageUrl?: string;
   items: MenuItem[];
 }
 

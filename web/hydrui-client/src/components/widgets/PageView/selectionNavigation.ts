@@ -1,3 +1,5 @@
+import type { FileLayout } from "./fileLayout";
+
 export interface SelectionOverflow {
   above: number;
   below: number;
@@ -10,9 +12,7 @@ export interface SelectionIndex {
 
 interface SelectionGeometry {
   selectionIndex: SelectionIndex;
-  columns: number;
-  itemSize: number;
-  gapSize: number;
+  layout: FileLayout;
 }
 
 interface SelectionViewport extends SelectionGeometry {
@@ -107,39 +107,31 @@ export function selectionIncludesIndex(
   );
 }
 
-const getItemBounds = (
-  index: number,
-  columns: number,
-  itemSize: number,
-  gapSize: number,
-) => {
-  const row = Math.floor(index / Math.max(1, columns));
-  const top = gapSize + row * (itemSize + gapSize);
-  return { top, bottom: top + itemSize };
-};
-
 export function getSelectionOverflow({
   selectionIndex,
-  columns,
-  itemSize,
-  gapSize,
+  layout,
   scrollTop,
   viewportHeight,
 }: SelectionViewport): SelectionOverflow {
-  const safeColumns = Math.max(1, columns);
-  const rowSize = itemSize + gapSize;
+  if (selectionIndex.length === 0 || layout.length === 0) {
+    return { above: 0, below: 0 };
+  }
   const viewportBottom = scrollTop + viewportHeight;
 
-  const firstRowNotAbove =
-    Math.floor((scrollTop - gapSize - itemSize) / rowSize) + 1;
-  const firstRowBelow = Math.ceil((viewportBottom - gapSize) / rowSize);
+  const topRow = layout.rowAt(scrollTop);
+  const topBounds = layout.bounds(layout.rowStart(topRow));
+  const isTopRowAbove = topBounds.top + topBounds.height <= scrollTop;
+  const bottomRow = layout.rowAt(viewportBottom);
+  const bottomBounds = layout.bounds(layout.rowStart(bottomRow));
+  const isBottomRowBelow = bottomBounds.top >= viewportBottom;
+
   const above = lowerBound(
     selectionIndex,
-    Math.max(0, firstRowNotAbove) * safeColumns,
+    layout.rowStart(isTopRowAbove ? topRow + 1 : topRow),
   );
   const firstBelow = lowerBound(
     selectionIndex,
-    Math.max(0, firstRowBelow) * safeColumns,
+    layout.rowStart(isBottomRowBelow ? bottomRow : bottomRow + 1),
   );
 
   return { above, below: selectionIndex.length - firstBelow };
@@ -147,26 +139,21 @@ export function getSelectionOverflow({
 
 export function getSelectionScrollTarget(
   edge: "top" | "bottom",
-  geometry: SelectionGeometry,
+  { selectionIndex, layout }: SelectionGeometry,
   viewportHeight: number,
 ): number | null {
-  if (geometry.selectionIndex.length === 0) return null;
+  if (selectionIndex.length === 0) return null;
 
-  const index = geometry.selectionIndex.at(
-    edge === "top" ? 0 : geometry.selectionIndex.length - 1,
+  const index = selectionIndex.at(
+    edge === "top" ? 0 : selectionIndex.length - 1,
   );
-  const bounds = getItemBounds(
-    index,
-    geometry.columns,
-    geometry.itemSize,
-    geometry.gapSize,
-  );
+  const { top, height } = layout.bounds(index);
+  // Space that the layout keeps before the first row, or its header
+  const margin = layout.bounds(0).top;
 
   return Math.max(
     0,
-    edge === "top"
-      ? bounds.top - geometry.gapSize
-      : bounds.bottom + geometry.gapSize - viewportHeight,
+    edge === "top" ? top - margin : top + height + margin - viewportHeight,
   );
 }
 

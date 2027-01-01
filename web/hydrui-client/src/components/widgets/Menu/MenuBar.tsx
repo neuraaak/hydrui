@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-import logoUrl from "@/assets/logo.svg";
 import {
   MenuBarMenu,
   MenuItem,
@@ -11,6 +10,7 @@ import MenuList from "./MenuList";
 
 interface MenuBarItemProps {
   label: string;
+  imageUrl?: string | undefined;
   items: MenuItem[];
   isOpen: boolean;
   onMouseEnter: () => void;
@@ -19,6 +19,7 @@ interface MenuBarItemProps {
 
 const MenuBarItem: React.FC<MenuBarItemProps> = ({
   label,
+  imageUrl,
   items,
   isOpen,
   onMouseEnter,
@@ -74,16 +75,17 @@ const MenuBarItem: React.FC<MenuBarItemProps> = ({
   return (
     <div
       ref={menuRef}
-      className={`flex h-control cursor-pointer items-center rounded-field px-3 text-sm select-none ${isOpen ? "bg-base-300" : "hover:bg-hover"}`}
+      className={`flex h-control cursor-pointer items-center gap-2 rounded-field px-1.5 text-base font-semibold select-none ${isOpen ? "bg-base-300" : "hover:bg-hover"}`}
       onMouseEnter={onMouseEnter}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
-      {label}
+      {imageUrl && <img className="size-6" src={imageUrl} alt="" />}
+      <span className={imageUrl && "max-sm:sr-only"}>{label}</span>
       {isOpen && (
         <div
-          className="fixed min-w-50 rounded-box border border-edge bg-base-100 opacity-100 shadow-popup"
+          className="fixed z-50 min-w-50 rounded-box text-sm font-normal border border-edge bg-base-100 opacity-100 shadow-popup"
           style={menuStyle}
         >
           <MenuList
@@ -102,10 +104,9 @@ const MenuBarItem: React.FC<MenuBarItemProps> = ({
 
 interface MenuBarProps {
   menus: MenuBarMenu[];
-  children?: React.ReactNode;
 }
 
-const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
+const MenuBar: React.FC<MenuBarProps> = ({ menus }) => {
   const {
     isOpen: isContextMenuOpen,
     actions: { closeMenu },
@@ -201,23 +202,19 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
   );
 
   return (
-    <div
-      data-menu-bar
-      className="flex h-[calc(var(--control-height)+12px)] shrink-0 items-center gap-0.5 px-[calc(var(--gutter)+6px)]"
-    >
-      <img className="mr-2 ml-0.5 size-5" src={logoUrl} alt="" />
+    <div data-menu-bar className="flex items-center gap-0.5">
       {menus.map((menu, index) => (
         <MenuBarItem
           data-menu-item={index}
           key={menu.label}
           label={menu.label}
+          imageUrl={menu.imageUrl}
           items={menu.items}
           isOpen={activeMenu === index}
           onMouseEnter={() => handleMenuHover(index)}
           onClick={() => handleMenuClick(index)}
         />
       ))}
-      {children && <div className="ml-auto flex gap-0.5">{children}</div>}
     </div>
   );
 };

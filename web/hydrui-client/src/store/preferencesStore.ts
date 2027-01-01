@@ -32,11 +32,13 @@ const DEFAULT_AUTOPREVIEW_FILE_TYPES: HydrusFileType[] = [
   HydrusFileType.ANIMATION_WEBP,
 ];
 
-const DEFAULT_THUMBNAIL_SIZE = 100;
+const DEFAULT_THUMBNAIL_SIZE = 150;
 
 export type Theme = "midnight" | "black" | "light";
 export type Density = "compact" | "normal" | "comfortable";
 export type Corners = "subtle" | "medium" | "round";
+
+export type FileLayoutMode = "mosaic" | "grid" | "table";
 
 export interface AppearancePreferences {
   theme: Theme;
@@ -60,6 +62,7 @@ interface PreferencesState {
   fileTypeViewerOverride: Map<HydrusFileType, string>;
   fileTypePreviewerOverride: Map<HydrusFileType, string>;
   fileTypeRendererOverride: Map<HydrusFileType, string>;
+  fileLayout: FileLayoutMode;
   thumbnailSize: number;
   useVirtualViewport: boolean;
   allowTokenPassing: boolean;
@@ -81,6 +84,7 @@ interface PreferencesState {
     addAutopreviewFileType: (filetype: HydrusFileType) => void;
     removeAutopreviewFileType: (filetype: HydrusFileType) => void;
     resetAutopreviewFileTypes: () => void;
+    setFileLayout: (fileLayout: FileLayoutMode) => void;
     setThumbnailSize: (size: number) => void;
     setVirtualViewport: (enabled: boolean) => void;
     setAllowTokenPassing: (enabled: boolean) => void;
@@ -133,6 +137,9 @@ export const usePreferencesStore = create<PreferencesState>()(
 
       // Mime types to automatically load previews for
       autopreviewFileTypes: new Set(DEFAULT_AUTOPREVIEW_FILE_TYPES),
+
+      // Arrangement of the files in page views
+      fileLayout: "mosaic",
 
       // Thumbnail size to use in page views
       thumbnailSize: DEFAULT_THUMBNAIL_SIZE,
@@ -264,6 +271,10 @@ export const usePreferencesStore = create<PreferencesState>()(
           set({
             autopreviewFileTypes: new Set(DEFAULT_AUTOPREVIEW_FILE_TYPES),
           });
+        },
+
+        setFileLayout: (fileLayout: FileLayoutMode) => {
+          set({ fileLayout });
         },
 
         setThumbnailSize: (size: number) => {

@@ -2,15 +2,25 @@ import {
   InfoIcon,
   LogOutIcon,
   PanelLeftIcon,
+  SearchIcon,
   SettingsIcon,
 } from "lucide-react";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
+import logoUrl from "@/assets/logo.svg";
 import AboutModal from "@/components/modals/AboutModal/AboutModal";
 import DemoModal from "@/components/modals/DemoModal/DemoModal";
 import SettingsModal from "@/components/modals/SettingsModal/SettingsModal";
 import TranscriptionTranscriptModal from "@/components/modals/TranscriptionTranscriptModal/TranscriptionTranscriptModal";
 import PopupPanel from "@/components/panels/PopupPanel/PopupPanel";
+import CommandPalette from "@/components/widgets/CommandPalette/CommandPalette";
+import { useCommands } from "@/components/widgets/CommandPalette/useCommands";
 import ContextMenu from "@/components/widgets/Menu/ContextMenu";
 import MenuBar from "@/components/widgets/Menu/MenuBar";
 import Sidebar from "@/components/widgets/Sidebar/Sidebar";
@@ -19,15 +29,31 @@ import TabView from "@/components/widgets/TabView/TabView";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
 import { useApiActions } from "@/store/apiStore";
 import { MenuBarMenu } from "@/store/contextMenuStore";
+import { usePageActions } from "@/store/pageStore";
+import { SEARCH_PAGE_KEY } from "@/store/pageUtils";
+import { useSearchActions, useSearchStore } from "@/store/searchStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 import { isDemoMode, isServerMode } from "@/utils/modes";
 
 const SIDEBAR_MIN = 150;
 
+// As high as the command button next to them.
+const HEADER_BUTTON =
+  "flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content max-sm:size-11 [&_svg]:size-4.5";
+
+const IS_MAC = /Mac|iP(hone|ad|od)/.test(navigator.userAgent);
+
+// The palette stays closed over the file viewer and the other modals.
+const hasOpenModal = () =>
+  document.querySelector(".modal-open, [data-file-viewer]") !== null;
+
 const MainScreen = () => {
   const { setCredentials, setAuthenticated } = useApiActions();
+  const { setPage } = usePageActions();
+  const { setSearchTags, performSearch } = useSearchActions();
   const { setSidebarHidden, setSidebarWidthPercent } = useUIStateActions();
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showPalette, setShowPalette] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showDemoModal, setShowDemoModal] = useState(isDemoMode);
   const [sidebarWidth, setSidebarWidth] = useState({
@@ -137,15 +163,63 @@ const MainScreen = () => {
     };
   }, []);
 
+  const logOut = async () => {
+    setCredentials("", "");
+    if (isServerMode) {
+      await fetch("/logout", {
+        method: "POST",
+      });
+    }
+    setAuthenticated(false);
+  };
+
+  const commandGroups = useCommands({
+    toggleSidePanel: handleDoubleClick,
+    openSettings: () => setShowSettingsModal(true),
+    openAbout: () => setShowAboutModal(true),
+    logOut,
+  });
+
+  // Opens from a text field too, unlike the other shortcuts.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key.toLowerCase() === "k" &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey
+      ) {
+        event.preventDefault();
+        setShowPalette((shown) => !shown && !hasOpenModal());
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const searchTag = (tag: string) => {
+    setPage(SEARCH_PAGE_KEY, "search");
+    setSearchTags([tag]);
+    // With auto-search, changing the tags starts the search.
+    if (!useSearchStore.getState().autoSearch) performSearch();
+  };
+
   const menus: MenuBarMenu[] = [
     {
       label: "Tucana",
+      imageUrl: logoUrl,
       items: [
         {
           id: "settings",
           label: "Settings",
           icon: <SettingsIcon />,
           onClick: () => setShowSettingsModal(true),
+        },
+        {
+          id: "about",
+          label: "About Tucana",
+          icon: <InfoIcon />,
+          onClick: () => setShowAboutModal(true),
         },
         {
           id: "divider",
@@ -156,26 +230,7 @@ const MainScreen = () => {
           id: "logout",
           label: "Log out",
           icon: <LogOutIcon />,
-          onClick: async () => {
-            setCredentials("", "");
-            if (isServerMode) {
-              await fetch("/logout", {
-                method: "POST",
-              });
-            }
-            setAuthenticated(false);
-          },
-        },
-      ],
-    },
-    {
-      label: "Help",
-      items: [
-        {
-          id: "about",
-          label: "About Tucana",
-          icon: <InfoIcon />,
-          onClick: () => setShowAboutModal(true),
+          onClick: logOut,
         },
       ],
     },
@@ -186,27 +241,46 @@ const MainScreen = () => {
       className="flex h-dvh flex-col bg-base-200 text-base-content"
       ref={mainRef}
     >
-      <MenuBar menus={menus}>
+      <header className="flex h-[calc(var(--control-height)+20px)] shrink-0 items-center gap-3 px-gutter max-sm:h-15 max-sm:gap-2">
+        <div className="sm:flex-1">
+          <MenuBar menus={menus} />
+        </div>
         <button
           type="button"
-          className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content [&_svg]:size-4.5"
-          aria-label="Side panel"
-          title={sidebarWidth.hidden ? "Show side panel" : "Hide side panel"}
-          aria-pressed={!sidebarWidth.hidden}
-          onClick={handleDoubleClick}
+          className="flex h-control min-w-0 flex-[0_1_24rem] items-center gap-2.5 rounded-field border border-line bg-base-100 px-3 text-sm text-content-muted hover:border-edge hover:text-content-soft focus-visible:outline-2 focus-visible:outline-primary-text max-sm:h-11 max-sm:flex-1"
+          aria-haspopup="dialog"
+          onClick={() => setShowPalette(true)}
         >
-          <PanelLeftIcon />
+          <SearchIcon className="size-4 shrink-0" />
+          <span className="flex-1 truncate text-left">
+            Go to a tag or run a command
+          </span>
+          <kbd className="rounded border border-edge px-1.5 font-mono text-xs leading-5 max-sm:hidden">
+            {IS_MAC ? "⌘" : "Ctrl"} K
+          </kbd>
         </button>
-        <button
-          type="button"
-          className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content [&_svg]:size-4.5"
-          aria-label="Settings"
-          title="Settings"
-          onClick={() => setShowSettingsModal(true)}
-        >
-          <SettingsIcon />
-        </button>
-      </MenuBar>
+        <div className="flex justify-end gap-1 sm:flex-1">
+          <button
+            type="button"
+            className={`${HEADER_BUTTON} aria-pressed:text-primary-text`}
+            aria-label="Side panel"
+            title={sidebarWidth.hidden ? "Show side panel" : "Hide side panel"}
+            aria-pressed={!sidebarWidth.hidden}
+            onClick={handleDoubleClick}
+          >
+            <PanelLeftIcon />
+          </button>
+          <button
+            type="button"
+            className={HEADER_BUTTON}
+            aria-label="Settings"
+            title="Settings"
+            onClick={() => setShowSettingsModal(true)}
+          >
+            <SettingsIcon />
+          </button>
+        </div>
+      </header>
       <div className="flex flex-1 overflow-hidden px-gutter">
         {sidebarWidth.hidden ? undefined : (
           <div
@@ -239,6 +313,12 @@ const MainScreen = () => {
         <StatusBar />
       </div>
 
+      <CommandPalette
+        open={showPalette}
+        onOpenChange={setShowPalette}
+        commandGroups={commandGroups}
+        onPickTag={searchTag}
+      />
       <PopupPanel />
       <ContextMenu />
       <ToastContainer />

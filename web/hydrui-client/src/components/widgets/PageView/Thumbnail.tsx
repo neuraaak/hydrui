@@ -9,10 +9,12 @@ interface ThumbnailProps {
   fileId: number;
   fileData?: FileMetadata | undefined;
   className?: string;
+  // Covers the whole tile, instead of fitting in it
+  fill?: boolean;
 }
 
 export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
-  ({ fileId, fileData, className }: ThumbnailProps) => {
+  ({ fileId, fileData, className, fill = false }: ThumbnailProps) => {
     const thumbnailUrl = client.getThumbnailUrl(fileId);
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
@@ -37,15 +39,19 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
       <div className={className}>
         <div
           className="relative overflow-hidden rounded-thumbnail"
-          style={{
-            width: `${100 * Math.min(1, aspectRatio)}%`,
-            height: `${100 / Math.max(1, aspectRatio)}%`,
-          }}
+          style={
+            fill
+              ? { width: "100%", height: "100%" }
+              : {
+                  width: `${100 * Math.min(1, aspectRatio)}%`,
+                  height: `${100 / Math.max(1, aspectRatio)}%`,
+                }
+          }
         >
           <img
             src={thumbnailUrl}
             alt={`Thumbnail ${fileId}`}
-            className="size-full object-contain"
+            className={`size-full ${fill ? "object-cover" : "object-contain"}`}
             loading="lazy"
             draggable="false"
             onLoad={(e) => handleLoad(e.currentTarget)}

@@ -10,9 +10,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { StreamFile } from "./StreamFile";
 
-// An iPhone only has full screen for a video with its native controls. There,
-// the viewer already fills the page.
 const canFullscreen = () => document.fullscreenEnabled === true;
+
+// An iPhone only has full screen for a video, with the native controls.
+const hasNativeFullscreen = (player: HTMLVideoElement) =>
+  typeof player.webkitEnterFullscreen === "function";
 
 interface PlayerChrome {
   player: HTMLVideoElement;
@@ -92,6 +94,19 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
       document.exitFullscreen().then(() => setIsFullscreen(false));
     }
   }, []);
+  // Safari only allows this during a tap, so turning the phone cannot do it.
+  const openFullscreen = () => {
+    if (canFullscreen()) {
+      toggleFullscreen();
+      return;
+    }
+    try {
+      player.webkitEnterFullscreen?.();
+    } catch (error) {
+      // The video is not loaded yet.
+      console.warn("Failed to open the full screen:", error);
+    }
+  };
   useEffect(() => {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) {
@@ -320,9 +335,9 @@ export const PlayerChrome: React.FC<PlayerChrome> = ({ player }) => {
               </span>
             </div>
 
-            {canFullscreen() && (
+            {(canFullscreen() || hasNativeFullscreen(player)) && (
               <button
-                onClick={toggleFullscreen}
+                onClick={openFullscreen}
                 className="size-7 pointer-coarse:size-11 pointer-coarse:p-2 text-white transition-transform duration-100 hover:scale-110"
                 aria-label={
                   isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"

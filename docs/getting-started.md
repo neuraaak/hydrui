@@ -22,7 +22,9 @@ Here's what you will need to do to get Tucana working with hydrus network:
 
 ## Create an API key
 
-Using the hydrus client UI, create an API key for Tucana. To create an API key, first enter the review services window by going to the services → review services menu from the main menu bar.
+Tucana can ask hydrus for a key when you log in: see [Log in](#log-in). To do that, skip this section.
+
+Otherwise, use the hydrus client UI to create an API key for Tucana. To create an API key, first enter the review services window by going to the services → review services menu from the main menu bar.
 
 ![Screenshot showing the services → review services menu item selected.](./assets/review-services.png)
 
@@ -81,13 +83,11 @@ Now that you have found the URL to use to access your hydrus network client API 
 
 ## Log in
 
-You need two pieces of information to be able to log in:
+Open Tucana and enter your client API URL, which you should have just determined. Then give Tucana an API key, in one of two ways:
 
-- Your client API URL, which you should have just determined.
+- **Ask hydrus**: in the review services window of hydrus, go to local → client api → client api, click the add button, then select &ldquo;from api request&rdquo;. Leave that window open, click &ldquo;Request access&rdquo; in Tucana, then approve the request in hydrus.
 
-- Your client API key, created in the first step.
-
-With that, open Tucana and log in.
+- **Paste a key**: paste the client API key that you created in the first step.
 
 **Note**: Most of these steps only need to be performed once, but you will need to manually bypass any security warnings accessing your hydrus network client API in each web browser you use.
 

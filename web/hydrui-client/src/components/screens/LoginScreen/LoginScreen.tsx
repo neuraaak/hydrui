@@ -1,110 +1,84 @@
-import React, { useCallback, useRef, useState } from "react";
+import { LockIcon, UserRoundIcon } from "lucide-react";
+import React, { useState } from "react";
 
-import PushButton from "@/components/widgets/PushButton/PushButton";
-import ToastContainer from "@/components/widgets/Toast/ToastContainer";
+import GateScreen, {
+  GateError,
+  GateField,
+  GateHeading,
+} from "@/components/screens/GateScreen/GateScreen";
+import { GATE_STEP, GATE_SUBMIT } from "@/components/screens/GateScreen/styles";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
 
 const LoginScreen: React.FC = () => {
   const { setAuthenticated } = useApiActions();
-  const inputUsername = useRef("");
-  const inputPassword = useRef("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const submit = useCallback(
-    async (username: string, password: string) => {
-      setIsLoading(true);
-      setError(null);
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
 
-      try {
-        const response = await fetch("/login", {
-          method: "POST",
-          body: JSON.stringify({ username, password }),
-        });
-        if (response.status !== 200) {
-          setError("Invalid username or password.");
-          return;
-        }
-        if (await verifyAuthentication(client, "", "")) {
-          setAuthenticated(true);
-        } else {
-          setError(
-            "Hydrus API key is invalid. Check Tucana server configuration.",
-          );
-        }
-      } catch (err) {
-        setError("Failed to connect to Hydrus API.");
-        console.error(err);
-      } finally {
-        setIsLoading(false);
+    try {
+      const response = await fetch("/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      });
+      if (response.status !== 200) {
+        setError("Wrong username or password.");
+        return;
       }
-    },
-    [setAuthenticated],
-  );
-
-  const handleSubmit = useCallback(
-    async (
-      e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>,
-    ) => {
-      e.preventDefault();
-      await submit(inputUsername.current, inputPassword.current);
-    },
-    [submit],
-  );
+      if (await verifyAuthentication(client, "", "")) {
+        setAuthenticated(true);
+      } else {
+        setError(
+          "Hydrus API key is invalid. Check Tucana server configuration.",
+        );
+      }
+    } catch (err) {
+      setError("No answer from the Tucana server.");
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-base-200">
-      <div className="w-full max-w-md rounded-box bg-base-100 p-6">
-        <h1 className="mb-6 text-center text-2xl font-bold text-base-content">
-          Tucana Login
-        </h1>
-
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label htmlFor="username" className="mb-2 block text-content-soft">
-              Username
-            </label>
-            <input
-              type="text"
-              id="username"
-              onChange={(e) => (inputUsername.current = e.target.value)}
-              className="input w-full"
-              placeholder="Username"
-              required
-            />
-          </div>
-
-          <div className="mb-6">
-            <label htmlFor="password" className="mb-2 block text-content-soft">
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              onChange={(e) => (inputPassword.current = e.target.value)}
-              className="input w-full"
-              placeholder="Password"
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="mb-4 rounded-field border border-red-500 bg-red-900/50 p-3 text-red-200">
-              {error}
-            </div>
-          )}
-
-          <PushButton
-            disabled={isLoading}
-            variant="primary"
-            onClick={handleSubmit}
-          >
-            {isLoading ? "Logging in..." : "Log in"}
-          </PushButton>
-        </form>
-      </div>
-      <ToastContainer />
-    </div>
+    <GateScreen>
+      <form className={GATE_STEP} onSubmit={handleSubmit}>
+        <div>
+          <GateHeading>Sign in to Tucana</GateHeading>
+          <p className="pt-2 text-content-soft">
+            Use the account set up on this server.
+          </p>
+        </div>
+        <GateField
+          label="Username"
+          icon={UserRoundIcon}
+          name="username"
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+        <GateField
+          label="Password"
+          icon={LockIcon}
+          secret
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        {error && <GateError>{error}</GateError>}
+        <button type="submit" className={GATE_SUBMIT} disabled={isLoading}>
+          {isLoading ? "Signing in" : "Sign in"}
+        </button>
+      </form>
+    </GateScreen>
   );
 };
 

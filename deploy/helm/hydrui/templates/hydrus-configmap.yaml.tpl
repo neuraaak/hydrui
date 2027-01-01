@@ -46,7 +46,7 @@ data:
       JSON="$JSON"'[[0, "external_port_override"], [0, null]], '
       JSON="$JSON"'[[0, "use_https"], [0, false]]]]'
       SERVICE_CONFIG_HEX=$(printf '%s' "$JSON" | xxd -p | tr -d '\n')
-      JSON="[[76, \"new api permissions\", 2, [\"$HYDRUI_HYDRUS_API_KEY\", true, [], [44, 1, []]]]]"
+      JSON="[[76, \"new api permissions\", 2, [\"${TUCANA_HYDRUS_API_KEY:-$HYDRUI_HYDRUS_API_KEY}\", true, [], [44, 1, []]]]]"
       API_KEY_CONFIG_HEX=$(printf '%s' "$JSON" | xxd -p | tr -d '\n')
 
       apk add --no-cache sqlite

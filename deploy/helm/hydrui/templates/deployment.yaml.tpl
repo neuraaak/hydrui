@@ -94,18 +94,18 @@ spec:
               protocol: TCP
           env:
             {{- if or (eq .Values.mode "server-bundled") (eq .Values.mode "server-external") }}
-            - name: HYDRUI_HYDRUS_API_KEY
+            - name: TUCANA_HYDRUS_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ include "hydrui.hydrusApiKeySecretName" . }}
                   key: {{ include "hydrui.hydrusApiKeySecretKey" . }}
-            - name: HYDRUI_SECRET
+            - name: TUCANA_SECRET
               valueFrom:
                 secretKeyRef:
                   name: {{ include "hydrui.sessionSecretName" . }}
                   key: {{ include "hydrui.sessionSecretKey" . }}
             {{- if or .Values.serverMode.llm.apiKey .Values.serverMode.llm.existingApiKeySecret }}
-            - name: HYDRUI_LLM_API_KEY
+            - name: TUCANA_LLM_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ include "hydrui.llmApiKeySecretName" . }}

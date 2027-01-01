@@ -46,5 +46,6 @@ graph LR
 The application is called Tucana, but these identifiers still say `hydrui` on purpose:
 
 - **Saved data**: the `localStorage` keys, the `Hydrui Annotations` notes written in hydrus, and the folder where the server keeps its secret. Renaming them would lose what is already saved.
-- **Configuration**: the `HYDRUI_*` variables, the `services.hydrui` NixOS module and the Kubernetes resource names. Renaming them would break existing deployments.
+- **Configuration**: the `services.hydrui` NixOS module, the Kubernetes resource names and the keys of their secrets. Renaming them would break existing deployments.
+- **Deprecated variables**: the server reads `TUCANA_*`, then falls back on the `HYDRUI_*` names of the original project until 2.0.
 - **Code**: the Go module path and the folder names. Renaming them would turn every update from the original project into conflicts.

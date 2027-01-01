@@ -5,6 +5,9 @@ import { isDemoMode, isServerMode } from "@/utils/modes";
 import type { DemoServer } from "./demoServer";
 import { FetchHttpClient } from "./fetchHttpClient";
 import {
+  AccessKeyInfo,
+  AccessKeyInfoSchema,
+  AccessKeyResponseSchema,
   AddFileResponse,
   AddFilesRequest,
   AddNotesRequest,
@@ -14,6 +17,7 @@ import {
   AddUrlRequest,
   AddUrlResponse,
   AddUrlResponseSchema,
+  ApiResponseSchema,
   ArchiveFilesRequest,
   AssociateUrlRequest,
   DeleteFilesRequest,
@@ -30,6 +34,8 @@ import {
   HttpClient,
   HttpRequestOptions,
   HttpResponse,
+  LibraryStats,
+  LibraryStatsResponseSchema,
   PageInfoParams,
   PageInfoResponse,
   PageInfoResponseSchema,
@@ -267,6 +273,66 @@ export class HydrusClient {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Check that a hydrus client API answers. It needs no access key.
+   */
+  async isReachable(signal?: AbortSignal): Promise<boolean> {
+    try {
+      const response = await this.httpClient.fetch(
+        `${this.baseUrl}/api_version`,
+        { method: "GET", signal: signal ?? null },
+      );
+      return ApiResponseSchema.safeParse(await response.json()).success;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Ask hydrus for an access key. It only works after a person approved it in
+   * hydrus. Returns null if hydrus is not waiting for a request, which is when
+   * its "from api request" window is closed.
+   */
+  async requestAccessKey(name: string): Promise<string | null> {
+    const params = new URLSearchParams({ name, permits_everything: "true" });
+    const response = await this.httpClient.fetch(
+      `${this.baseUrl}/request_new_permissions?${params.toString()}`,
+      { method: "GET" },
+    );
+    if (response.status === 403) return null;
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+    return AccessKeyResponseSchema.parse(await response.json()).access_key;
+  }
+
+  /**
+   * What an access key allows, or null if hydrus refuses the key
+   */
+  async getAccessKeyInfo(apiKey: string): Promise<AccessKeyInfo | null> {
+    const response = await this.httpClient.fetch(
+      `${this.baseUrl}/verify_access_key`,
+      {
+        method: "GET",
+        headers: { "Hydrus-Client-API-Access-Key": apiKey },
+      },
+    );
+    if (!response.ok) return null;
+    return AccessKeyInfoSchema.parse(await response.json());
+  }
+
+  /**
+   * Number of files in the library. Needs the permission to manage the database.
+   */
+  async getLibraryStats(signal?: AbortSignal): Promise<LibraryStats> {
+    const response = await this.get(
+      "/manage_database/mr_bones",
+      LibraryStatsResponseSchema,
+      { signal },
+    );
+    return response.boned_stats;
   }
 
   /**

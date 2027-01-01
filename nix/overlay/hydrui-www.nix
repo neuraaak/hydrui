@@ -13,7 +13,7 @@ stdenv.mkDerivation (finalAttrs: {
   inherit version;
   src = ./../..;
 
-  VITE_HYDRUI_VERSION = version;
+  VITE_TUCANA_VERSION = version;
 
   # Nixpkgs ships its own pnpm: use it instead of the exact version in
   # package.json, which pnpm would try to download inside the sandbox.

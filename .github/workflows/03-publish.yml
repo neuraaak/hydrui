@@ -102,7 +102,7 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Build the web client
         env:
-          VITE_HYDRUI_VERSION: ${{ needs.validate.outputs.version }}
+          VITE_TUCANA_VERSION: ${{ needs.validate.outputs.version }}
         run: pnpm generate:pack
       - name: Build the server for every platform
         run: |

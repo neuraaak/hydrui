@@ -1,7 +1,7 @@
+import ThemePicker from "@/components/widgets/ThemePicker/ThemePicker";
 import {
   type Corners,
   type Density,
-  type Theme,
   usePreferencesStore,
 } from "@/store/preferencesStore";
 
@@ -11,12 +11,6 @@ interface Option<T extends string> {
   value: T;
   label: string;
 }
-
-const THEMES: Option<Theme>[] = [
-  { value: "midnight", label: "Midnight" },
-  { value: "black", label: "Black" },
-  { value: "light", label: "Light" },
-];
 
 const DENSITIES: Option<Density>[] = [
   { value: "compact", label: "Compact" },
@@ -32,43 +26,14 @@ const CORNERS: Option<Corners>[] = [
 
 function AppearanceSettings() {
   const {
-    appearance: { theme, density, corners },
+    appearance: { density, corners },
     actions: { setAppearance },
   } = usePreferencesStore();
 
   return (
     <>
       <SettingsSection title="Theme">
-        <div className="grid grid-cols-3 gap-2.5">
-          {THEMES.map(({ value, label }) => (
-            <label
-              key={value}
-              className="cursor-pointer rounded-box border border-edge px-1.25 pt-1.25 pb-2 hover:bg-hover has-checked:border-primary-edge has-checked:inset-ring-1 has-checked:inset-ring-primary-edge has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text"
-            >
-              <input
-                type="radio"
-                name="appearance-theme"
-                className="pointer-events-none absolute opacity-0"
-                checked={theme === value}
-                onChange={() => setAppearance({ theme: value })}
-              />
-              <span
-                className="mb-1.5 flex h-[92px] gap-1.25 rounded-field border border-edge bg-base-200 p-1.25"
-                data-theme={value}
-                aria-hidden="true"
-              >
-                <span className="flex-1 rounded-xs bg-base-100 before:mt-2 before:mr-[25%] before:ml-2 before:block before:h-[3px] before:rounded-xs before:bg-[var(--tag-creator)] before:shadow-[0_7px_var(--tag-character),0_14px_var(--tag-unnamespaced)]" />
-                <span className="grid flex-2 grid-cols-2 gap-1 rounded-xs bg-base-100 p-1.25 *:rounded-xs *:bg-tab-nested *:first:bg-primary">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </span>
-              {label}
-            </label>
-          ))}
-        </div>
+        <ThemePicker />
       </SettingsSection>
       <SettingsSection title="Layout">
         <SegmentedControl

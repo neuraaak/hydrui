@@ -447,6 +447,27 @@ export interface HttpRequestOptions {
   signal?: AbortSignal | null;
 }
 
+export const AccessKeyResponseSchema = z.looseObject({
+  access_key: z.string(),
+});
+
+export const AccessKeyInfoSchema = z.looseObject({
+  // Older versions of hydrus do not send it
+  permits_everything: z.optional(z.boolean()),
+  basic_permissions: z.array(z.number()),
+});
+export type AccessKeyInfo = z.infer<typeof AccessKeyInfoSchema>;
+
+export const LibraryStatsResponseSchema = z.looseObject({
+  boned_stats: z.looseObject({
+    num_inbox: z.number(),
+    num_archive: z.number(),
+  }),
+});
+export type LibraryStats = z.infer<
+  typeof LibraryStatsResponseSchema
+>["boned_stats"];
+
 export interface HttpResponse {
   readonly body: ReadableStream<Uint8Array> | null;
   readonly headers: Headers;

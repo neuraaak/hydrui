@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from "react";
 
-import ToastContainer from "@/components/widgets/Toast/ToastContainer";
+import GateScreen, {
+  GateError,
+  GateHeading,
+} from "@/components/screens/GateScreen/GateScreen";
+import { GATE_STEP } from "@/components/screens/GateScreen/styles";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
 
 let globalLogin: Promise<void> | undefined = undefined;
@@ -44,20 +48,18 @@ const NoAuthScreen: React.FC = () => {
   }, [setAuthenticated]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-base-200">
-      <div className="w-full max-w-md rounded-box bg-base-100 p-6">
-        <h1 className="mb-6 text-center text-2xl font-bold text-base-content">
-          Start Session
-        </h1>
-        {isLoading && <p className="text-center">Creating session...</p>}
-        {error && (
-          <div className="mb-4 rounded-field border border-red-500 bg-red-900/50 p-3 text-red-200">
-            {error}
-          </div>
+    <GateScreen>
+      <div className={GATE_STEP}>
+        <GateHeading>Opening your library</GateHeading>
+        {isLoading && (
+          <output className="flex items-center gap-3.5 rounded-field bg-primary-edge/14 px-4 py-3.5 text-content-soft">
+            <span className="loading size-5.5 flex-none text-primary-edge" />
+            <span>Creating a session</span>
+          </output>
         )}
+        {error && <GateError>{error}</GateError>}
       </div>
-      <ToastContainer />
-    </div>
+    </GateScreen>
   );
 };
 

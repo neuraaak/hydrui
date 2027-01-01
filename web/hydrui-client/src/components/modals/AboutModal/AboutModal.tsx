@@ -56,7 +56,9 @@ const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
                   Version
                 </h3>
                 <p className="text-content-muted">
-                  {import.meta.env["VITE_HYDRUI_VERSION"]}
+                  {import.meta.env["VITE_TUCANA_VERSION"] ??
+                    // Deprecated, to be removed in 2.0
+                    import.meta.env["VITE_HYDRUI_VERSION"]}
                 </p>
               </div>
 

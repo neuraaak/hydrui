@@ -35,11 +35,7 @@ import Sidebar from "@/components/widgets/Sidebar/Sidebar";
 import StatusBar from "@/components/widgets/StatusBar/StatusBar";
 import TabView from "@/components/widgets/TabView/TabView";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
-import {
-  PHONE_QUERY,
-  matchesMedia,
-  useMediaQuery,
-} from "@/hooks/useMediaQuery";
+import { PHONE_QUERY, matchesMedia, useIsPhone } from "@/hooks/useMediaQuery";
 import { useApiActions } from "@/store/apiStore";
 import { MenuBarMenu } from "@/store/contextMenuStore";
 import { useInboxActions, useInboxStore } from "@/store/inboxStore";
@@ -100,7 +96,7 @@ const MainScreen = () => {
     pixels: 0,
     lastX: -1,
   });
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isPhone = useIsPhone();
   setSidebarHidden(sidebarWidth.hidden);
   setSidebarWidthPercent(sidebarWidth.percent);
   const mainRef = useRef<HTMLDivElement>(null);

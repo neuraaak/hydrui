@@ -19,6 +19,7 @@ import { FileMetadata } from "@/api/types";
 import { ContentUpdateAction } from "@/constants/contentUpdates";
 import { REAL_TAG_SERVICES } from "@/constants/services";
 import { useContextMenu } from "@/hooks/useContextMenu";
+import { PHONE_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { client } from "@/store/apiStore";
 import {
   SEARCH_PAGE_KEY,
@@ -30,7 +31,7 @@ import { useSearchStore } from "@/store/searchStore";
 import { useServices } from "@/store/servicesStore";
 import { useToastActions } from "@/store/toastStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
-import { ROW_HEIGHT } from "@/utils/appearance";
+import { getRowHeight } from "@/utils/appearance";
 import { tagGroupColor } from "@/utils/tagColors";
 import {
   countOffsetsBelow,
@@ -137,6 +138,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
     appearance: { density },
     tagColors,
   } = usePreferencesStore();
+  const rowHeight = getRowHeight(density, useMediaQuery(PHONE_QUERY));
   const selectedFiles = useMemo(() => {
     if (loadedFileCount) {
       // Dummy dependency. For performance reasons we re-use the same sparse
@@ -201,8 +203,8 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
     [tagCounts],
   );
   const rowOffsets = useMemo(
-    () => getRowOffsets(rows, ROW_HEIGHT[density], TAG_GROUP_GAP),
-    [rows, density],
+    () => getRowOffsets(rows, rowHeight, TAG_GROUP_GAP),
+    [rows, rowHeight],
   );
 
   const toggleGroup = (namespace: string) => {

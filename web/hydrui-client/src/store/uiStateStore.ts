@@ -21,6 +21,9 @@ interface UIState {
   tagListHidden: boolean;
   previewHidden: boolean;
 
+  // Height of the side panel on a phone
+  phonePanelHeightPercent: number;
+
   // File viewer panels (tags and details)
   viewerPanelsHidden: boolean;
 
@@ -43,6 +46,7 @@ interface UIState {
     setTagListHeightPercent: (value: number) => void;
     setTagListHidden: (value: boolean) => void;
     setPreviewHidden: (value: boolean) => void;
+    setPhonePanelHeightPercent: (value: number) => void;
     setViewerPanelsHidden: (value: boolean) => void;
     recordFilterExpression: (expression: string) => void;
     clearFilterExpressionHistory: () => void;
@@ -72,6 +76,7 @@ export const useUIStateStore = create<UIState>()(
       tagListHeightPercent: 50,
       tagListHidden: false,
       previewHidden: false,
+      phonePanelHeightPercent: 50,
       viewerPanelsHidden: false,
       filterExpressionHistory: [],
       savedFilterExpressions: {},
@@ -119,6 +124,10 @@ export const useUIStateStore = create<UIState>()(
 
         setPreviewHidden(value: boolean) {
           set({ previewHidden: value });
+        },
+
+        setPhonePanelHeightPercent(value: number) {
+          set({ phonePanelHeightPercent: value });
         },
 
         setViewerPanelsHidden(value: boolean) {

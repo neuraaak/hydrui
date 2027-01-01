@@ -227,7 +227,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
     <div className="flex h-full flex-col">
       {/* Tab bar */}
       <div
-        className={`flex shrink-0 [scrollbar-width:none] gap-1 overflow-x-auto ${nested ? "px-panel pt-panel" : "pb-1.5"}`}
+        className={`flex shrink-0 [scrollbar-width:none] gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden ${nested ? "px-panel pt-panel" : "pb-1.5 max-sm:pb-2.5"}`}
         role="tablist"
         aria-label="Page tabs"
       >
@@ -250,7 +250,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
             {activePageKey === tab.key && <FileCount />}
             {tab.closeable && (
               <button
-                className="text-content-muted hover:text-base-content focus:text-base-content focus:outline-hidden disabled:cursor-not-allowed"
+                className="text-content-muted hover:text-base-content focus:text-base-content focus:outline-hidden disabled:cursor-not-allowed max-sm:-mr-3 max-sm:flex max-sm:size-10 max-sm:items-center max-sm:justify-center max-sm:disabled:hidden"
                 onClick={(e) => handleCloseTab(index, e)}
                 aria-label={`Close ${tab.name} tab`}
                 tabIndex={-1} // Exclude from tab sequence, accessible via delete key

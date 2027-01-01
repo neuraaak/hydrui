@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import { FileMetadata, FileRelationshipPair, Page } from "@/api/types";
 import { FileRelationship } from "@/constants/relationships";
 import { client, useApiStore } from "@/store/apiStore";
+import { useInboxStore } from "@/store/inboxStore";
 import { useSearchStore } from "@/store/searchStore";
 import { jsonStorage } from "@/store/storage";
 import { isDemoMode } from "@/utils/modes";
@@ -1303,16 +1304,19 @@ export const usePageStore = create<PageState>()(
 
           archiveFiles: async (file_ids: number[]) => {
             await client.archiveFiles({ file_ids });
+            useInboxStore.getState().actions.removeFromInbox(file_ids);
             await get().actions.refreshFileMetadata(file_ids);
           },
 
           unarchiveFiles: async (file_ids: number[]) => {
             await client.unarchiveFiles({ file_ids });
+            useInboxStore.getState().actions.addToInbox(file_ids);
             await get().actions.refreshFileMetadata(file_ids);
           },
 
           deleteFiles: async (file_ids: number[]) => {
             await client.deleteFiles({ file_ids });
+            useInboxStore.getState().actions.removeFromInbox(file_ids);
             await get().actions.refreshFileMetadata(file_ids);
           },
 

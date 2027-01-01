@@ -1,5 +1,7 @@
 import {
   InfoIcon,
+  LibraryIcon,
+  ListChecksIcon,
   LogOutIcon,
   PanelLeftIcon,
   SearchIcon,
@@ -18,6 +20,7 @@ import AboutModal from "@/components/modals/AboutModal/AboutModal";
 import DemoModal from "@/components/modals/DemoModal/DemoModal";
 import SettingsModal from "@/components/modals/SettingsModal/SettingsModal";
 import TranscriptionTranscriptModal from "@/components/modals/TranscriptionTranscriptModal/TranscriptionTranscriptModal";
+import ReviewScreen from "@/components/screens/ReviewScreen/ReviewScreen";
 import PopupPanel from "@/components/panels/PopupPanel/PopupPanel";
 import CommandPalette from "@/components/widgets/CommandPalette/CommandPalette";
 import { useCommands } from "@/components/widgets/CommandPalette/useCommands";
@@ -29,6 +32,7 @@ import TabView from "@/components/widgets/TabView/TabView";
 import ToastContainer from "@/components/widgets/Toast/ToastContainer";
 import { useApiActions } from "@/store/apiStore";
 import { MenuBarMenu } from "@/store/contextMenuStore";
+import { useInboxActions, useInboxStore } from "@/store/inboxStore";
 import { usePageActions } from "@/store/pageStore";
 import { SEARCH_PAGE_KEY } from "@/store/pageUtils";
 import { useSearchActions, useSearchStore } from "@/store/searchStore";
@@ -40,6 +44,9 @@ const SIDEBAR_MIN = 150;
 // As high as the command button next to them.
 const HEADER_BUTTON =
   "flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content max-sm:size-11 [&_svg]:size-4.5";
+
+const NAV_BUTTON =
+  "flex h-[calc(var(--control-height)-6px)] items-center gap-2 rounded-[max(0px,calc(var(--radius-field)-2px))] px-3 text-sm font-medium text-content-muted hover:text-base-content aria-[current=page]:bg-base-300 aria-[current=page]:text-base-content max-sm:h-11 max-sm:px-2.5 [&_svg]:size-4 max-sm:[&_svg]:size-4.5";
 
 const IS_MAC = /Mac|iP(hone|ad|od)/.test(navigator.userAgent);
 
@@ -54,6 +61,9 @@ const MainScreen = () => {
   const { setSidebarHidden, setSidebarWidthPercent } = useUIStateActions();
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const inboxCount = useInboxStore((state) => state.fileIds?.length ?? 0);
+  const { loadInbox } = useInboxActions();
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showDemoModal, setShowDemoModal] = useState(isDemoMode);
   const [sidebarWidth, setSidebarWidth] = useState({
@@ -163,6 +173,12 @@ const MainScreen = () => {
     };
   }, []);
 
+  useEffect(() => {
+    loadInbox().catch((error) =>
+      console.error("Failed to load the inbox:", error),
+    );
+  }, [loadInbox]);
+
   const logOut = async () => {
     setCredentials("", "");
     if (isServerMode) {
@@ -174,6 +190,7 @@ const MainScreen = () => {
   };
 
   const commandGroups = useCommands({
+    openReview: () => setShowReview(true),
     toggleSidePanel: handleDoubleClick,
     openSettings: () => setShowSettingsModal(true),
     openAbout: () => setShowAboutModal(true),
@@ -242,8 +259,36 @@ const MainScreen = () => {
       ref={mainRef}
     >
       <header className="flex h-[calc(var(--control-height)+20px)] shrink-0 items-center gap-3 px-gutter max-sm:h-15 max-sm:gap-2">
-        <div className="sm:flex-1">
+        <div className="flex items-center gap-3 sm:flex-1 max-sm:gap-0">
           <MenuBar menus={menus} />
+          <nav
+            aria-label="Main"
+            className="flex gap-0.5 rounded-field sm:border sm:border-line sm:p-0.5"
+          >
+            <button
+              type="button"
+              className={`${NAV_BUTTON} max-lg:hidden`}
+              aria-current="page"
+            >
+              <LibraryIcon />
+              Library
+            </button>
+            <button
+              type="button"
+              className={NAV_BUTTON}
+              title="Review the inbox"
+              aria-haspopup="dialog"
+              onClick={() => setShowReview(true)}
+            >
+              <ListChecksIcon />
+              <span className="max-lg:sr-only">Review</span>
+              {inboxCount > 0 && (
+                <span className="rounded-full bg-primary px-1.5 text-xs leading-4.5 font-semibold text-primary-content tabular-nums">
+                  {inboxCount > 999 ? "999+" : inboxCount}
+                </span>
+              )}
+            </button>
+          </nav>
         </div>
         <button
           type="button"
@@ -319,6 +364,7 @@ const MainScreen = () => {
         commandGroups={commandGroups}
         onPickTag={searchTag}
       />
+      {showReview && <ReviewScreen onClose={() => setShowReview(false)} />}
       <PopupPanel />
       <ContextMenu />
       <ToastContainer />

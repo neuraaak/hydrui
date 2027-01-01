@@ -6,7 +6,18 @@ interface ShortcutMap {
   [key: string]: ShortcutCallback | undefined;
 }
 
-let globalShortcuts: React.RefObject<ShortcutMap>[] = [];
+interface ShortcutOptions {
+  // Blocks the shortcuts of the components below, such as a page that this one
+  // covers.
+  exclusive?: boolean;
+}
+
+interface ShortcutEntry {
+  shortcuts: React.RefObject<ShortcutMap>;
+  exclusive: boolean;
+}
+
+let globalShortcuts: ShortcutEntry[] = [];
 
 const assertModifierOrder = (shortcutKey: string) => {
   const parts = shortcutKey.split("+");
@@ -57,17 +68,21 @@ const globalKeydownHandler = (e: KeyboardEvent) => {
   }
   const shortcutKey = keys.join("+");
 
-  for (const shortcuts of globalShortcuts) {
+  for (const { shortcuts, exclusive } of globalShortcuts) {
     const callback = shortcuts.current[shortcutKey];
     if (callback) {
       e.preventDefault();
       callback(e);
       return;
     }
+    if (exclusive) return;
   }
 };
 
-export function useShortcut(shortcuts: ShortcutMap) {
+export function useShortcut(
+  shortcuts: ShortcutMap,
+  { exclusive = false }: ShortcutOptions = {},
+) {
   Object.keys(shortcuts).forEach(assertModifierOrder);
 
   const shortcutsRef = useRef(shortcuts);
@@ -78,14 +93,15 @@ export function useShortcut(shortcuts: ShortcutMap) {
       window.addEventListener("keydown", globalKeydownHandler);
     }
 
-    globalShortcuts.unshift(shortcutsRef);
+    const entry = { shortcuts: shortcutsRef, exclusive };
+    globalShortcuts.unshift(entry);
 
     return () => {
-      globalShortcuts = globalShortcuts.filter((n) => n !== shortcutsRef);
+      globalShortcuts = globalShortcuts.filter((n) => n !== entry);
 
       if (globalShortcuts.length === 0) {
         window.removeEventListener("keydown", globalKeydownHandler);
       }
     };
-  }, []);
+  }, [exclusive]);
 }

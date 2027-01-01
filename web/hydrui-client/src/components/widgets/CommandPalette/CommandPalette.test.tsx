@@ -81,6 +81,9 @@ describe("CommandPalette", () => {
       tags: [],
     } as unknown as Awaited<ReturnType<typeof client.searchTags>>);
     type("zzz");
-    await waitFor(() => screen.getByText("No tag or command matches."));
+    await waitFor(() =>
+      expect(screen.getByText("No tag or command matches.")).toBeTruthy(),
+    );
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
   });
 });

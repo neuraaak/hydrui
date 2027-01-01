@@ -176,7 +176,7 @@ function CommandPalette({
   open,
   onOpenChange,
   ...content
-}: CommandPaletteProps) {
+}: Readonly<CommandPaletteProps>) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

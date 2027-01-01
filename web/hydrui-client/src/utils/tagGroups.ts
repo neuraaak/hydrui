@@ -11,6 +11,11 @@ export function getNamespace(tag: string): string {
   return tag.substring(0, Math.max(0, tag.indexOf(":")));
 }
 
+// The tag without its namespace.
+export function getTagName(tag: string): string {
+  return tag.slice(tag.indexOf(":") + 1) || tag;
+}
+
 function getRank(namespace: string): number {
   const first = FIRST_NAMESPACES.indexOf(namespace);
   if (first !== -1) return first;
@@ -102,5 +107,16 @@ export function getDisplayTags(fileData: FileMetadata): { value: string }[] {
     [...new Set(names)]
       .sort((a, b) => a.localeCompare(b))
       .map((value) => ({ value })),
+  );
+}
+
+// Names a file after its first tags, as hydrus files have no name.
+export function getFileTitle(fileData: FileMetadata): string {
+  return (
+    getDisplayTags(fileData)
+      .filter(({ value }) => getNamespace(value) === "")
+      .slice(0, 3)
+      .map(({ value }) => value)
+      .join(", ") || `File ${fileData.file_id}`
   );
 }

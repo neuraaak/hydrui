@@ -9,7 +9,6 @@ import {
   HeartIcon,
   InfoIcon,
   MessageSquareTextIcon,
-  XIcon,
 } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -30,9 +29,11 @@ import { client } from "@/store/apiStore";
 import { usePageActions } from "@/store/pageStore";
 import { useToastActions } from "@/store/toastStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
-import { formatDuration, formatFileSize } from "@/utils/format";
+import { formatDuration } from "@/utils/format";
 import { SEEK_SECONDS, seekMedia } from "@/utils/seekMedia";
+import { getFileTitle } from "@/utils/tagGroups";
 
+import Filmstrip from "./Filmstrip";
 import ViewerTags from "./ViewerTags";
 
 interface FileViewerModalProps {
@@ -43,7 +44,10 @@ interface FileViewerModalProps {
   onNext: () => void;
   hasPrevious: boolean;
   hasNext: boolean;
-  position: string;
+  // The files of the page, and the place of the displayed one.
+  fileIds: number[];
+  index: number;
+  onSelectIndex: (index: number) => void;
 }
 
 function nextAnnotationVisibility(
@@ -172,6 +176,9 @@ function generateFileName(file: FileMetadata): string {
   return fileName;
 }
 
+const HEADER_BUTTON =
+  "flex size-control shrink-0 items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content max-sm:size-11 [&_svg]:size-4.5";
+
 const FileViewerModal: React.FC<FileViewerModalProps> = ({
   fileId,
   fileData,
@@ -180,12 +187,16 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
   onNext,
   hasPrevious,
   hasNext,
-  position,
+  fileIds,
+  index,
+  onSelectIndex,
 }) => {
   const { archiveFiles, unarchiveFiles } = usePageActions();
   const { addToast } = useToastActions();
   const { setViewerPanelsHidden } = useUIStateActions();
   const panelsHidden = useUIStateStore((state) => state.viewerPanelsHidden);
+  // On a small screen the panel covers the file, so it starts closed.
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isBrokenImageModalOpen, setIsBrokenImageModalOpen] = useState(false);
   const [canShowAnnotations, setCanShowAnnotations] = useState(false);
   const [showAnnotations, setShowAnnotations] = useState(false);
@@ -327,30 +338,22 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
       >
         {/* Header */}
         <div className="grid min-h-[calc(var(--control-height)+12px)] grid-cols-[1fr_auto_1fr] items-center gap-2 px-[calc(var(--gutter)+6px)] max-[1000px]:grid-cols-[auto_1fr_auto]">
-          <button
-            type="button"
-            onClick={handleClose}
-            className="flex h-control items-center gap-2 justify-self-start rounded-field px-2 text-sm text-base-content hover:bg-hover"
-          >
-            <ArrowLeftIcon className="size-5" />
-            Back
-          </button>
-          {fileData ? (
-            <div className="text-sm text-content-muted max-[1000px]:truncate">
-              <span className="mr-3 text-base-content">{position}</span>
-              {fileData.width &&
-                fileData.height &&
-                `${fileData.width} × ${fileData.height} • `}
-              {fileData.duration &&
-                `${formatDuration(Math.ceil(fileData.duration / 1000))} • `}
-              {`${formatFileSize(fileData.size)} • `}
-              {`${fileData.mime}`}
-            </div>
-          ) : (
-            <div className="text-sm text-content-muted max-[1000px]:truncate">
-              Loading file metadata...
-            </div>
-          )}
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="flex h-control shrink-0 items-center gap-2 rounded-field px-2 text-sm font-medium hover:bg-hover max-sm:h-11"
+            >
+              <ArrowLeftIcon className="size-4.5" />
+              <span className="max-sm:sr-only">Library</span>
+            </button>
+            <h2 className="truncate text-sm font-semibold max-sm:hidden">
+              {fileData ? getFileTitle(fileData) : "Loading file metadata..."}
+            </h2>
+          </div>
+          <span className="text-sm whitespace-nowrap text-content-muted tabular-nums">
+            {index + 1} of {fileIds.length}
+          </span>
           <div className="flex items-center justify-end gap-0.5">
             {showBrokenImageReport && (
               <PushButton
@@ -371,12 +374,12 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                 }
                 aria-label="Favourite"
                 aria-pressed={isFavourite}
-                className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content aria-pressed:text-red-500"
+                className={`${HEADER_BUTTON} aria-pressed:text-favourite`}
               >
                 {isFavourite ? (
-                  <HeartIcon fill="currentColor" className="size-5" />
+                  <HeartIcon fill="currentColor" />
                 ) : (
-                  <HeartIcon className="size-5" />
+                  <HeartIcon />
                 )}
               </button>
             )}
@@ -389,57 +392,70 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
                     ? "Hide annotations"
                     : "Show or edit annotations"
                 }
-                className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
+                className={HEADER_BUTTON}
               >
-                <MessageSquareTextIcon className="size-5" />
+                <MessageSquareTextIcon />
               </button>
             )}
             {fileData && (
               <button
                 type="button"
-                onClick={() => setViewerPanelsHidden(!panelsHidden)}
-                title={
-                  panelsHidden
-                    ? "Show tags and details"
-                    : "Hide tags and details"
-                }
-                aria-label="Tags and details"
-                aria-pressed={!panelsHidden}
-                className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content max-[1000px]:hidden"
+                onClick={handleToggleArchived}
+                title={fileData.is_inbox ? "Archive" : "Re-inbox"}
+                aria-label={fileData.is_inbox ? "Archive" : "Re-inbox"}
+                className={HEADER_BUTTON}
               >
-                <InfoIcon className="size-5" />
+                {fileData.is_inbox ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
               </button>
             )}
             <a
               href={client.getFileUrl(fileId)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
+              className={`${HEADER_BUTTON} max-sm:hidden`}
               title="Open in new tab"
             >
-              <ExternalLinkIcon className="size-5" />
+              <ExternalLinkIcon />
             </a>
             <a
               href={`${client.getFileUrl(fileId, true)}`}
               download={fileData ? generateFileName(fileData) : ""}
-              className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
+              className={HEADER_BUTTON}
               title="Download"
             >
-              <DownloadIcon className="size-5" />
+              <DownloadIcon />
             </a>
-            <button
-              onClick={handleClose}
-              className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
-              title="Close"
-            >
-              <XIcon className="size-5" />
-            </button>
+            {fileData && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setViewerPanelsHidden(!panelsHidden)}
+                  title={
+                    panelsHidden
+                      ? "Show tags and details"
+                      : "Hide tags and details"
+                  }
+                  aria-label="Tags and details"
+                  aria-pressed={!panelsHidden}
+                  className={`${HEADER_BUTTON} aria-pressed:text-primary-text max-[1000px]:hidden`}
+                >
+                  <InfoIcon />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSheetOpen(!isSheetOpen)}
+                  aria-label="Tags and details"
+                  aria-pressed={isSheetOpen}
+                  className={`${HEADER_BUTTON} aria-pressed:text-primary-text min-[1001px]:hidden`}
+                >
+                  <InfoIcon />
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 items-stretch gap-gutter px-gutter pb-gutter">
-          {fileData && !panelsHidden && <ViewerTags fileData={fileData} />}
-
+        <div className="relative flex min-h-0 flex-1 items-stretch gap-gutter px-gutter">
           {/* Main content */}
           <div className="relative flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-thumbnail">
             {/* Navigation buttons */}
@@ -447,18 +463,18 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               onClick={handlePrevious}
               disabled={!hasPrevious}
               aria-label="Previous file"
-              className="absolute left-2 z-10 flex h-16 w-10 items-center justify-center rounded-field bg-overlay text-white hover:bg-[#12161f] disabled:pointer-events-none disabled:opacity-0"
+              className="absolute left-2 z-10 flex max-sm:hidden size-11 items-center justify-center rounded-full border border-line bg-overlay text-base-content hover:bg-base-100 disabled:pointer-events-none disabled:opacity-0"
             >
-              <ChevronLeftIcon className="size-6" />
+              <ChevronLeftIcon className="size-5" />
             </button>
 
             <button
               onClick={handleNext}
               disabled={!hasNext}
               aria-label="Next file"
-              className="absolute right-2 z-10 flex h-16 w-10 items-center justify-center rounded-field bg-overlay text-white hover:bg-[#12161f] disabled:pointer-events-none disabled:opacity-0"
+              className="absolute right-2 z-10 flex max-sm:hidden size-11 items-center justify-center rounded-full border border-line bg-overlay text-base-content hover:bg-base-100 disabled:pointer-events-none disabled:opacity-0"
             >
-              <ChevronRightIcon className="size-6" />
+              <ChevronRightIcon className="size-5" />
             </button>
 
             {/* File content */}
@@ -500,20 +516,24 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
             )}
           </div>
 
-          {fileData && !panelsHidden && (
-            <div className="max-h-full w-57 shrink-0 self-start overflow-y-auto rounded-box bg-base-100 text-base-content max-[1000px]:hidden">
+          {fileData && (!panelsHidden || isSheetOpen) && (
+            <aside
+              aria-label="Tags and details"
+              className={`w-75 shrink-0 overflow-y-auto rounded-box border border-line bg-base-100 max-[1000px]:absolute max-[1000px]:inset-x-gutter max-[1000px]:bottom-gutter max-[1000px]:z-20 max-[1000px]:max-h-[60%] max-[1000px]:w-auto max-[1000px]:shadow-popup ${panelsHidden ? "min-[1001px]:hidden" : ""} ${isSheetOpen ? "" : "max-[1000px]:hidden"}`}
+            >
               <FilePreview fileId={fileId} detailsOnly={true} />
-              <button
-                type="button"
-                onClick={handleToggleArchived}
-                className="mx-panel mb-panel flex h-control w-[calc(100%-2*var(--panel-padding))] items-center justify-center gap-2 rounded-field bg-base-300 text-sm hover:bg-hover [&_svg]:size-4"
-              >
-                {fileData.is_inbox ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
-                {fileData.is_inbox ? "Archive" : "Re-inbox"}
-              </button>
-            </div>
+              <ViewerTags fileData={fileData} />
+            </aside>
           )}
         </div>
+
+        {fileIds.length > 1 && (
+          <Filmstrip
+            fileIds={fileIds}
+            index={index}
+            onSelect={(next) => requestViewerAction(() => onSelectIndex(next))}
+          />
+        )}
 
         {isBrokenImageModalOpen && (
           <BrokenImageModal onClose={() => setIsBrokenImageModalOpen(false)} />

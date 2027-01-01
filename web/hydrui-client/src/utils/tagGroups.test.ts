@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import type { FileMetadata } from "@/api/types";
+
 import {
   countOffsetsBelow,
+  getFileTitle,
   getRowOffsets,
+  getTagName,
   getTagRows,
   groupByNamespace,
 } from "./tagGroups";
@@ -90,5 +94,34 @@ describe("countOffsetsBelow", () => {
     [1000, 5],
   ])("counts the offsets below %i", (position, expected) => {
     expect(countOffsetsBelow([0, 24, 54, 84, 108], position)).toBe(expected);
+  });
+});
+
+describe("getTagName", () => {
+  it.each([
+    ["creator:a", "a"],
+    ["sky", "sky"],
+    [":)", ")"],
+    ["creator:", "creator:"],
+  ])("shortens %s", (tag, expected) => {
+    expect(getTagName(tag)).toBe(expected);
+  });
+});
+
+describe("getFileTitle", () => {
+  const createFile = (tags: string[]) =>
+    ({
+      file_id: 7,
+      tags: { all: { storage_tags: {}, display_tags: { "0": tags } } },
+    }) as unknown as FileMetadata;
+
+  it("uses the first tags without a namespace", () => {
+    const file = createFile(["sky", "creator:a", "cat", "moon", "night"]);
+
+    expect(getFileTitle(file)).toBe("cat, moon, night");
+  });
+
+  it("falls back to the id", () => {
+    expect(getFileTitle(createFile(["creator:a"]))).toBe("File 7");
   });
 });

@@ -1930,7 +1930,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           onNext={handleModalNext}
           hasPrevious={modalHasPrevious}
           hasNext={modalHasNext}
-          position={`${modalIndex + 1} of ${fileIds.length}`}
+          fileIds={fileIds}
+          index={modalIndex}
+          onSelectIndex={setModalIndex}
         />
       )}
 

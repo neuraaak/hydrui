@@ -55,7 +55,7 @@ import { usePageStore } from "@/store/pageStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
 import { useToastStore } from "@/store/toastStore";
-import { GRID_GAP } from "@/utils/appearance";
+import { GRID_GAP, GRID_PADDING } from "@/utils/appearance";
 import { isServerMode } from "@/utils/modes";
 
 import { PageSearchBar } from "./PageSearchBar";
@@ -92,6 +92,12 @@ const TABLE_HEADER_HEIGHT = 36;
 
 // Height that the floating actions hide at the end of the page, in pixels.
 const SELECTION_ACTIONS_SPACE = 64;
+
+// On a phone, the thumbnails are closer to each other. In pixels.
+const NARROW_GRID_WIDTH = 500;
+const NARROW_GRID_GAP = 8;
+// Part of the thumbnail size that is used on a phone.
+const NARROW_GRID_SCALE = 0.65;
 
 const getFileRatio = (file: FileMetadata | undefined) =>
   file?.width && file.height ? file.width / file.height : undefined;
@@ -142,7 +148,6 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     allowTokenPassing,
     appearance: { density },
   } = usePreferencesStore();
-  const gapSize = GRID_GAP[density];
 
   const {
     actions: { addToast, removeToast, updateToastProgress },
@@ -440,6 +445,16 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
   ];
 
   const [gridWidth, setGridWidth] = useState(0);
+  const isNarrow = gridWidth < NARROW_GRID_WIDTH;
+  const gapSize = isNarrow
+    ? Math.min(GRID_GAP[density], NARROW_GRID_GAP)
+    : GRID_GAP[density];
+  const tileSize = isNarrow
+    ? Math.round(thumbnailSize * NARROW_GRID_SCALE)
+    : thumbnailSize;
+  const gridPadding = isNarrow
+    ? Math.min(GRID_PADDING[density], NARROW_GRID_GAP)
+    : GRID_PADDING[density];
 
   // The metadata loads into the same array, so only the count tells that more
   // proportions are known.
@@ -450,8 +465,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         return createMosaicLayout(
           fileIds.length,
           gridWidth,
-          thumbnailSize,
+          tileSize,
           gapSize,
+          gridPadding,
           (index) => getFileRatio(loadedFiles[index]),
         );
       case "table":
@@ -465,18 +481,20 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         return createGridLayout(
           fileIds.length,
           gridWidth,
-          thumbnailSize,
+          tileSize,
           gapSize,
+          gridPadding,
         );
     }
   }, [
     fileIds,
     fileLayout,
     gapSize,
+    gridPadding,
     gridWidth,
     loadedFiles,
     ratiosVersion,
-    thumbnailSize,
+    tileSize,
   ]);
 
   const updateSelectionOverflow = useCallback(() => {
@@ -1707,7 +1725,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       <div className="relative flex flex-wrap items-center gap-2 px-panel pt-panel pb-1">
         {/* Render SearchBar only in search mode */}
         {pageType === "search" ? (
-          <div className="min-w-0 flex-[1_1_20rem]">
+          <div className="min-w-0 flex-[1_1_20rem] max-sm:contents">
             <PageSearchBar />
           </div>
         ) : (

@@ -73,8 +73,9 @@ export function createGridLayout(
   width: number,
   tileSize: number,
   gap: number,
+  padding: number,
 ): FileLayout {
-  const inner = width - 2 * gap;
+  const inner = width - 2 * padding;
   const columns = Math.max(1, Math.floor(inner / (tileSize + gap)));
   return createUniformLayout({
     length,
@@ -83,7 +84,7 @@ export function createGridLayout(
     tileWidth: tileSize,
     tileHeight: tileSize,
     gap,
-    padding: gap,
+    padding,
     top: gap,
   });
 }
@@ -132,9 +133,10 @@ export function createMosaicLayout(
   width: number,
   targetHeight: number,
   gap: number,
+  padding: number,
   getRatio: (index: number) => number | undefined,
 ): FileLayout {
-  const inner = Math.max(1, width - 2 * gap);
+  const inner = Math.max(1, width - 2 * padding);
   const rowStarts: number[] = [];
   const rowTops: number[] = [];
   const rowHeights: number[] = [];
@@ -146,7 +148,7 @@ export function createMosaicLayout(
     rowStarts.push(start);
     rowTops.push(top);
     rowHeights.push(height);
-    let left = gap;
+    let left = padding;
     for (let i = start; i < end; i++) {
       // The width of a tile still is its ratio until its row is complete.
       widths[i] = Math.min(widths[i]! * height, inner);

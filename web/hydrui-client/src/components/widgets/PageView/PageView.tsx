@@ -42,6 +42,7 @@ import FileViewerModal from "@/components/modals/FileViewerModal/FileViewerModal
 import ImportUrlsModal from "@/components/modals/ImportUrlsModal/ImportUrlsModal";
 import TokenPassingModal from "@/components/modals/TokenPassingModal/TokenPassingModal";
 import Crash from "@/components/widgets/Crash/Crash";
+import PushButton from "@/components/widgets/PushButton/PushButton";
 import ScrollView from "@/components/widgets/ScrollView/ScrollView";
 import { HydrusFileType, filetypeEnumToExt } from "@/constants/filetypes";
 import { renderDispatch } from "@/file/renderers";
@@ -61,6 +62,7 @@ import { PageSearchBar } from "./PageSearchBar";
 import { FileRowHeader } from "./FileRow";
 import { FileTile } from "./FileTile";
 import LayoutSwitch from "./LayoutSwitch";
+import QuickFilterBar from "./QuickFilterBar";
 import SelectionActions from "./SelectionActions";
 import {
   createGridLayout,
@@ -77,6 +79,7 @@ import {
   getViewerExitSelection,
   selectionIncludesIndex,
 } from "./selectionNavigation";
+import { useQuickFilter } from "./quickFilters";
 
 // Defines the amount of "scroll slack" used to compute item visibility for the
 // render view. This combats scroll jank at the cost of making rendering more
@@ -87,11 +90,11 @@ const SCROLL_SLACK = 200;
 const TABLE_ROW_HEIGHT = 48;
 const TABLE_HEADER_HEIGHT = 36;
 
-const getFileRatio = (file: FileMetadata | undefined) =>
-  file?.width && file.height ? file.width / file.height : undefined;
-
 // Height that the floating actions hide at the end of the page, in pixels.
 const SELECTION_ACTIONS_SPACE = 64;
+
+const getFileRatio = (file: FileMetadata | undefined) =>
+  file?.width && file.height ? file.width / file.height : undefined;
 
 // Referentially stable empty array.
 const EMPTY_ARRAY: never[] = [];
@@ -121,9 +124,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     },
     selectedFilesByPage,
     activeFileByPage,
-    fileIds,
-    fileIdToIndex,
-    loadedFiles,
+    fileIds: pageFileIds,
+    fileIdToIndex: pageFileIdToIndex,
+    loadedFiles: pageLoadedFiles,
     metadataLoadController,
     isLoadingFiles,
     loadedFileCount,
@@ -187,6 +190,21 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     showConfirmDeleteModal ||
     showExpressionFilterModal ||
     showExpressionSortModal;
+
+  // From here on, the files of the page are the ones that match the filter.
+  const {
+    filterId,
+    setFilterId,
+    counts: filterCounts,
+    view: { fileIds, fileIdToIndex, loadedFiles },
+  } = useQuickFilter({
+    pageKey,
+    fileIds: pageFileIds,
+    fileIdToIndex: pageFileIdToIndex,
+    loadedFiles: pageLoadedFiles,
+    loadedFileCount,
+    isFrozen: inModal,
+  });
   const [renderView, setRenderView] = useState({
     firstIndex: 0,
     lastIndex: 0,
@@ -266,9 +284,34 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
   );
 
   const selectAllFiles = useCallback(() => {
-    const { fileIds } = usePageStore.getState();
     setSelectedFiles(pageKey, fileIds);
-  }, [pageKey, setSelectedFiles]);
+  }, [fileIds, pageKey, setSelectedFiles]);
+
+  const changeFilter = (id: string | null) => {
+    setFilterId(id);
+    if (gridRef.current) gridRef.current.scrollTop = 0;
+  };
+
+  // A file that stops matching the filter also leaves the selection, so that
+  // actions only apply to files in view.
+  useEffect(() => {
+    if (filterId === null || inModal) return;
+    const visibleFiles = selectedFiles.filter((id) => fileIdToIndex.has(id));
+    if (visibleFiles.length === selectedFiles.length) return;
+    setSelectedFiles(pageKey, visibleFiles, { offerRestore: false });
+    if (activeFileId && !fileIdToIndex.has(activeFileId)) {
+      setActiveFileId(pageKey, visibleFiles[0] ?? null);
+    }
+  }, [
+    activeFileId,
+    fileIdToIndex,
+    filterId,
+    inModal,
+    pageKey,
+    selectedFiles,
+    setActiveFileId,
+    setSelectedFiles,
+  ]);
 
   const findSimilarFiles = async (distance: number) => {
     const selectedFiles = selectedFilesByPage[pageKey] || [];
@@ -1346,6 +1389,16 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       ? activeFileId
       : selectedFiles[0];
 
+  const selectedSize = useMemo(
+    () =>
+      selectedFiles.reduce(
+        (size, id) =>
+          size + (loadedFiles[fileIdToIndex.get(id) ?? -1]?.size ?? 0),
+        0,
+      ),
+    [fileIdToIndex, loadedFiles, selectedFiles],
+  );
+
   const runSelectionAction = (id: string) => {
     if (primaryFileId === undefined) return;
     const items = getFileMenuItems(
@@ -1388,16 +1441,6 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     pendingViewerSelectionRef.current = fileIds[modalIndex] ?? null;
     setModalIndex(-1);
   };
-
-  const selectedSize = useMemo(
-    () =>
-      selectedFiles.reduce(
-        (size, id) =>
-          size + (loadedFiles[fileIdToIndex.get(id) ?? -1]?.size ?? 0),
-        0,
-      ),
-    [fileIdToIndex, loadedFiles, selectedFiles],
-  );
 
   useEffect(() => {
     if (modalIndex !== -1) return;
@@ -1674,7 +1717,15 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         )}
         <LayoutSwitch />
       </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      {pageFileIds.length > 0 && (
+        <QuickFilterBar
+          total={pageFileIds.length}
+          counts={filterCounts}
+          value={filterId}
+          onChange={changeFilter}
+        />
+      )}
+      <div className="relative isolate min-h-0 flex-1 overflow-hidden">
         <ScrollView
           ref={gridRef}
           className="relative h-full overflow-auto select-none [-webkit-touch-callout:none] [overflow-anchor:none] [scrollbar-gutter:stable]"
@@ -1710,6 +1761,18 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
             // Error state
             <div className="pointer-events-none flex flex-col items-center justify-center py-10 text-red-400 select-none">
               <div>{error}</div>
+            </div>
+          ) : fileIds.length === 0 && pageFileIds.length > 0 ? (
+            // No file matches the filter
+            <div className="flex flex-col items-center justify-center gap-3 py-10 text-content-muted">
+              <div>
+                {isLoadingFiles
+                  ? "No file matches this filter yet"
+                  : "No file matches this filter"}
+              </div>
+              <PushButton onClick={() => changeFilter(null)}>
+                Show all files
+              </PushButton>
             </div>
           ) : fileIds.length === 0 ? (
             // Empty state

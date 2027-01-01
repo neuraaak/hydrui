@@ -1,165 +1,152 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ShieldCheckIcon } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 
-import PushButton from "@/components/widgets/PushButton/PushButton";
-import ToastContainer from "@/components/widgets/Toast/ToastContainer";
-import { GETTING_STARTED_URL } from "@/constants/links";
+import type { AccessKeyInfo } from "@/api/types";
+import GateScreen from "@/components/screens/GateScreen/GateScreen";
 import { client, useApiStore, verifyAuthentication } from "@/store/apiStore";
+import { DEFAULT_ADDRESS, normalizeAddress } from "@/utils/address";
 
+import AccessStep from "./AccessStep";
+import AddressStep, { type ConnectionState } from "./AddressStep";
+import ReadyStep from "./ReadyStep";
 import "./index.css";
+
+const STEPS = ["Address", "Access", "Ready"];
+
+// How long to wait for an address that does not answer
+const CONNECTION_TIMEOUT = 10_000;
+
+// Time to see that the connection works before the next step
+const CONNECTED_DELAY = 600;
+
+/** Reads the address and key of a link such as `#baseUrl=...&apiKey=...`. */
+function takeCredentialsFromHash() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const address = params.get("baseUrl");
+  const apiKey = params.get("apiKey");
+  if (!address || !apiKey) return null;
+  params.delete("baseUrl");
+  params.delete("apiKey");
+  window.location.hash = params.toString();
+  return { address: normalizeAddress(address), apiKey };
+}
 
 const SetupScreen: React.FC = () => {
   const {
-    apiKey,
     baseUrl,
     actions: { setCredentials, setAuthenticated },
   } = useApiStore();
+  const [step, setStep] = useState(0);
+  const [address, setAddress] = useState(baseUrl || DEFAULT_ADDRESS);
+  const [connection, setConnection] = useState<ConnectionState>("idle");
+  const [access, setAccess] = useState<AccessKeyInfo | null>(null);
+  const [linkFailed, setLinkFailed] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(0);
+  // Changes with each attempt, so that the end of an old one is ignored
+  const attempt = useRef(0);
 
-  const apiKeyInput = useRef<HTMLInputElement>(null);
-  const baseUrlInput = useRef<HTMLInputElement>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = useCallback(
-    async (baseUrl: string, apiKey: string) => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const success = await verifyAuthentication(client, apiKey, baseUrl);
-        if (!success) {
-          // On failure, try again without a slash if there is a trailing slash.
-          if (baseUrl.endsWith("/")) {
-            baseUrl = baseUrl.slice(0, baseUrl.length - 1);
-          }
-          const success = await verifyAuthentication(client, apiKey, baseUrl);
-          if (!success) {
-            setError(
-              "Bad URL or invalid API key. Please check your key and try again.",
-            );
-            return;
-          }
-        }
-        setCredentials(apiKey, baseUrl);
-        setAuthenticated(true);
-      } catch (err) {
-        setError(
-          "Failed to connect to Hydrus API. Please check the URL and try again.",
-        );
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [setCredentials, setAuthenticated],
-  );
-
-  // Check URL hash parameters on mount
+  // Tell screen readers that the step changed
   useEffect(() => {
-    if (
-      window.location.hash &&
-      window.location.hash.startsWith("#") &&
-      !isLoading
-    ) {
-      const hashParams = new URLSearchParams(window.location.hash.slice(1));
-      const hashBaseUrl = hashParams.get("baseUrl");
-      const hashApiKey = hashParams.get("apiKey");
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    contentRef.current?.querySelector<HTMLElement>("h1")?.focus();
+  }, [step]);
 
-      if (hashBaseUrl && hashApiKey) {
-        submit(hashBaseUrl, hashApiKey);
-        // Clear hash after attempting login
-        hashParams.delete("baseUrl");
-        hashParams.delete("apiKey");
-        window.location.hash = hashParams.toString();
-      }
-    }
-  }, [isLoading, submit]);
+  const changeAddress = (value: string) => {
+    attempt.current++;
+    setAddress(value);
+    setConnection("idle");
+  };
 
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>,
-  ) => {
-    e.preventDefault();
-    if (!baseUrlInput.current || !apiKeyInput.current) {
+  const connect = async () => {
+    const current = ++attempt.current;
+    const target = normalizeAddress(address);
+    setConnection("busy");
+    client.setBaseUrl(target);
+    const isReachable = await client.isReachable(
+      AbortSignal.timeout(CONNECTION_TIMEOUT),
+    );
+    if (current !== attempt.current) return;
+    if (!isReachable) {
+      setConnection("failed");
       return;
     }
-    submit(baseUrlInput.current.value, apiKeyInput.current.value);
+    setAddress(target);
+    setConnection("connected");
+    await new Promise((resolve) => setTimeout(resolve, CONNECTED_DELAY));
+    if (current === attempt.current) setStep(1);
+  };
+
+  // Sign in directly with a link that holds the address and the key
+  useEffect(() => {
+    const credentials = takeCredentialsFromHash();
+    if (!credentials) return;
+    const { address, apiKey } = credentials;
+    setAddress(address);
+    setConnection("busy");
+    verifyAuthentication(client, apiKey, address)
+      .then((isValid) => {
+        if (isValid) {
+          setCredentials(apiKey, address);
+          setAuthenticated(true);
+        } else {
+          setConnection("idle");
+          setLinkFailed(true);
+        }
+      })
+      .catch(console.error);
+  }, [setCredentials, setAuthenticated]);
+
+  const acceptKey = (apiKey: string, info: AccessKeyInfo) => {
+    client.setApiKey(apiKey);
+    setCredentials(apiKey, address);
+    setAccess(info);
+    setStep(2);
   };
 
   return (
-    <div className="setup-screen">
-      <div className="setup-form-container">
-        <h1 className="setup-heading">Tucana Setup</h1>
-        <form onSubmit={handleSubmit}>
-          <div className="setup-input-group">
-            <label htmlFor="baseUrl" className="setup-label">
-              API URL
-            </label>
-            <input
-              type="text"
-              name="hydrusApiUrl"
-              id="baseUrl"
-              ref={baseUrlInput}
-              defaultValue={baseUrl}
-              className="setup-input"
-              placeholder="Hydrus API URL, e.g. http://localhost:45869"
-              required
-            />
-          </div>
-
-          <div className="setup-input-group-large">
-            <label htmlFor="apiKey" className="setup-label">
-              API Key
-            </label>
-            <input
-              type="password"
-              name="hydrusApiKey"
-              id="apiKey"
-              ref={apiKeyInput}
-              defaultValue={apiKey}
-              className="setup-input"
-              placeholder="Hydrus API key"
-              required
-            />
-            <p className="setup-help-text">
-              You can find this in hydrus client under Services &gt; Review
-              Services &gt; Client API. This information will be stored locally
-              in your browser and used only to communicate with the hydrus API.
-            </p>
-          </div>
-
-          {error && (
-            <div className="setup-error">
-              <p>{error}</p>
-              <p>
-                <small>
-                  Check the <a href={GETTING_STARTED_URL}>Getting Started</a>{" "}
-                  documentation if you need help.
-                </small>
-              </p>
-            </div>
-          )}
-
-          <div className="setup-form-buttons">
-            <PushButton
-              onClick={handleSubmit}
-              disabled={isLoading}
-              variant="primary"
-            >
-              {isLoading ? "Connecting..." : "Connect"}
-            </PushButton>
-            <a
-              className={"push-button primary"}
-              href={GETTING_STARTED_URL}
-              title={
-                "The Getting Started documentation walks you through setting up an API key."
-              }
-            >
-              Help
-            </a>
-          </div>
-        </form>
+    <GateScreen>
+      <ol className="setup-steps" aria-label="Setup steps">
+        {STEPS.map((name, index) => (
+          <li
+            key={name}
+            className={index <= step ? "reached" : ""}
+            aria-current={index === step ? "step" : undefined}
+          >
+            {name}
+          </li>
+        ))}
+      </ol>
+      <div ref={contentRef}>
+        {step === 0 && (
+          <AddressStep
+            address={address}
+            connection={connection}
+            linkFailed={linkFailed}
+            onChange={changeAddress}
+            onSubmit={connect}
+          />
+        )}
+        {step === 1 && (
+          <AccessStep
+            address={address}
+            onAccept={acceptKey}
+            onBack={() => {
+              setConnection("idle");
+              setStep(0);
+            }}
+          />
+        )}
+        {step === 2 && access && (
+          <ReadyStep access={access} onOpen={() => setAuthenticated(true)} />
+        )}
       </div>
-      <ToastContainer />
-    </div>
+      <p className="setup-privacy">
+        <ShieldCheckIcon aria-hidden="true" />
+        The address and key stay in this browser.
+      </p>
+    </GateScreen>
   );
 };
 

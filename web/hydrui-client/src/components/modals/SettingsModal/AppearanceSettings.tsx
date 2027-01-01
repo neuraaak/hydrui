@@ -1,7 +1,7 @@
+import ThemePicker from "@/components/widgets/ThemePicker/ThemePicker";
 import {
   type Corners,
   type Density,
-  type Theme,
   usePreferencesStore,
 } from "@/store/preferencesStore";
 
@@ -9,12 +9,6 @@ interface Option<T extends string> {
   value: T;
   label: string;
 }
-
-const THEMES: Option<Theme>[] = [
-  { value: "midnight", label: "Midnight" },
-  { value: "black", label: "Black" },
-  { value: "light", label: "Light" },
-];
 
 const DENSITIES: Option<Density>[] = [
   { value: "compact", label: "Compact" },
@@ -30,7 +24,7 @@ const CORNERS: Option<Corners>[] = [
 
 function AppearanceSettings() {
   const {
-    appearance: { theme, density, corners },
+    appearance: { density, corners },
     actions: { setAppearance },
   } = usePreferencesStore();
 
@@ -38,32 +32,7 @@ function AppearanceSettings() {
     <>
       <fieldset>
         <legend>Theme</legend>
-        <div className="appearance-themes">
-          {THEMES.map(({ value, label }) => (
-            <label key={value} className="appearance-theme">
-              <input
-                type="radio"
-                name="appearance-theme"
-                className="appearance-radio"
-                checked={theme === value}
-                onChange={() => setAppearance({ theme: value })}
-              />
-              <span
-                className={`appearance-theme-preview appearance-theme-preview-${value}`}
-                aria-hidden="true"
-              >
-                <span className="appearance-theme-preview-tags" />
-                <span className="appearance-theme-preview-files">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </span>
-              {label}
-            </label>
-          ))}
-        </div>
+        <ThemePicker />
       </fieldset>
       <fieldset>
         <legend>Layout</legend>

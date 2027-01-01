@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 
-import ToastContainer from "@/components/widgets/Toast/ToastContainer";
+import GateScreen, {
+  GateError,
+} from "@/components/screens/GateScreen/GateScreen";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
-
-import "./index.css";
 
 let globalLogin: Promise<void> | undefined = undefined;
 
@@ -46,14 +46,18 @@ const NoAuthScreen: React.FC = () => {
   }, [setAuthenticated]);
 
   return (
-    <div className="no-auth-screen">
-      <div className="no-auth-form-container">
-        <h1 className="no-auth-heading">Start Session</h1>
-        {isLoading && <p className="no-auth-message">Creating session...</p>}
-        {error && <div className="no-auth-error">{error}</div>}
+    <GateScreen>
+      <div className="gate-step">
+        <h1 className="gate-heading">Opening your library</h1>
+        {isLoading && (
+          <output className="gate-status">
+            <span className="gate-spinner" />
+            <span>Creating a session</span>
+          </output>
+        )}
+        {error && <GateError>{error}</GateError>}
       </div>
-      <ToastContainer />
-    </div>
+    </GateScreen>
   );
 };
 

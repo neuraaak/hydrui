@@ -1,7 +1,6 @@
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
-  CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CircleAlertIcon,
@@ -59,8 +58,18 @@ import { GRID_GAP } from "@/utils/appearance";
 import { isServerMode } from "@/utils/modes";
 
 import { PageSearchBar } from "./PageSearchBar";
+import { FileRowHeader } from "./FileRow";
+import { FileTile } from "./FileTile";
+import LayoutSwitch from "./LayoutSwitch";
 import SelectionActions from "./SelectionActions";
-import { Thumbnail } from "./Thumbnail";
+import {
+  createGridLayout,
+  createMosaicLayout,
+  createTableLayout,
+  getIndexRange,
+  getIndicesInRect,
+  getNeighbor,
+} from "./fileLayout";
 import {
   createSelectionIndex,
   getSelectionOverflow,
@@ -73,6 +82,13 @@ import {
 // render view. This combats scroll jank at the cost of making rendering more
 // expensive.
 const SCROLL_SLACK = 200;
+
+// Sizes of the table, in pixels.
+const TABLE_ROW_HEIGHT = 48;
+const TABLE_HEADER_HEIGHT = 36;
+
+const getFileRatio = (file: FileMetadata | undefined) =>
+  file?.width && file.height ? file.width / file.height : undefined;
 
 // Referentially stable empty array.
 const EMPTY_ARRAY: never[] = [];
@@ -107,11 +123,14 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     loadedFiles,
     metadataLoadController,
     isLoadingFiles,
+    loadedFileCount,
     error,
     pageType,
+    pageName,
   } = usePageStore();
 
   const {
+    fileLayout,
     thumbnailSize,
     useVirtualViewport,
     allowTokenPassing,
@@ -167,10 +186,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     showExpressionSortModal;
   const [renderView, setRenderView] = useState({
     firstIndex: 0,
-    lastIndex: fileIds.length,
-    topRows: 0,
-    bottomRows: 0,
-    viewHeight: 0,
+    lastIndex: 0,
   });
   const [selectionOverflow, setSelectionOverflow] = useState({
     above: 0,
@@ -377,8 +393,45 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     ...viewMenuItems,
   ];
 
-  // Calculate grid dimensions based on container width
-  const [gridDimensions, setGridDimensions] = useState({ cols: 4, rows: 1 });
+  const [gridWidth, setGridWidth] = useState(0);
+
+  // The metadata loads into the same array, so only the count tells that more
+  // proportions are known.
+  const ratiosVersion = fileLayout === "mosaic" ? loadedFileCount : 0;
+  const layout = useMemo(() => {
+    switch (fileLayout) {
+      case "mosaic":
+        return createMosaicLayout(
+          fileIds.length,
+          gridWidth,
+          thumbnailSize,
+          gapSize,
+          (index) => getFileRatio(loadedFiles[index]),
+        );
+      case "table":
+        return createTableLayout(
+          fileIds.length,
+          gridWidth,
+          TABLE_ROW_HEIGHT,
+          TABLE_HEADER_HEIGHT,
+        );
+      default:
+        return createGridLayout(
+          fileIds.length,
+          gridWidth,
+          thumbnailSize,
+          gapSize,
+        );
+    }
+  }, [
+    fileIds,
+    fileLayout,
+    gapSize,
+    gridWidth,
+    loadedFiles,
+    ratiosVersion,
+    thumbnailSize,
+  ]);
 
   const updateSelectionOverflow = useCallback(() => {
     const grid = gridRef.current;
@@ -386,9 +439,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
 
     const nextOverflow = getSelectionOverflow({
       selectionIndex,
-      columns: gridDimensions.cols,
-      itemSize: thumbnailSize,
-      gapSize,
+      layout,
       scrollTop: grid.scrollTop,
       viewportHeight: grid.clientHeight,
     });
@@ -398,7 +449,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         ? currentOverflow
         : nextOverflow,
     );
-  }, [gapSize, gridDimensions.cols, selectionIndex, thumbnailSize]);
+  }, [layout, selectionIndex]);
 
   const scrollToSelectionEdge = useCallback(
     (edge: "top" | "bottom") => {
@@ -407,12 +458,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
 
       const target = getSelectionScrollTarget(
         edge,
-        {
-          selectionIndex,
-          columns: gridDimensions.cols,
-          itemSize: thumbnailSize,
-          gapSize,
-        },
+        { selectionIndex, layout },
         grid.clientHeight,
       );
       if (target === null) return;
@@ -428,125 +474,91 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         updateSelectionOverflow();
       }
     },
-    [
-      gapSize,
-      gridDimensions.cols,
-      selectionIndex,
-      thumbnailSize,
-      updateSelectionOverflow,
-    ],
+    [layout, selectionIndex, updateSelectionOverflow],
   );
 
-  const handleRecalculateRenderView = useCallback(
-    (
-      filesLength: number,
-      gridDimensions: { rows: number; cols: number },
-      thumbnailSize: number,
-    ) => {
-      if (!useVirtualViewport) return;
-      if (!gridRef.current) return;
-      const { rows, cols } = gridDimensions;
-      const actualItemHeight = thumbnailSize;
-      const maxRow = Math.max(0, rows - 1);
-      const firstRow = Math.min(
-        maxRow,
-        Math.max(
-          0,
-          Math.ceil(
-            (-SCROLL_SLACK +
-              gridRef.current.scrollTop -
-              gapSize -
-              actualItemHeight) /
-              (actualItemHeight + gapSize),
-          ),
-        ),
-      );
-      const lastRow = Math.min(
-        maxRow,
-        Math.max(
-          0,
-          Math.floor(
-            (SCROLL_SLACK +
-              gridRef.current.scrollTop +
-              gridRef.current.parentElement!.clientHeight -
-              gapSize) /
-              (actualItemHeight + gapSize),
-          ),
-        ),
-      );
-      const topRows = firstRow;
-      const bottomRows = maxRow - lastRow;
-      const firstIndex = firstRow * cols;
-      const lastIndex = Math.min((lastRow + 1) * cols, filesLength);
-      const viewHeight = rows * (thumbnailSize + gapSize) + gapSize;
-      setRenderView((currentView) => {
-        if (
-          currentView.firstIndex === firstIndex &&
-          currentView.lastIndex === lastIndex &&
-          currentView.topRows === topRows &&
-          currentView.bottomRows === bottomRows &&
-          currentView.viewHeight === viewHeight
-        ) {
-          return currentView;
-        }
-        return {
-          firstIndex,
-          lastIndex,
-          topRows,
-          bottomRows,
-          viewHeight,
-        };
-      });
-    },
-    [gapSize, useVirtualViewport],
-  );
+  const updateRenderView = useCallback(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const nextView = useVirtualViewport
+      ? getIndexRange(
+          layout,
+          grid.scrollTop - SCROLL_SLACK,
+          grid.scrollTop + grid.clientHeight + SCROLL_SLACK,
+        )
+      : { firstIndex: 0, lastIndex: layout.length };
+    setRenderView((currentView) =>
+      currentView.firstIndex === nextView.firstIndex &&
+      currentView.lastIndex === nextView.lastIndex
+        ? currentView
+        : nextView,
+    );
+  }, [layout, useVirtualViewport]);
+
+  // Keep the first visible file in place when the other files move, because of
+  // the size of the thumbnails or of proportions that just loaded.
+  const previousLayoutRef = useRef({ layout, fileIds });
+  // Position of the last scroll. The browser already moves the view itself when
+  // the files get shorter than it.
+  const scrollTopRef = useRef(0);
+  // The same file serves until the user scrolls, or it would drift up row by
+  // row while the size changes.
+  const anchorRef = useRef({ index: 0, scrolled: 0, scrollTop: -1 });
+  useLayoutEffect(() => {
+    const previous = previousLayoutRef.current;
+    previousLayoutRef.current = { layout, fileIds };
+    const grid = gridRef.current;
+    const scrollTop = scrollTopRef.current;
+    if (
+      !grid ||
+      scrollTop === 0 ||
+      previous.layout === layout ||
+      previous.fileIds !== fileIds ||
+      fileIds.length === 0
+    ) {
+      return;
+    }
+    const anchor = anchorRef.current;
+    if (anchor.scrollTop !== scrollTop) {
+      const row = previous.layout.rowAt(scrollTop);
+      anchor.index = previous.layout.rowStart(row);
+      const { top, height } = previous.layout.bounds(anchor.index);
+      anchor.scrolled = (scrollTop - top) / height;
+    }
+    const { top, height } = layout.bounds(anchor.index);
+    grid.scrollTop = top + anchor.scrolled * height;
+    scrollTopRef.current = grid.scrollTop;
+    anchor.scrollTop = grid.scrollTop;
+  }, [layout, fileIds]);
 
   useLayoutEffect(() => {
-    const calculateDimensions = () => {
-      if (!gridRef.current) return;
-      const width = gridRef.current.clientWidth - 2 * gapSize; // Account for container padding
-      const cols = Math.max(1, Math.floor(width / (thumbnailSize + gapSize)));
-      const rows = Math.ceil(fileIds.length / cols);
-      setGridDimensions({ cols, rows });
-      handleRecalculateRenderView(
-        fileIds.length,
-        { cols, rows },
-        thumbnailSize,
-      );
+    const measure = () => {
+      if (gridRef.current) setGridWidth(gridRef.current.clientWidth);
+      updateRenderView();
       updateSelectionOverflow();
     };
 
-    calculateDimensions();
+    measure();
 
     // ResizeObserver isn't supported in Servo yet, so let's have a fallback for now.
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(calculateDimensions);
+      resizeObserver = new ResizeObserver(measure);
       if (gridRef.current) {
         resizeObserver.observe(gridRef.current);
       }
     } else {
-      window.addEventListener("resize", calculateDimensions);
+      window.addEventListener("resize", measure);
     }
 
     return () => {
       if (resizeObserver) {
         resizeObserver.disconnect();
       } else {
-        window.removeEventListener("resize", calculateDimensions);
+        window.removeEventListener("resize", measure);
       }
     };
-  }, [
-    fileIds.length,
-    gapSize,
-    handleRecalculateRenderView,
-    thumbnailSize,
-    updateSelectionOverflow,
-  ]);
-
-  useLayoutEffect(() => {
-    updateSelectionOverflow();
-  }, [updateSelectionOverflow, renderView.viewHeight]);
+  }, [updateRenderView, updateSelectionOverflow]);
 
   // Reprioritize metadata loading when scrolling w/ debounce
   useEffect(() => {
@@ -1413,38 +1425,14 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     if (currentIndex === undefined) return;
 
     let nextIndex: number | null = null;
-    const { cols } = gridDimensions;
 
     switch (event.key) {
       case "ArrowLeft":
-        event.preventDefault();
-        if (currentIndex % cols > 0) {
-          nextIndex = currentIndex - 1;
-        }
-        break;
-
       case "ArrowRight":
-        event.preventDefault();
-        if (
-          currentIndex % cols < cols - 1 &&
-          currentIndex < fileIds.length - 1
-        ) {
-          nextIndex = currentIndex + 1;
-        }
-        break;
-
       case "ArrowUp":
-        event.preventDefault();
-        if (currentIndex >= cols) {
-          nextIndex = currentIndex - cols;
-        }
-        break;
-
       case "ArrowDown":
         event.preventDefault();
-        if (currentIndex + cols < fileIds.length) {
-          nextIndex = currentIndex + cols;
-        }
+        nextIndex = getNeighbor(layout, currentIndex, event.key);
         break;
 
       case "Enter":
@@ -1576,60 +1564,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         height: Math.abs(mouseY - dragStart.y),
       };
 
-      const selectedFiles: number[] = [];
-      const { cols } = gridDimensions;
-      const maxRow = Math.max(0, Math.ceil(fileIds.length / cols) - 1);
-      const firstRow = Math.min(
-        maxRow,
-        Math.max(
-          0,
-          Math.ceil(
-            (selectionRect.top - gapSize - thumbnailSize) /
-              (thumbnailSize + gapSize),
-          ),
-        ),
+      const selectedFiles = getIndicesInRect(layout, selectionRect).flatMap(
+        (index) => fileIds[index] ?? [],
       );
-      const lastRow = Math.min(
-        maxRow,
-        Math.max(
-          0,
-          Math.floor(
-            (selectionRect.top + selectionRect.height - gapSize) /
-              (thumbnailSize + gapSize),
-          ),
-        ),
-      );
-      const gridWidth = grid.clientWidth - gapSize * 2;
-      const extraWidth =
-        gridWidth - cols * thumbnailSize - (cols - 1) * gapSize;
-      const horizontalGutter = extraWidth / cols / 2;
-      const firstFileIndex = firstRow * cols;
-      const lastFileIndex = Math.min((lastRow + 1) * cols, fileIds.length);
-      for (let i = firstFileIndex; i < lastFileIndex; i++) {
-        const fileId = fileIds[i];
-        if (!fileId) {
-          console.warn(`Invalid file index: ${i} - This is probably a bug.`);
-          continue;
-        }
-        const row = Math.floor(i / cols);
-        const col = i % cols;
-        const fileLeft =
-          gapSize +
-          horizontalGutter +
-          col * (thumbnailSize + horizontalGutter + gapSize + horizontalGutter);
-        const fileTop = gapSize + row * (thumbnailSize + gapSize);
-        const fileRight = fileLeft + thumbnailSize;
-        const fileBottom = fileTop + thumbnailSize;
-        const intersects = !(
-          fileRight < selectionRect.left ||
-          fileLeft > selectionRect.left + selectionRect.width ||
-          fileBottom < selectionRect.top ||
-          fileTop > selectionRect.top + selectionRect.height
-        );
-        if (intersects) {
-          selectedFiles.push(fileId);
-        }
-      }
 
       // Update selection
       let fileIdsToSelect = [];
@@ -1675,9 +1612,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       setActiveFileId,
       activeFileByPage,
       selectedFilesByPage,
-      gridDimensions,
-      gapSize,
-      thumbnailSize,
+      layout,
     ],
   );
 
@@ -1706,39 +1641,36 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
   const isLoading =
     isLoadingFiles || (pageType === "search" && searchStatus === "loading");
 
-  let renderFiles: number[];
-  if (useVirtualViewport) {
-    renderFiles = fileIds.slice(renderView.firstIndex, renderView.lastIndex);
-  } else {
-    renderFiles = fileIds;
-  }
+  const renderFiles = fileIds.slice(
+    renderView.firstIndex,
+    renderView.lastIndex,
+  );
 
   return (
     <div className="flex h-full min-h-0 grow flex-col">
-      {/* Render SearchBar only in search mode */}
-      {pageType === "search" && (
-        <div className="relative px-panel pt-panel pb-1">
-          <PageSearchBar />
-        </div>
-      )}
+      <div className="relative flex flex-wrap items-center gap-2 px-panel pt-panel pb-1">
+        {/* Render SearchBar only in search mode */}
+        {pageType === "search" ? (
+          <div className="min-w-0 flex-[1_1_20rem]">
+            <PageSearchBar />
+          </div>
+        ) : (
+          <h2 className="min-w-0 flex-1 truncate px-1 text-sm font-semibold">
+            {pageName}
+          </h2>
+        )}
+        <LayoutSwitch />
+      </div>
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <ScrollView
           ref={gridRef}
-          className="relative grid h-full content-start overflow-auto select-none [-webkit-touch-callout:none]"
-          style={{
-            gridTemplateColumns: `repeat(${gridDimensions.cols}, minmax(${thumbnailSize}px, 1fr))`,
-            gap: `${gapSize}px`,
-            padding: `${gapSize}px`,
-            cursor: isDragging ? "crosshair" : undefined,
-          }}
+          className="relative h-full overflow-auto select-none [-webkit-touch-callout:none] [overflow-anchor:none] [scrollbar-gutter:stable]"
+          style={{ cursor: isDragging ? "crosshair" : undefined }}
           onMouseDown={handleMouseDown}
           onContextMenu={handleViewContextMenu}
-          onScroll={() => {
-            handleRecalculateRenderView(
-              fileIds.length,
-              gridDimensions,
-              thumbnailSize,
-            );
+          onScroll={(event) => {
+            scrollTopRef.current = event.currentTarget.scrollTop;
+            updateRenderView();
             updateSelectionOverflow();
           }}
           loaded={fileIds.length !== 0 && renderView.lastIndex !== 0}
@@ -1758,17 +1690,17 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
 
           {isLoading && fileIds.length === 0 ? (
             // Loading state
-            <div className="pointer-events-none col-span-full flex items-center justify-center py-10 select-none">
+            <div className="pointer-events-none flex items-center justify-center py-10 select-none">
               <div className="loading size-8 loading-spinner text-content-muted"></div>
             </div>
           ) : error ? (
             // Error state
-            <div className="pointer-events-none col-span-full flex flex-col items-center justify-center py-10 text-red-400 select-none">
+            <div className="pointer-events-none flex flex-col items-center justify-center py-10 text-red-400 select-none">
               <div>{error}</div>
             </div>
           ) : fileIds.length === 0 ? (
             // Empty state
-            <div className="pointer-events-none col-span-full flex flex-col items-center justify-center py-10 text-content-muted select-none">
+            <div className="pointer-events-none flex flex-col items-center justify-center py-10 text-content-muted select-none">
               {pageType === "search" ? (
                 !searchTags.length ? (
                   <>
@@ -1808,86 +1740,50 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
               )}
             </div>
           ) : (
-            // Files grid
-            renderFiles.map((fileId, i) => {
-              const fileIndex = useVirtualViewport
-                ? renderView.firstIndex + i
-                : i;
-              const isSelected = selectionIncludesIndex(
-                selectionIndex,
-                fileIndex,
-              );
-              return (
-                <div
-                  key={fileId}
-                  data-file-item
-                  data-file-id={fileId}
-                  className={`group relative mx-auto flex cursor-pointer rounded-[calc(var(--thumbnail-radius)+4px)] p-1 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-text ${
-                    isSelected
-                      ? "bg-tile-selected inset-ring-2 inset-ring-primary-edge"
-                      : "hover:bg-tile-hover"
-                  }`}
-                  style={{
-                    width: `${thumbnailSize}px`,
-                    height: `${thumbnailSize}px`,
-                    marginTop:
-                      useVirtualViewport && i < gridDimensions.cols
-                        ? renderView.topRows * (thumbnailSize + gapSize)
-                        : 0,
-                  }}
-                  onClick={(e) => handleFileClick(fileId, e)}
-                  onDoubleClick={() => handleFileDoubleClick(fileId)}
-                  onKeyDown={(e) => handleFileKeyDown(fileId, e)}
-                  onMouseUp={(e) => {
-                    if (e.button === 1) {
-                      e.preventDefault();
-                      window.open(client.getFileUrl(fileId), "_blank");
-                    }
-                  }}
-                  onContextMenu={(e) => handleFileContextMenu(e, fileId)}
-                  tabIndex={0}
-                  role="button"
-                  aria-selected={isSelected}
-                  aria-label={`File ${fileId}`}
-                  {...longPressHandlers}
-                >
-                  <Thumbnail
+            <>
+              {fileLayout === "table" && <FileRowHeader />}
+              {renderFiles.map((fileId, i) => {
+                const fileIndex = renderView.firstIndex + i;
+                const isSelected = selectionIncludesIndex(
+                  selectionIndex,
+                  fileIndex,
+                );
+                return (
+                  <FileTile
+                    key={fileId}
                     fileId={fileId}
                     fileData={loadedFiles[fileIndex]}
-                    className="flex size-full items-center justify-center"
-                  />
-                  <button
-                    type="button"
-                    className="absolute top-2 left-2 flex size-5 items-center justify-center rounded-[min(var(--radius-field),6px)] border border-white bg-[#0a0c10]/60 text-transparent opacity-0 group-hover:opacity-100 aria-pressed:bg-primary aria-pressed:text-primary-content aria-pressed:opacity-100 [&_svg]:size-3.5 [&_svg]:stroke-[2.5]"
-                    tabIndex={-1}
-                    aria-label={`${isSelected ? "Deselect" : "Select"} file ${fileId}`}
-                    aria-pressed={isSelected}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFileSelection(fileId);
+                    mode={fileLayout}
+                    bounds={layout.bounds(fileIndex)}
+                    isSelected={isSelected}
+                    onToggle={() => toggleFileSelection(fileId)}
+                    onClick={(e) => handleFileClick(fileId, e)}
+                    onDoubleClick={() => handleFileDoubleClick(fileId)}
+                    onKeyDown={(e) => handleFileKeyDown(fileId, e)}
+                    onMouseUp={(e) => {
+                      if (e.button === 1) {
+                        e.preventDefault();
+                        window.open(client.getFileUrl(fileId), "_blank");
+                      }
                     }}
-                    onDoubleClick={(e) => e.stopPropagation()}
-                  >
-                    <CheckIcon />
-                  </button>
-                </div>
-              );
-            })
+                    onContextMenu={(e) => handleFileContextMenu(e, fileId)}
+                    {...longPressHandlers}
+                  />
+                );
+              })}
+              {/* Gives the view the height of all the files */}
+              <div
+                className="pointer-events-none absolute top-0 w-px"
+                style={{ height: `${layout.height}px` }}
+              />
+            </>
           )}
-          <div
-            style={{
-              pointerEvents: "none",
-              paddingBottom: useVirtualViewport
-                ? renderView.bottomRows * (thumbnailSize + gapSize)
-                : 0,
-            }}
-          ></div>
         </ScrollView>
 
         {selectionOverflow.above > 0 && (
           <button
             type="button"
-            className="absolute top-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
+            className={`absolute ${fileLayout === "table" ? "top-11" : "top-2"} left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text`}
             onClick={() => scrollToSelectionEdge("top")}
             title={`Show ${selectionOverflow.above} selected file${selectionOverflow.above === 1 ? "" : "s"} above`}
             aria-label={`Show selected files above (${selectionOverflow.above})`}

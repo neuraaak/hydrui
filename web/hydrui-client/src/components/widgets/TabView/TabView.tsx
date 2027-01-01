@@ -1,4 +1,4 @@
-import { CopyIcon, FolderIcon, SearchIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 import PageView from "@/components/widgets/PageView/PageView";
@@ -16,28 +16,29 @@ interface TabRowProps {
   tabs: Tab[];
 }
 
-const TAB_ICONS = {
-  search: SearchIcon,
-  hydrus: FolderIcon,
-  virtual: CopyIcon,
+const TAB_DOT_COLORS: Record<Tab["type"], string> = {
+  virtual: "bg-tab-virtual",
+  search: "bg-tab-search",
+  hydrus: "bg-tab-hydrus",
 };
 
-const TAB_ICON_COLORS: Record<Tab["type"], string> = {
-  virtual: "text-tab-virtual",
-  search: "text-tab-search",
-  hydrus: "text-tab-hydrus",
-};
-
-function TabIcon({ type }: Readonly<{ type: Tab["type"] }>) {
-  const Icon = TAB_ICONS[type];
-  return <Icon className={`mr-2 size-4 shrink-0 ${TAB_ICON_COLORS[type]}`} />;
+// Number of files of the open page. The other pages are not loaded, so their
+// number is not known.
+function FileCount() {
+  const count = usePageStore((state) => state.fileIds.length);
+  if (count === 0) return null;
+  return (
+    <span className="text-xs text-content-muted tabular-nums">
+      {count.toLocaleString()}
+    </span>
+  );
 }
 
 const getTabColors = (active: boolean, selected: boolean, nested: boolean) => {
   if (active) {
-    return `text-base-content ${nested ? "bg-tab-nested" : "bg-base-100"}`;
+    return `text-base-content ${nested ? "bg-tab-nested border-transparent" : "border-line bg-base-100"}`;
   }
-  return `hover:bg-hover ${selected ? "bg-base-300" : "text-content-soft"}`;
+  return `border-transparent hover:bg-hover ${selected ? "bg-base-300" : "text-content-soft"}`;
 };
 
 // TabRow handles a single row of tabs.
@@ -226,7 +227,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
     <div className="flex h-full flex-col">
       {/* Tab bar */}
       <div
-        className={`flex shrink-0 [scrollbar-width:none] gap-0.5 overflow-x-auto ${nested ? "px-panel pt-panel" : ""}`}
+        className={`flex shrink-0 [scrollbar-width:none] gap-1 overflow-x-auto ${nested ? "px-panel pt-panel" : "pb-1.5"}`}
         role="tablist"
         aria-label="Page tabs"
       >
@@ -234,7 +235,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
           <div
             key={tab.key}
             data-tab-key={tab.key}
-            className={`flex cursor-pointer items-center ${nested ? "h-[calc(var(--row-height)+2px)] rounded-field" : "h-[calc(var(--control-height)+4px)] rounded-t-box"} px-3 text-sm whitespace-nowrap focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-edge ${getTabColors(currentIndex === index, selectedPageKeys.includes(tab.key), nested)}`}
+            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-field border ${nested ? "h-[calc(var(--row-height)+2px)]" : "h-[calc(var(--control-height)+2px)]"} px-3 text-sm whitespace-nowrap focus:outline-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-edge ${getTabColors(currentIndex === index, selectedPageKeys.includes(tab.key), nested)}`}
             role="tab"
             tabIndex={0}
             aria-selected={activePageKey === tab.key}
@@ -242,10 +243,11 @@ const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
             onClick={(e) => handleTabClick(index, e)}
             onKeyDown={(e) => handleTabKeyDown(index, e)}
           >
-            <TabIcon type={tab.type} />
-            <span className={tab.closeable ? "mr-2" : undefined}>
-              {tab.name}
-            </span>
+            <span
+              className={`size-1.75 shrink-0 rounded-full ${TAB_DOT_COLORS[tab.type]}`}
+            />
+            <span>{tab.name}</span>
+            {activePageKey === tab.key && <FileCount />}
             {tab.closeable && (
               <button
                 className="text-content-muted hover:text-base-content focus:text-base-content focus:outline-hidden disabled:cursor-not-allowed"
@@ -268,7 +270,7 @@ const TabRow: React.FC<TabRowProps> = ({ tabs, nested = false }) => {
 
       {/* Content area */}
       <div
-        className={`flex min-h-0 flex-1 flex-col overflow-y-hidden bg-base-100 ${nested ? "" : "rounded-tr-box rounded-b-box"}`}
+        className={`flex min-h-0 flex-1 flex-col overflow-y-hidden bg-base-100 ${nested ? "" : "rounded-box border border-line"}`}
         role="tabpanel"
         id={`panel-${currentIndex}`}
         aria-labelledby={activePageKey || undefined}

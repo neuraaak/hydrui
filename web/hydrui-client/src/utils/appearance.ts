@@ -11,11 +11,18 @@ export const ROW_HEIGHT: Record<Density, number> = {
   comfortable: 32,
 };
 
-// Space between two thumbnails and around the grid, in pixels.
+// Space between two thumbnails, in pixels.
 export const GRID_GAP: Record<Density, number> = {
-  compact: 4,
-  normal: 8,
-  comfortable: 14,
+  compact: 6,
+  normal: 12,
+  comfortable: 16,
+};
+
+// Space on the sides of the thumbnails, the same as --panel-padding.
+export const GRID_PADDING: Record<Density, number> = {
+  compact: 8,
+  normal: 14,
+  comfortable: 16,
 };
 
 export function applyAppearance(

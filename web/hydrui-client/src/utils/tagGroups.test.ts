@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   countOffsetsBelow,
   getRowOffsets,
+  getTagRows,
   groupByNamespace,
 } from "./tagGroups";
 
@@ -42,11 +43,37 @@ describe("groupByNamespace", () => {
   });
 });
 
-describe("getRowOffsets", () => {
-  it("adds a gap between namespaces only", () => {
-    const tags = toTags(["creator:a", "creator:b", "sky", "meta:x"]);
+describe("getTagRows", () => {
+  const tags = toTags(["creator:a", "creator:b", "sky"]);
+  const toText = (rows: ReturnType<typeof getTagRows>) =>
+    rows.map((row) =>
+      row.isGroup ? `${row.namespace} (${row.size})` : row.tag.value,
+    );
 
-    expect(getRowOffsets(tags, 24, 6)).toEqual([0, 24, 54, 84, 108]);
+  it("adds a header above each namespace", () => {
+    expect(toText(getTagRows(tags))).toEqual([
+      "creator (2)",
+      "creator:a",
+      "creator:b",
+      " (1)",
+      "sky",
+    ]);
+  });
+
+  it("only keeps the header of a collapsed namespace", () => {
+    expect(toText(getTagRows(tags, new Set(["creator"])))).toEqual([
+      "creator (2)",
+      " (1)",
+      "sky",
+    ]);
+  });
+});
+
+describe("getRowOffsets", () => {
+  it("adds a gap before each group but the first", () => {
+    const rows = getTagRows(toTags(["creator:a", "sky"]));
+
+    expect(getRowOffsets(rows, 24, 6)).toEqual([0, 24, 54, 78, 102]);
   });
 
   it("returns only the total height of an empty list", () => {

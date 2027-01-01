@@ -29,7 +29,7 @@ const rowsOf = (layout: FileLayout) =>
   });
 
 describe("createMosaicLayout", () => {
-  const layout = createMosaicLayout(100, WIDTH, 150, GAP, ratioOf);
+  const layout = createMosaicLayout(100, WIDTH, 150, GAP, GAP, ratioOf);
 
   it("fills the width with every row but the last", () => {
     for (const row of rowsOf(layout).slice(0, -1)) {
@@ -56,7 +56,7 @@ describe("createMosaicLayout", () => {
   });
 
   it("does not stretch the last row", () => {
-    const short = createMosaicLayout(1, WIDTH, 150, GAP, () => 1);
+    const short = createMosaicLayout(1, WIDTH, 150, GAP, GAP, () => 1);
     expect(short.bounds(0)).toEqual({
       left: GAP,
       top: GAP,
@@ -66,26 +66,35 @@ describe("createMosaicLayout", () => {
   });
 
   it("uses squares until the proportions are known", () => {
-    const unknown = createMosaicLayout(1, WIDTH, 150, GAP, () => undefined);
+    const unknown = createMosaicLayout(
+      1,
+      WIDTH,
+      150,
+      GAP,
+      GAP,
+      () => undefined,
+    );
     expect(unknown.bounds(0).width).toBe(150);
   });
 
   it("stays inside of a page that is narrower than a file", () => {
-    const narrow = createMosaicLayout(3, 200, 400, GAP, () => 2);
+    const narrow = createMosaicLayout(3, 200, 400, GAP, GAP, () => 2);
     expect(narrow.bounds(0).width).toBeCloseTo(200 - 2 * GAP);
     expect(narrow.rowCount).toBe(3);
   });
 
   it("handles an empty page and a page without a size", () => {
-    expect(createMosaicLayout(0, WIDTH, 150, GAP, ratioOf).rowCount).toBe(0);
+    expect(createMosaicLayout(0, WIDTH, 150, GAP, GAP, ratioOf).rowCount).toBe(
+      0,
+    );
     expect(
-      Number.isFinite(createMosaicLayout(5, 0, 150, GAP, ratioOf).height),
+      Number.isFinite(createMosaicLayout(5, 0, 150, GAP, GAP, ratioOf).height),
     ).toBe(true);
   });
 });
 
 describe("createGridLayout", () => {
-  const layout = createGridLayout(20, WIDTH, 150, GAP);
+  const layout = createGridLayout(20, WIDTH, 150, GAP, GAP);
 
   it("puts as many squares in a row as fit", () => {
     expect(layout.rowStart(1)).toBe(6);
@@ -114,7 +123,7 @@ describe("createTableLayout", () => {
 
 describe("getIndexRange", () => {
   it("lists the files of the rows in view", () => {
-    const layout = createGridLayout(20, WIDTH, 150, GAP);
+    const layout = createGridLayout(20, WIDTH, 150, GAP, GAP);
     expect(getIndexRange(layout, 0, 200)).toEqual({
       firstIndex: 0,
       lastIndex: 12,
@@ -128,7 +137,7 @@ describe("getIndexRange", () => {
 
 describe("getIndicesInRect", () => {
   it("lists the files that the rectangle touches", () => {
-    const layout = createGridLayout(20, WIDTH, 150, GAP);
+    const layout = createGridLayout(20, WIDTH, 150, GAP, GAP);
     const second = layout.bounds(1);
     expect(
       getIndicesInRect(layout, {
@@ -142,7 +151,7 @@ describe("getIndicesInRect", () => {
 });
 
 describe("getNeighbor", () => {
-  const layout = createGridLayout(20, WIDTH, 150, GAP);
+  const layout = createGridLayout(20, WIDTH, 150, GAP, GAP);
 
   it("stays on the row to the left and to the right", () => {
     expect(getNeighbor(layout, 1, "ArrowLeft")).toBe(0);
@@ -164,7 +173,7 @@ describe("selection in a layout", () => {
   const fileIds = Array.from({ length: 20 }, (_, i) => i + 100);
   const fileIdToIndex = new Map(fileIds.map((id, i) => [id, i]));
   const selectionIndex = createSelectionIndex([100, 101, 119], fileIdToIndex);
-  const layout = createGridLayout(20, WIDTH, 150, GAP);
+  const layout = createGridLayout(20, WIDTH, 150, GAP, GAP);
 
   it("counts the selected files out of view", () => {
     expect(

@@ -424,128 +424,130 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   }, []);
 
   return (
-    <div className="w-full">
-      <div
-        className={`flex min-h-[calc(var(--control-height)+6px)] flex-wrap items-center gap-1 rounded-field border bg-base-200 px-1 py-0.5 text-sm focus-within:border-primary-edge ${
-          searchError ? "border-red-500" : "border-edge"
-        }`}
-      >
-        {controls && (
-          <button
-            onClick={handleSearch}
-            disabled={searchStatus === "loading"}
-            className={`size-7 rounded-field p-1 hover:bg-hover hover:text-base-content ${
-              searchStatus === "loading"
-                ? "text-content-faint"
-                : "text-content-soft"
-            }`}
-            title="Search"
-            aria-label="Search"
-          >
-            <SearchIcon className="size-5" />
-          </button>
-        )}
-
-        {/* Render icon to signify error */}
-        {searchError && <CircleAlertIcon className="size-4 text-red-500" />}
-
-        {/* Render tag pills */}
-        {searchTags.map(
-          (tag, index) =>
-            editingTagIndex !== index && (
-              <div
-                key={tag}
-                className={`flex h-row items-center gap-1 rounded-field px-2 text-sm ${
-                  editingTagIndex === index
-                    ? "bg-primary text-primary-content"
-                    : "bg-base-300"
-                }`}
-                onClick={() => handleEditTag(index)}
-              >
-                <TagLabel tag={tag} />
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemoveTag(tag);
-                  }}
-                  className="text-content-muted hover:text-base-content"
-                >
-                  <XIcon className="size-4" />
-                </button>
-              </div>
-            ),
-        )}
-
-        {/* Input field */}
-        <div className="flex min-w-[min(100%,14rem)] grow items-center">
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onFocus={() => setHasFocus(true)}
-            onBlur={() => setHasFocus(false)}
-            placeholder={
-              searchTags.length > 0 ? "Add tag..." : "Search tags..."
-            }
-            className="w-25 grow pl-1 focus:outline-hidden"
-          />
-
+    <div className="w-full max-sm:contents">
+      <div className="flex w-full items-center gap-1 max-sm:contents">
+        <div
+          className={`flex min-w-0 flex-1 max-sm:basis-full min-h-[calc(var(--control-height)+6px)] flex-wrap items-center gap-1 rounded-field border bg-base-200 px-1 py-0.5 text-sm focus-within:border-primary-edge ${
+            searchError ? "border-red-500" : "border-line"
+          }`}
+        >
           {controls && (
-            <>
-              <select
-                value={searchSort}
-                onChange={(e) =>
-                  setSearchSort(Number(e.target.value) as SortFilesBy)
-                }
-                className="ml-2 max-w-40 cursor-pointer rounded-field border-none px-2 py-1 text-sm text-base-content hover:bg-hover focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
-                title={`Sorting by: ${sortFilesByEnumToString.get(searchSort)}`}
-              >
-                <option disabled={true}>Sort by...</option>
-                {Array.from(sortFilesByEnumToString.entries()).map(
-                  ([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ),
-                )}
-              </select>
-
-              <button
-                onClick={toggleSearchDirection}
-                className="ml-2 p-1 text-content-soft hover:text-base-content"
-                title={
-                  searchAscending
-                    ? "Currently sorting ascending (click to sort descending)"
-                    : "Currently sorting descending (click to sort ascending)"
-                }
-              >
-                {searchAscending ? (
-                  <ArrowDownWideNarrowIcon className="size-5" />
-                ) : (
-                  <ArrowUpNarrowWideIcon className="size-5" />
-                )}
-              </button>
-
-              <button
-                onClick={toggleAutoSearch}
-                className={`ml-2 p-1 ${
-                  autoSearch
-                    ? "text-primary-text hover:text-primary-soft"
-                    : "text-content-faint hover:text-content-muted"
-                }`}
-                title={
-                  autoSearch
-                    ? "Auto-search enabled (click to disable)"
-                    : "Auto-search disabled (click to enable)"
-                }
-              >
-                <ZapIcon className="size-5" />
-              </button>
-            </>
+            <button
+              onClick={handleSearch}
+              disabled={searchStatus === "loading"}
+              className={`size-7 rounded-field p-1 hover:bg-hover hover:text-base-content ${
+                searchStatus === "loading"
+                  ? "text-content-faint"
+                  : "text-content-soft"
+              }`}
+              title="Search"
+              aria-label="Search"
+            >
+              <SearchIcon className="size-5" />
+            </button>
           )}
+
+          {/* Render icon to signify error */}
+          {searchError && <CircleAlertIcon className="size-4 text-red-500" />}
+
+          {/* Render tag pills */}
+          {searchTags.map(
+            (tag, index) =>
+              editingTagIndex !== index && (
+                <div
+                  key={tag}
+                  className={`flex h-row items-center gap-1 rounded-field px-2 text-sm ${
+                    editingTagIndex === index
+                      ? "bg-primary text-primary-content"
+                      : "bg-base-300"
+                  }`}
+                  onClick={() => handleEditTag(index)}
+                >
+                  <TagLabel tag={tag} />
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveTag(tag);
+                    }}
+                    className="text-content-muted hover:text-base-content"
+                  >
+                    <XIcon className="size-4" />
+                  </button>
+                </div>
+              ),
+          )}
+
+          {/* Input field */}
+          <div className="flex min-w-[min(100%,14rem)] max-sm:min-w-28 grow items-center">
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onFocus={() => setHasFocus(true)}
+              onBlur={() => setHasFocus(false)}
+              placeholder={
+                searchTags.length > 0 ? "Add tag..." : "Search tags..."
+              }
+              className="w-25 grow pl-1 focus:outline-hidden"
+            />
+          </div>
         </div>
+
+        {controls && (
+          <>
+            <select
+              value={searchSort}
+              onChange={(e) =>
+                setSearchSort(Number(e.target.value) as SortFilesBy)
+              }
+              className="h-control max-w-40 cursor-pointer rounded-field border-none px-2 text-sm text-content-soft hover:bg-hover max-sm:min-w-0 max-sm:flex-1 focus:border-primary-edge focus:outline-2 focus:outline-offset-0 focus:outline-primary-text"
+              title={`Sorting by: ${sortFilesByEnumToString.get(searchSort)}`}
+            >
+              <option disabled={true}>Sort by...</option>
+              {Array.from(sortFilesByEnumToString.entries()).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ),
+              )}
+            </select>
+
+            <button
+              onClick={toggleSearchDirection}
+              className="flex size-control shrink-0 items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content"
+              title={
+                searchAscending
+                  ? "Currently sorting ascending (click to sort descending)"
+                  : "Currently sorting descending (click to sort ascending)"
+              }
+            >
+              {searchAscending ? (
+                <ArrowDownWideNarrowIcon className="size-4.5" />
+              ) : (
+                <ArrowUpNarrowWideIcon className="size-4.5" />
+              )}
+            </button>
+
+            <button
+              onClick={toggleAutoSearch}
+              className={`flex size-control shrink-0 items-center justify-center rounded-field hover:bg-hover ${
+                autoSearch
+                  ? "text-primary-text hover:text-primary-soft"
+                  : "text-content-faint hover:text-content-muted"
+              }`}
+              title={
+                autoSearch
+                  ? "Auto-search enabled (click to disable)"
+                  : "Auto-search disabled (click to enable)"
+              }
+            >
+              <ZapIcon className="size-4.5" />
+            </button>
+          </>
+        )}
       </div>
 
       {/* Suggestions dropdown */}

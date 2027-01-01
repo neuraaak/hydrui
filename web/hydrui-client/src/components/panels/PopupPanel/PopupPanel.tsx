@@ -90,7 +90,7 @@ const PopupPanel: React.FC = () => {
     return (
       <button
         onClick={handleExpand}
-        className={`fixed right-4 bottom-14 flex items-center gap-2 rounded-box px-3 py-2 text-sm opacity-50 transition-opacity hover:opacity-100 ${
+        className={`fixed right-4 bottom-14 max-xl:[body:has([data-selection-actions])_&]:bottom-32 flex items-center gap-2 rounded-box px-3 py-2 text-sm opacity-50 transition-opacity hover:opacity-100 ${
           error
             ? "bg-error text-white"
             : hasUnread

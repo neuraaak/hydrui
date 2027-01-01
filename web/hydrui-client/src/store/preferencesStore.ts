@@ -32,7 +32,7 @@ const DEFAULT_AUTOPREVIEW_FILE_TYPES: HydrusFileType[] = [
   HydrusFileType.ANIMATION_WEBP,
 ];
 
-const DEFAULT_THUMBNAIL_SIZE = 150;
+const DEFAULT_THUMBNAIL_SIZE = 200;
 
 export type Theme = "midnight" | "black" | "light";
 export type Density = "compact" | "normal" | "comfortable";

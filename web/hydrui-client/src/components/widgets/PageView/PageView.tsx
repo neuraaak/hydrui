@@ -42,6 +42,7 @@ import FileViewerModal from "@/components/modals/FileViewerModal/FileViewerModal
 import ImportUrlsModal from "@/components/modals/ImportUrlsModal/ImportUrlsModal";
 import TokenPassingModal from "@/components/modals/TokenPassingModal/TokenPassingModal";
 import Crash from "@/components/widgets/Crash/Crash";
+import PushButton from "@/components/widgets/PushButton/PushButton";
 import ScrollView from "@/components/widgets/ScrollView/ScrollView";
 import { HydrusFileType, filetypeEnumToExt } from "@/constants/filetypes";
 import { renderDispatch } from "@/file/renderers";
@@ -54,13 +55,14 @@ import { usePageStore } from "@/store/pageStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
 import { useToastStore } from "@/store/toastStore";
-import { GRID_GAP } from "@/utils/appearance";
+import { GRID_GAP, GRID_PADDING } from "@/utils/appearance";
 import { isServerMode } from "@/utils/modes";
 
 import { PageSearchBar } from "./PageSearchBar";
 import { FileRowHeader } from "./FileRow";
 import { FileTile } from "./FileTile";
 import LayoutSwitch from "./LayoutSwitch";
+import QuickFilterBar from "./QuickFilterBar";
 import SelectionActions from "./SelectionActions";
 import {
   createGridLayout,
@@ -77,6 +79,7 @@ import {
   getViewerExitSelection,
   selectionIncludesIndex,
 } from "./selectionNavigation";
+import { useQuickFilter } from "./quickFilters";
 
 // Defines the amount of "scroll slack" used to compute item visibility for the
 // render view. This combats scroll jank at the cost of making rendering more
@@ -86,6 +89,15 @@ const SCROLL_SLACK = 200;
 // Sizes of the table, in pixels.
 const TABLE_ROW_HEIGHT = 48;
 const TABLE_HEADER_HEIGHT = 36;
+
+// Height that the floating actions hide at the end of the page, in pixels.
+const SELECTION_ACTIONS_SPACE = 64;
+
+// On a phone, the thumbnails are closer to each other. In pixels.
+const NARROW_GRID_WIDTH = 500;
+const NARROW_GRID_GAP = 8;
+// Part of the thumbnail size that is used on a phone.
+const NARROW_GRID_SCALE = 0.65;
 
 const getFileRatio = (file: FileMetadata | undefined) =>
   file?.width && file.height ? file.width / file.height : undefined;
@@ -118,9 +130,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     },
     selectedFilesByPage,
     activeFileByPage,
-    fileIds,
-    fileIdToIndex,
-    loadedFiles,
+    fileIds: pageFileIds,
+    fileIdToIndex: pageFileIdToIndex,
+    loadedFiles: pageLoadedFiles,
     metadataLoadController,
     isLoadingFiles,
     loadedFileCount,
@@ -136,7 +148,6 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     allowTokenPassing,
     appearance: { density },
   } = usePreferencesStore();
-  const gapSize = GRID_GAP[density];
 
   const {
     actions: { addToast, removeToast, updateToastProgress },
@@ -184,6 +195,21 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     showConfirmDeleteModal ||
     showExpressionFilterModal ||
     showExpressionSortModal;
+
+  // From here on, the files of the page are the ones that match the filter.
+  const {
+    filterId,
+    setFilterId,
+    counts: filterCounts,
+    view: { fileIds, fileIdToIndex, loadedFiles },
+  } = useQuickFilter({
+    pageKey,
+    fileIds: pageFileIds,
+    fileIdToIndex: pageFileIdToIndex,
+    loadedFiles: pageLoadedFiles,
+    loadedFileCount,
+    isFrozen: inModal,
+  });
   const [renderView, setRenderView] = useState({
     firstIndex: 0,
     lastIndex: 0,
@@ -263,9 +289,34 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
   );
 
   const selectAllFiles = useCallback(() => {
-    const { fileIds } = usePageStore.getState();
     setSelectedFiles(pageKey, fileIds);
-  }, [pageKey, setSelectedFiles]);
+  }, [fileIds, pageKey, setSelectedFiles]);
+
+  const changeFilter = (id: string | null) => {
+    setFilterId(id);
+    if (gridRef.current) gridRef.current.scrollTop = 0;
+  };
+
+  // A file that stops matching the filter also leaves the selection, so that
+  // actions only apply to files in view.
+  useEffect(() => {
+    if (filterId === null || inModal) return;
+    const visibleFiles = selectedFiles.filter((id) => fileIdToIndex.has(id));
+    if (visibleFiles.length === selectedFiles.length) return;
+    setSelectedFiles(pageKey, visibleFiles, { offerRestore: false });
+    if (activeFileId && !fileIdToIndex.has(activeFileId)) {
+      setActiveFileId(pageKey, visibleFiles[0] ?? null);
+    }
+  }, [
+    activeFileId,
+    fileIdToIndex,
+    filterId,
+    inModal,
+    pageKey,
+    selectedFiles,
+    setActiveFileId,
+    setSelectedFiles,
+  ]);
 
   const findSimilarFiles = async (distance: number) => {
     const selectedFiles = selectedFilesByPage[pageKey] || [];
@@ -394,6 +445,16 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
   ];
 
   const [gridWidth, setGridWidth] = useState(0);
+  const isNarrow = gridWidth < NARROW_GRID_WIDTH;
+  const gapSize = isNarrow
+    ? Math.min(GRID_GAP[density], NARROW_GRID_GAP)
+    : GRID_GAP[density];
+  const tileSize = isNarrow
+    ? Math.round(thumbnailSize * NARROW_GRID_SCALE)
+    : thumbnailSize;
+  const gridPadding = isNarrow
+    ? Math.min(GRID_PADDING[density], NARROW_GRID_GAP)
+    : GRID_PADDING[density];
 
   // The metadata loads into the same array, so only the count tells that more
   // proportions are known.
@@ -404,8 +465,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         return createMosaicLayout(
           fileIds.length,
           gridWidth,
-          thumbnailSize,
+          tileSize,
           gapSize,
+          gridPadding,
           (index) => getFileRatio(loadedFiles[index]),
         );
       case "table":
@@ -419,18 +481,20 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         return createGridLayout(
           fileIds.length,
           gridWidth,
-          thumbnailSize,
+          tileSize,
           gapSize,
+          gridPadding,
         );
     }
   }, [
     fileIds,
     fileLayout,
     gapSize,
+    gridPadding,
     gridWidth,
     loadedFiles,
     ratiosVersion,
-    thumbnailSize,
+    tileSize,
   ]);
 
   const updateSelectionOverflow = useCallback(() => {
@@ -1343,6 +1407,16 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       ? activeFileId
       : selectedFiles[0];
 
+  const selectedSize = useMemo(
+    () =>
+      selectedFiles.reduce(
+        (size, id) =>
+          size + (loadedFiles[fileIdToIndex.get(id) ?? -1]?.size ?? 0),
+        0,
+      ),
+    [fileIdToIndex, loadedFiles, selectedFiles],
+  );
+
   const runSelectionAction = (id: string) => {
     if (primaryFileId === undefined) return;
     const items = getFileMenuItems(
@@ -1651,7 +1725,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
       <div className="relative flex flex-wrap items-center gap-2 px-panel pt-panel pb-1">
         {/* Render SearchBar only in search mode */}
         {pageType === "search" ? (
-          <div className="min-w-0 flex-[1_1_20rem]">
+          <div className="min-w-0 flex-[1_1_20rem] max-sm:contents">
             <PageSearchBar />
           </div>
         ) : (
@@ -1661,7 +1735,15 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         )}
         <LayoutSwitch />
       </div>
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      {pageFileIds.length > 0 && (
+        <QuickFilterBar
+          total={pageFileIds.length}
+          counts={filterCounts}
+          value={filterId}
+          onChange={changeFilter}
+        />
+      )}
+      <div className="relative isolate min-h-0 flex-1 overflow-hidden">
         <ScrollView
           ref={gridRef}
           className="relative h-full overflow-auto select-none [-webkit-touch-callout:none] [overflow-anchor:none] [scrollbar-gutter:stable]"
@@ -1697,6 +1779,18 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
             // Error state
             <div className="pointer-events-none flex flex-col items-center justify-center py-10 text-red-400 select-none">
               <div>{error}</div>
+            </div>
+          ) : fileIds.length === 0 && pageFileIds.length > 0 ? (
+            // No file matches the filter
+            <div className="flex flex-col items-center justify-center gap-3 py-10 text-content-muted">
+              <div>
+                {isLoadingFiles
+                  ? "No file matches this filter yet"
+                  : "No file matches this filter"}
+              </div>
+              <PushButton onClick={() => changeFilter(null)}>
+                Show all files
+              </PushButton>
             </div>
           ) : fileIds.length === 0 ? (
             // Empty state
@@ -1774,7 +1868,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
               {/* Gives the view the height of all the files */}
               <div
                 className="pointer-events-none absolute top-0 w-px"
-                style={{ height: `${layout.height}px` }}
+                style={{
+                  height: `${layout.height + (selectedFiles.length > 0 ? SELECTION_ACTIONS_SPACE : 0)}px`,
+                }}
               />
             </>
           )}
@@ -1796,7 +1892,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         {selectionOverflow.below > 0 && (
           <button
             type="button"
-            className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
+            className="absolute bottom-18 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
             onClick={() => scrollToSelectionEdge("bottom")}
             title={`Show ${selectionOverflow.below} selected file${selectionOverflow.below === 1 ? "" : "s"} below`}
             aria-label={`Show selected files below (${selectionOverflow.below})`}
@@ -1805,24 +1901,25 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
             <ChevronDownIcon className="size-3.5" />
           </button>
         )}
-      </div>
 
-      {primaryFileId !== undefined && (
-        <SelectionActions
-          count={selectedFiles.length}
-          archived={selectedFiles.every(
-            (id) =>
-              loadedFiles[fileIdToIndex.get(id) ?? -1]?.is_inbox === false,
-          )}
-          onOpen={() => handleFileDoubleClick(primaryFileId)}
-          onAction={runSelectionAction}
-          onMore={(event) => handleFileContextMenu(event, primaryFileId)}
-          onClear={() => {
-            clearSelectedFiles(pageKey);
-            setActiveFileId(pageKey, null);
-          }}
-        />
-      )}
+        {primaryFileId !== undefined && (
+          <SelectionActions
+            count={selectedFiles.length}
+            totalSize={selectedSize}
+            archived={selectedFiles.every(
+              (id) =>
+                loadedFiles[fileIdToIndex.get(id) ?? -1]?.is_inbox === false,
+            )}
+            onOpen={() => handleFileDoubleClick(primaryFileId)}
+            onAction={runSelectionAction}
+            onMore={(event) => handleFileContextMenu(event, primaryFileId)}
+            onClear={() => {
+              clearSelectedFiles(pageKey);
+              setActiveFileId(pageKey, null);
+            }}
+          />
+        )}
+      </div>
 
       {modalIndex !== -1 && fileIds[modalIndex] && (
         <FileViewerModal

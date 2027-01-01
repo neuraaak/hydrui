@@ -31,12 +31,12 @@ spec:
               name: api
               protocol: TCP
           env:
-            - name: HYDRUI_HYDRUS_API_KEY
+            - name: TUCANA_HYDRUS_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: hydrui-secrets
                   key: HYDRUI_HYDRUS_API_KEY
-            - name: HYDRUI_SECRET
+            - name: TUCANA_SECRET
               valueFrom:
                 secretKeyRef:
                   name: hydrui-secrets

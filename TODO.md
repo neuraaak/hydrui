@@ -10,6 +10,7 @@ Overview of open work. Each item gets an issue, with its scope and acceptance cr
 
 ## Release and deployment
 
+- [ ] In 2.0, remove the deprecated `HYDRUI_*` and `VITE_HYDRUI_VERSION` variables, and rename the keys of the Kubernetes secret.
 - [ ] Publish the container image for `linux/arm64`. Only `linux/amd64` is built.
 
 ## Quality

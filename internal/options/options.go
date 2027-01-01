@@ -50,14 +50,21 @@ type Values struct {
 	NoAuth         bool
 	NoGUI          bool
 	*flag.FlagSet  `json:"-" yaml:"-"`
+
+	envWarnings []string
 }
+
+// Set at build time by the container image, where the health check needs this
+// listener. A variable in the image would hide the HYDRUI_ one of the user.
+var defaultListenInternal string
 
 func NewDefault() *Values {
 	return &Values{
-		Listen:    ":8080",
-		Secure:    true,
-		LLMSecure: true,
-		ACMEURL:   acme.LetsEncryptURL,
+		Listen:         ":8080",
+		ListenInternal: defaultListenInternal,
+		Secure:         true,
+		LLMSecure:      true,
+		ACMEURL:        acme.LetsEncryptURL,
 	}
 }
 
@@ -103,14 +110,37 @@ func (v *Values) ParseFlags(args []string) error {
 	return set.Parse(args[1:])
 }
 
-func stringEnv(p *string, name string) {
-	if v := os.Getenv(name); v != "" {
-		*p = v
+const (
+	envPrefix = "TUCANA_"
+
+	// Deprecated: prefix of the original project, to be removed in 2.0.
+	legacyEnvPrefix = "HYDRUI_"
+)
+
+// getEnv returns the value of a TUCANA_ variable. When it is unset or empty,
+// getEnv falls back on the deprecated HYDRUI_ variable. Warnings are kept for
+// ServerConfig: the health check also reads the environment, every 30 seconds.
+func (v *Values) getEnv(name string) (value string, source string) {
+	legacyName := legacyEnvPrefix + strings.TrimPrefix(name, envPrefix)
+	value, legacyValue := os.Getenv(name), os.Getenv(legacyName)
+	switch {
+	case value == "" && legacyValue != "":
+		v.envWarnings = append(v.envWarnings, legacyName+" is deprecated and will stop working in Tucana 2.0. Use "+name+" instead.")
+		return legacyValue, legacyName
+	case value != "" && legacyValue != "" && value != legacyValue:
+		v.envWarnings = append(v.envWarnings, "Ignoring "+legacyName+", because "+name+" is also set, to a different value.")
+	}
+	return value, name
+}
+
+func (v *Values) stringEnv(p *string, name string) {
+	if value, _ := v.getEnv(name); value != "" {
+		*p = value
 	}
 }
 
-func boolEnv(p *bool, name string) {
-	if v := os.Getenv(name); v != "" {
+func (v *Values) boolEnv(p *bool, name string) {
+	if v, name := v.getEnv(name); v != "" {
 		v = strings.ToLower(v)
 		switch v {
 		case "1", "true", "yes":
@@ -124,37 +154,42 @@ func boolEnv(p *bool, name string) {
 }
 
 func (v *Values) ParseEnv() {
-	stringEnv(&v.Listen, "HYDRUI_LISTEN")
-	stringEnv(&v.ListenTLS, "HYDRUI_LISTEN_TLS")
-	stringEnv(&v.ListenInternal, "HYDRUI_LISTEN_INTERNAL")
-	stringEnv(&v.Socket, "HYDRUI_SOCKET")
-	stringEnv(&v.SocketPerms, "HYDRUI_SOCKET_PERMS")
-	stringEnv(&v.SocketTLS, "HYDRUI_SOCKET_TLS")
-	stringEnv(&v.SocketInternal, "HYDRUI_SOCKET_INTERNAL")
-	stringEnv(&v.TLSCertFile, "HYDRUI_TLS_CERT_FILE")
-	stringEnv(&v.TLSKeyFile, "HYDRUI_TLS_KEY_FILE")
-	stringEnv(&v.Secret, "HYDRUI_SECRET")
-	stringEnv(&v.HydrusURL, "HYDRUI_HYDRUS_URL")
-	boolEnv(&v.HydrusSecure, "HYDRUI_HYDRUS_SECURE")
-	stringEnv(&v.HydrusAPIKey, "HYDRUI_HYDRUS_API_KEY")
-	stringEnv(&v.LLMURL, "HYDRUI_LLM_URL")
-	boolEnv(&v.LLMSecure, "HYDRUI_LLM_SECURE")
-	stringEnv(&v.LLMAPIKey, "HYDRUI_LLM_API_KEY")
-	stringEnv(&v.LLMModel, "HYDRUI_LLM_MODEL")
-	stringEnv(&v.LLMName, "HYDRUI_LLM_NAME")
-	stringEnv(&v.HtpasswdFile, "HYDRUI_HTPASSWD")
-	boolEnv(&v.UseACME, "HYDRUI_ACME")
-	stringEnv(&v.ACMEEmail, "HYDRUI_ACME_EMAIL")
-	stringEnv(&v.ACMEURL, "HYDRUI_ACME_URL")
-	stringEnv(&v.ACMEDir, "HYDRUI_ACME_DIR")
-	stringEnv(&v.ACMEHostRegex, "HYDRUI_ACME_HOST_MATCH")
-	boolEnv(&v.Secure, "HYDRUI_SECURE")
-	boolEnv(&v.ServerMode, "HYDRUI_SERVER_MODE")
-	boolEnv(&v.NoAuth, "HYDRUI_NO_AUTH")
-	boolEnv(&v.NoGUI, "HYDRUI_NOGUI")
+	v.envWarnings = nil
+	v.stringEnv(&v.Listen, "TUCANA_LISTEN")
+	v.stringEnv(&v.ListenTLS, "TUCANA_LISTEN_TLS")
+	v.stringEnv(&v.ListenInternal, "TUCANA_LISTEN_INTERNAL")
+	v.stringEnv(&v.Socket, "TUCANA_SOCKET")
+	v.stringEnv(&v.SocketPerms, "TUCANA_SOCKET_PERMS")
+	v.stringEnv(&v.SocketTLS, "TUCANA_SOCKET_TLS")
+	v.stringEnv(&v.SocketInternal, "TUCANA_SOCKET_INTERNAL")
+	v.stringEnv(&v.TLSCertFile, "TUCANA_TLS_CERT_FILE")
+	v.stringEnv(&v.TLSKeyFile, "TUCANA_TLS_KEY_FILE")
+	v.stringEnv(&v.Secret, "TUCANA_SECRET")
+	v.stringEnv(&v.HydrusURL, "TUCANA_HYDRUS_URL")
+	v.boolEnv(&v.HydrusSecure, "TUCANA_HYDRUS_SECURE")
+	v.stringEnv(&v.HydrusAPIKey, "TUCANA_HYDRUS_API_KEY")
+	v.stringEnv(&v.LLMURL, "TUCANA_LLM_URL")
+	v.boolEnv(&v.LLMSecure, "TUCANA_LLM_SECURE")
+	v.stringEnv(&v.LLMAPIKey, "TUCANA_LLM_API_KEY")
+	v.stringEnv(&v.LLMModel, "TUCANA_LLM_MODEL")
+	v.stringEnv(&v.LLMName, "TUCANA_LLM_NAME")
+	v.stringEnv(&v.HtpasswdFile, "TUCANA_HTPASSWD")
+	v.boolEnv(&v.UseACME, "TUCANA_ACME")
+	v.stringEnv(&v.ACMEEmail, "TUCANA_ACME_EMAIL")
+	v.stringEnv(&v.ACMEURL, "TUCANA_ACME_URL")
+	v.stringEnv(&v.ACMEDir, "TUCANA_ACME_DIR")
+	v.stringEnv(&v.ACMEHostRegex, "TUCANA_ACME_HOST_MATCH")
+	v.boolEnv(&v.Secure, "TUCANA_SECURE")
+	v.boolEnv(&v.ServerMode, "TUCANA_SERVER_MODE")
+	v.boolEnv(&v.NoAuth, "TUCANA_NO_AUTH")
+	v.boolEnv(&v.NoGUI, "TUCANA_NOGUI")
 }
 
 func (v *Values) ServerConfig(ctx context.Context, log *slog.Logger) (server.Config, error) {
+	for _, warning := range v.envWarnings {
+		log.LogAttrs(ctx, slog.LevelWarn, warning)
+	}
+
 	result := server.Config{
 		Listen:         v.Listen,
 		ListenTLS:      v.ListenTLS,

@@ -324,13 +324,17 @@ export class HydrusClient {
   }
 
   /**
-   * Number of files in the library. Needs the permission to manage the database.
+   * Number and size of the files in the library, or of the ones that match some
+   * tags. Needs the permission to manage the database.
    */
-  async getLibraryStats(signal?: AbortSignal): Promise<LibraryStats> {
+  async getLibraryStats(
+    signal?: AbortSignal,
+    tags?: string[],
+  ): Promise<LibraryStats> {
     const response = await this.get(
       "/manage_database/mr_bones",
       LibraryStatsResponseSchema,
-      { signal },
+      { params: tags ? { tags } : {}, signal },
     );
     return response.boned_stats;
   }

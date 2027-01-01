@@ -145,6 +145,10 @@
   --color-tile-hover: var(--tile-hover);
   --color-tile-selected: var(--tile-selected);
   --color-favourite: #ff7a70;
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
 
   --shadow-popup: var(--popup-shadow);
   --radius-thumbnail: var(--thumbnail-radius);
@@ -204,6 +208,11 @@
   --tag-system: #d6b25e;
   --tag-namespaced: #8cc0de;
   --tag-unnamespaced: #72adff;
+
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #9085e9;
 }
 
 [data-theme="black"] {
@@ -272,6 +281,11 @@
   --tag-system: #7d5700;
   --tag-namespaced: #2a6c8f;
   --tag-unnamespaced: #1d5fd1;
+
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #4a3aa7;
 }
 
 /*

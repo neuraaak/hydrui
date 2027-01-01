@@ -1,4 +1,5 @@
 import {
+  ChartPieIcon,
   InfoIcon,
   LibraryIcon,
   ListChecksIcon,
@@ -6,8 +7,10 @@ import {
   PanelLeftIcon,
   SearchIcon,
   SettingsIcon,
+  TagIcon,
 } from "lucide-react";
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -26,6 +29,7 @@ import CommandPalette from "@/components/widgets/CommandPalette/CommandPalette";
 import { useCommands } from "@/components/widgets/CommandPalette/useCommands";
 import ContextMenu from "@/components/widgets/Menu/ContextMenu";
 import MenuBar from "@/components/widgets/Menu/MenuBar";
+import Overview from "@/components/widgets/Overview/Overview";
 import Sidebar from "@/components/widgets/Sidebar/Sidebar";
 import StatusBar from "@/components/widgets/StatusBar/StatusBar";
 import TabView from "@/components/widgets/TabView/TabView";
@@ -33,7 +37,7 @@ import ToastContainer from "@/components/widgets/Toast/ToastContainer";
 import { useApiActions } from "@/store/apiStore";
 import { MenuBarMenu } from "@/store/contextMenuStore";
 import { useInboxActions, useInboxStore } from "@/store/inboxStore";
-import { usePageActions } from "@/store/pageStore";
+import { usePageActions, usePageStore } from "@/store/pageStore";
 import { SEARCH_PAGE_KEY } from "@/store/pageUtils";
 import { useSearchActions, useSearchStore } from "@/store/searchStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
@@ -46,7 +50,16 @@ const HEADER_BUTTON =
   "flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content max-sm:size-11 [&_svg]:size-4.5";
 
 const NAV_BUTTON =
-  "flex h-[calc(var(--control-height)-6px)] items-center gap-2 rounded-[max(0px,calc(var(--radius-field)-2px))] px-3 text-sm font-medium text-content-muted hover:text-base-content aria-[current=page]:bg-base-300 aria-[current=page]:text-base-content max-sm:h-11 max-sm:px-2.5 [&_svg]:size-4 max-sm:[&_svg]:size-4.5";
+  "flex h-[calc(var(--control-height)-6px)] items-center gap-2 rounded-[max(0px,calc(var(--radius-field)-2px))] px-3 text-sm font-medium text-content-muted hover:text-base-content aria-[current=page]:bg-base-300 aria-[current=page]:text-base-content [&_svg]:size-4";
+
+const NAV_BADGE =
+  "rounded-full bg-primary px-1.5 text-xs leading-4.5 font-semibold text-primary-content tabular-nums";
+
+// The side panel holds the tags, and opens from the bar at the bottom of a phone.
+const BOTTOM_BUTTON =
+  "relative flex h-13 flex-1 flex-col items-center justify-center gap-1 rounded-field text-xs text-content-muted aria-[current=page]:text-primary-text aria-pressed:text-primary-text [&_svg]:size-5";
+
+const LARGEST_PAGE_KEY = "overview:largest-files";
 
 const IS_MAC = /Mac|iP(hone|ad|od)/.test(navigator.userAgent);
 
@@ -56,11 +69,18 @@ const hasOpenModal = () =>
 
 const MainScreen = () => {
   const { setCredentials, setAuthenticated } = useApiActions();
-  const { setPage } = usePageActions();
+  const {
+    setPage,
+    setActiveFileId,
+    setSelectedFiles,
+    addVirtualPage,
+    updateVirtualPage,
+  } = usePageActions();
   const { setSearchTags, performSearch } = useSearchActions();
   const { setSidebarHidden, setSidebarWidthPercent } = useUIStateActions();
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
+  const [showOverview, setShowOverview] = useState(false);
   const [showReview, setShowReview] = useState(false);
   const inboxCount = useInboxStore((state) => state.fileIds?.length ?? 0);
   const { loadInbox } = useInboxActions();
@@ -191,6 +211,8 @@ const MainScreen = () => {
 
   const commandGroups = useCommands({
     openReview: () => setShowReview(true),
+    openOverview: () => setShowOverview(true),
+    openLibrary: () => setShowOverview(false),
     toggleSidePanel: handleDoubleClick,
     openSettings: () => setShowSettingsModal(true),
     openAbout: () => setShowAboutModal(true),
@@ -215,11 +237,46 @@ const MainScreen = () => {
   }, []);
 
   const searchTag = (tag: string) => {
+    setShowOverview(false);
     setPage(SEARCH_PAGE_KEY, "search");
     setSearchTags([tag]);
     // With auto-search, changing the tags starts the search.
     if (!useSearchStore.getState().autoSearch) performSearch();
   };
+
+  // Opens the files of the overview in a page, with one of them selected.
+  const openOverviewFile = (fileIds: number[], fileId: number) => {
+    if (usePageStore.getState().virtualPages[LARGEST_PAGE_KEY]) {
+      updateVirtualPage(LARGEST_PAGE_KEY, { fileIds });
+    } else {
+      addVirtualPage(LARGEST_PAGE_KEY, { name: "Largest files", fileIds });
+    }
+    setPage(LARGEST_PAGE_KEY, "virtual");
+    setSelectedFiles(LARGEST_PAGE_KEY, [fileId]);
+    setActiveFileId(LARGEST_PAGE_KEY, fileId);
+    setShowOverview(false);
+  };
+
+  const navItems = [
+    {
+      label: "Library",
+      icon: <LibraryIcon />,
+      isCurrent: !showOverview,
+      onClick: () => setShowOverview(false),
+    },
+    {
+      label: "Review",
+      icon: <ListChecksIcon />,
+      badge: inboxCount > 999 ? "999+" : inboxCount || undefined,
+      onClick: () => setShowReview(true),
+    },
+    {
+      label: "Overview",
+      icon: <ChartPieIcon />,
+      isCurrent: showOverview,
+      onClick: () => setShowOverview(true),
+    },
+  ];
 
   const menus: MenuBarMenu[] = [
     {
@@ -263,31 +320,22 @@ const MainScreen = () => {
           <MenuBar menus={menus} />
           <nav
             aria-label="Main"
-            className="flex gap-0.5 rounded-field sm:border sm:border-line sm:p-0.5"
+            className="flex gap-0.5 rounded-field border border-line p-0.5 max-sm:hidden"
           >
-            <button
-              type="button"
-              className={`${NAV_BUTTON} max-lg:hidden`}
-              aria-current="page"
-            >
-              <LibraryIcon />
-              Library
-            </button>
-            <button
-              type="button"
-              className={NAV_BUTTON}
-              title="Review the inbox"
-              aria-haspopup="dialog"
-              onClick={() => setShowReview(true)}
-            >
-              <ListChecksIcon />
-              <span className="max-lg:sr-only">Review</span>
-              {inboxCount > 0 && (
-                <span className="rounded-full bg-primary px-1.5 text-xs leading-4.5 font-semibold text-primary-content tabular-nums">
-                  {inboxCount > 999 ? "999+" : inboxCount}
-                </span>
-              )}
-            </button>
+            {navItems.map(({ label, icon, badge, isCurrent, onClick }) => (
+              <button
+                key={label}
+                type="button"
+                className={NAV_BUTTON}
+                title={label}
+                aria-current={isCurrent ? "page" : undefined}
+                onClick={onClick}
+              >
+                {icon}
+                <span className="max-lg:sr-only">{label}</span>
+                {badge && <span className={NAV_BADGE}>{badge}</span>}
+              </button>
+            ))}
           </nav>
         </div>
         <button
@@ -307,7 +355,8 @@ const MainScreen = () => {
         <div className="flex justify-end gap-1 sm:flex-1">
           <button
             type="button"
-            className={`${HEADER_BUTTON} aria-pressed:text-primary-text`}
+            className={`${HEADER_BUTTON} aria-pressed:text-primary-text max-sm:hidden`}
+            disabled={showOverview}
             aria-label="Side panel"
             title={sidebarWidth.hidden ? "Show side panel" : "Hide side panel"}
             aria-pressed={!sidebarWidth.hidden}
@@ -326,10 +375,20 @@ const MainScreen = () => {
           </button>
         </div>
       </header>
-      <div className="flex flex-1 overflow-hidden px-gutter">
+      {showOverview && (
+        <Overview
+          isPaused={showReview}
+          onReview={() => setShowReview(true)}
+          onSearch={searchTag}
+          onOpenFile={openOverviewFile}
+        />
+      )}
+      <div
+        className={`flex flex-1 overflow-hidden px-gutter ${showOverview ? "hidden" : ""}`}
+      >
         {sidebarWidth.hidden ? undefined : (
           <div
-            className="overflow-y-auto max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:z-40 max-sm:h-[60dvh] max-sm:w-full! max-sm:rounded-t-box max-sm:rounded-b-none max-sm:border-t max-sm:border-edge max-sm:bg-base-200 max-sm:p-gutter max-sm:shadow-popup"
+            className="overflow-y-auto max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-[calc(57px+max(4px,env(safe-area-inset-bottom)))] max-sm:z-40 max-sm:h-[60dvh] max-sm:w-full! max-sm:rounded-t-box max-sm:rounded-b-none max-sm:border-t max-sm:border-edge max-sm:bg-base-200 max-sm:p-gutter max-sm:shadow-popup"
             style={{ width: sidebarWidth.pixels || `${sidebarWidth.percent}%` }}
           >
             <Sidebar />
@@ -350,13 +409,56 @@ const MainScreen = () => {
           </svg>
         </div>
         <div className="flex-1 overflow-hidden">
-          <TabView />
+          {!showOverview && <TabView />}
         </div>
       </div>
 
-      <div className="shrink-0 px-gutter">
-        <StatusBar />
-      </div>
+      {!showOverview && (
+        <div className="shrink-0 px-gutter">
+          <StatusBar />
+        </div>
+      )}
+
+      <nav
+        aria-label="Main"
+        className="flex shrink-0 border-t border-line px-1.5 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] sm:hidden"
+      >
+        {navItems.map(({ label, icon, badge, isCurrent, onClick }) => (
+          <Fragment key={label}>
+            <button
+              type="button"
+              className={BOTTOM_BUTTON}
+              aria-current={isCurrent ? "page" : undefined}
+              onClick={onClick}
+            >
+              {icon}
+              {label}
+              {badge && (
+                <span
+                  className={`${NAV_BADGE} absolute top-0.5 left-[calc(50%+4px)]`}
+                >
+                  {badge}
+                </span>
+              )}
+            </button>
+            {label === "Library" && (
+              <button
+                type="button"
+                className={BOTTOM_BUTTON}
+                aria-pressed={!sidebarWidth.hidden && !showOverview}
+                onClick={() => {
+                  // From the overview, a panel that is already open stays so.
+                  if (!showOverview || sidebarWidth.hidden) handleDoubleClick();
+                  setShowOverview(false);
+                }}
+              >
+                <TagIcon />
+                Tags
+              </button>
+            )}
+          </Fragment>
+        ))}
+      </nav>
 
       <CommandPalette
         open={showPalette}

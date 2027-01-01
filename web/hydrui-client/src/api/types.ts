@@ -462,6 +462,8 @@ export const LibraryStatsResponseSchema = z.looseObject({
   boned_stats: z.looseObject({
     num_inbox: z.number(),
     num_archive: z.number(),
+    size_inbox: z.optional(z.number()),
+    size_archive: z.optional(z.number()),
   }),
 });
 export type LibraryStats = z.infer<

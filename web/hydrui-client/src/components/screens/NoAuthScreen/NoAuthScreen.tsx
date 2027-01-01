@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 
 import GateScreen, {
   GateError,
+  GateHeading,
 } from "@/components/screens/GateScreen/GateScreen";
+import { GATE_STEP } from "@/components/screens/GateScreen/styles";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
 
 let globalLogin: Promise<void> | undefined = undefined;
@@ -47,11 +49,11 @@ const NoAuthScreen: React.FC = () => {
 
   return (
     <GateScreen>
-      <div className="gate-step">
-        <h1 className="gate-heading">Opening your library</h1>
+      <div className={GATE_STEP}>
+        <GateHeading>Opening your library</GateHeading>
         {isLoading && (
-          <output className="gate-status">
-            <span className="gate-spinner" />
+          <output className="flex items-center gap-3.5 rounded-field bg-primary-edge/14 px-4 py-3.5 text-content-soft">
+            <span className="loading size-5.5 flex-none text-primary-edge" />
             <span>Creating a session</span>
           </output>
         )}

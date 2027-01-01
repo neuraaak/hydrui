@@ -21,7 +21,7 @@ function ViewerTags({ fileData }: Readonly<{ fileData: FileMetadata }>) {
   if (tags.length === 0) return null;
 
   return (
-    <ul className="file-viewer-modal-panel file-viewer-modal-tags">
+    <ul className="max-h-full w-57 shrink-0 self-start overflow-y-auto rounded-box bg-base-100 px-panel py-[calc(var(--panel-padding)-2px)] text-sm text-base-content max-[1000px]:hidden [&_li]:truncate [&_li]:leading-row">
       {tags.map(({ value }) => (
         <li key={value}>
           <TagLabel tag={value} />

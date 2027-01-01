@@ -34,7 +34,6 @@ import {
 } from "@/utils/tagGroups";
 
 import TagInput from "../TagInput/TagInput";
-import "./index.css";
 
 interface TagSummary {
   value: string;
@@ -518,17 +517,20 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
   }, [quickEdit, tagServices, activeServiceKey, setLastActiveTagService]);
 
   return (
-    <div className="tag-list-container" style={style}>
-      <div className="tag-list-header">
-        <h3 className="tag-list-title">
+    <div
+      className="flex shrink-0 flex-col overflow-hidden rounded-box bg-base-100 pt-panel"
+      style={style}
+    >
+      <div className="mb-2 flex items-center justify-between gap-2 px-panel">
+        <h3 className="truncate text-sm leading-5 font-semibold text-base-content">
           Tags{" "}
-          <span className="tag-list-scope">
+          <span className="font-normal text-content-muted">
             {getScopeLabel(selectionCount)}
           </span>
         </h3>
         <button
           type="button"
-          className="tag-list-quick-edit"
+          className="h-row shrink-0 rounded-field bg-base-300 px-2.5 text-sm text-base-content hover:bg-hover aria-pressed:bg-primary aria-pressed:text-primary-content"
           aria-pressed={quickEdit}
           onClick={() => setQuickEdit(!quickEdit)}
         >
@@ -536,7 +538,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
         </button>
       </div>
       {quickEdit && activeServiceKey ? (
-        <div className="tag-list-quick-input">
+        <div className="relative mx-panel -mt-2">
           <TagInput
             serviceKey={activeServiceKey}
             value={[]}
@@ -547,7 +549,7 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
       ) : (
         <input
           type="search"
-          className="tag-list-filter"
+          className="mx-panel mb-2 h-control shrink-0 rounded-field border border-edge bg-base-200 px-2.5 text-sm text-base-content focus:border-primary-edge focus:outline-hidden"
           placeholder="Filter tags"
           aria-label="Filter tags"
           value={tagFilter}
@@ -556,17 +558,17 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
       )}
 
       {!isLoadingPaused && isLoadingFiles && selectedFiles.length === 0 ? (
-        <div className="tag-list-loading">
-          <div className="tag-list-spinner"></div>
+        <div className="flex grow items-center justify-center py-4">
+          <div className="loading size-8 loading-spinner text-content-muted"></div>
         </div>
       ) : (
         <div
-          className="tag-list-content"
+          className="grow overflow-y-auto px-[calc(var(--panel-padding)-6px)]"
           ref={listRef}
           onScroll={handleRecalculateRenderView}
         >
           {isLoadingFiles && isLoadingPaused ? (
-            <div className="tag-list-paused">
+            <div className="sticky top-0 mb-2 flex items-center justify-between rounded-field bg-base-300 p-2 text-sm text-content-soft [&_button]:ml-auto [&_button]:cursor-pointer [&_button]:rounded-field [&_button]:bg-edge [&_button]:px-2 [&_button]:py-1 [&_button]:text-xs [&_button]:text-base-content [&_button]:hover:bg-content-faint [&_button]:hover:text-base-content [&_button]:active:bg-base-300 [&_span]:mr-2">
               <span>
                 The tag list may be incomplete because metadata loading is
                 paused.
@@ -581,14 +583,14 @@ function TagList({ style }: { style?: CSSProperties | undefined }) {
             </div>
           ) : undefined}
           {tagSummary.length === 0 ? (
-            <div className="tag-list-empty">
+            <div className="py-4 text-center text-sm text-content-muted">
               {getEmptyMessage(
                 tagCounts.length > 0,
                 pageType === "search" && searchTags.length === 0,
               )}
             </div>
           ) : (
-            <ul className="tag-list">
+            <ul>
               {useVirtualViewport && (
                 <li
                   style={{
@@ -684,25 +686,37 @@ const TagListEntry: React.FC<TagListEntryProps> = React.memo(
 
     return (
       <li
-        className={`tag-list-entry ${selectedTags.includes(tag) ? "selected" : ""}`}
+        className={`flex h-row cursor-pointer items-center rounded-field px-1.5 text-sm leading-5 ${selectedTags.includes(tag) ? "bg-primary text-primary-content" : "hover:bg-hover"}`}
         onContextMenu={handleContextMenuClick}
         tabIndex={0}
         style={startsGroup ? { marginTop: TAG_GROUP_GAP } : undefined}
       >
-        <div className="tag-name" onClick={handleClick}>
+        <button
+          type="button"
+          className="grow truncate text-left"
+          tabIndex={-1}
+          onClick={handleClick}
+        >
           <TagLabel tag={tag} selected={selectedTags.includes(tag)} />
-        </div>
-        <span className="tag-count">{count}</span>
+        </button>
+        <span
+          className={`text-xs ${selectedTags.includes(tag) ? "" : "text-content-muted"}`}
+        >
+          {count}
+        </span>
         {quickEdit ? (
           <>
             <button
-              className="tag-button"
+              className="ml-2 size-4 opacity-50 enabled:hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-25"
               disabled={count === totalCount}
               onClick={() => handleAddTag(tag)}
             >
               <PlusIcon></PlusIcon>
             </button>
-            <button className="tag-button" onClick={() => handleRemoveTag(tag)}>
+            <button
+              className="ml-2 size-4 opacity-50 enabled:hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-25"
+              onClick={() => handleRemoveTag(tag)}
+            >
               <MinusIcon></MinusIcon>
             </button>
           </>

@@ -61,7 +61,6 @@ import { isServerMode } from "@/utils/modes";
 import { PageSearchBar } from "./PageSearchBar";
 import SelectionActions from "./SelectionActions";
 import { Thumbnail } from "./Thumbnail";
-import "./index.css";
 import {
   createSelectionIndex,
   getSelectionOverflow,
@@ -1715,17 +1714,17 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
   }
 
   return (
-    <div className="page-view-container">
+    <div className="flex h-full min-h-0 grow flex-col">
       {/* Render SearchBar only in search mode */}
       {pageType === "search" && (
-        <div className="page-search-bar-container">
+        <div className="relative px-panel pt-panel pb-1">
           <PageSearchBar />
         </div>
       )}
-      <div className="files-grid-viewport">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         <ScrollView
           ref={gridRef}
-          className="files-grid"
+          className="relative grid h-full content-start overflow-auto select-none [-webkit-touch-callout:none]"
           style={{
             gridTemplateColumns: `repeat(${gridDimensions.cols}, minmax(${thumbnailSize}px, 1fr))`,
             gap: `${gapSize}px`,
@@ -1747,7 +1746,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
           {/* Selection rectangle */}
           {isDragging && dragStart && dragEnd && (
             <div
-              className="page-selection-rectangle"
+              className="pointer-events-none absolute z-10 border border-primary-edge bg-primary-edge/20"
               style={{
                 left: Math.min(dragStart.x, dragEnd.x),
                 top: Math.min(dragStart.y, dragEnd.y),
@@ -1759,51 +1758,47 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
 
           {isLoading && fileIds.length === 0 ? (
             // Loading state
-            <div className="files-grid-loading">
-              <div className="page-loading-spinner"></div>
+            <div className="pointer-events-none col-span-full flex items-center justify-center py-10 select-none">
+              <div className="loading size-8 loading-spinner text-content-muted"></div>
             </div>
           ) : error ? (
             // Error state
-            <div className="files-grid-error">
+            <div className="pointer-events-none col-span-full flex flex-col items-center justify-center py-10 text-red-400 select-none">
               <div>{error}</div>
             </div>
           ) : fileIds.length === 0 ? (
             // Empty state
-            <div className="files-grid-empty">
+            <div className="pointer-events-none col-span-full flex flex-col items-center justify-center py-10 text-content-muted select-none">
               {pageType === "search" ? (
                 !searchTags.length ? (
                   <>
-                    <SearchIcon className="files-grid-empty-icon" />
+                    <SearchIcon className="mb-2 size-12 text-content-faint" />
                     <div>Start your search</div>
-                    <div className="files-grid-empty-text">
+                    <div className="mt-1 text-sm">
                       Add tags above to find files
                     </div>
                   </>
                 ) : searchStatus === "initial" ? (
                   <>
-                    <SearchIcon className="files-grid-empty-icon" />
+                    <SearchIcon className="mb-2 size-12 text-content-faint" />
                     <div>
                       Edit the search query or press the search button to start
                     </div>
-                    <div className="files-grid-empty-text">
+                    <div className="mt-1 text-sm">
                       Your search query is ready.
                     </div>
                   </>
                 ) : searchError ? (
                   <>
-                    <CircleAlertIcon className="files-grid-error-icon" />
+                    <CircleAlertIcon className="mb-2 size-12 text-red-500" />
                     <div>Error loading search results</div>
-                    <div className="files-grid-empty-text">
-                      Error: {searchError}
-                    </div>
+                    <div className="mt-1 text-sm">Error: {searchError}</div>
                   </>
                 ) : (
                   <>
-                    <SearchIcon className="files-grid-empty-icon" />
+                    <SearchIcon className="mb-2 size-12 text-content-faint" />
                     <div>No search results</div>
-                    <div className="files-grid-empty-text">
-                      Try different tags
-                    </div>
+                    <div className="mt-1 text-sm">Try different tags</div>
                   </>
                 )
               ) : (
@@ -1827,12 +1822,10 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                   key={fileId}
                   data-file-item
                   data-file-id={fileId}
-                  className={`file-item ${
+                  className={`group relative mx-auto flex cursor-pointer rounded-[calc(var(--thumbnail-radius)+4px)] p-1 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary-text ${
                     isSelected
-                      ? activeFileId === fileId
-                        ? "file-item-active"
-                        : "file-item-selected"
-                      : ""
+                      ? "bg-tile-selected inset-ring-2 inset-ring-primary-edge"
+                      : "hover:bg-tile-hover"
                   }`}
                   style={{
                     width: `${thumbnailSize}px`,
@@ -1861,11 +1854,11 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
                   <Thumbnail
                     fileId={fileId}
                     fileData={loadedFiles[fileIndex]}
-                    className="thumbnail-wrapper"
+                    className="flex size-full items-center justify-center"
                   />
                   <button
                     type="button"
-                    className="file-item-checkbox"
+                    className="absolute top-2 left-2 flex size-5 items-center justify-center rounded-[min(var(--radius-field),6px)] border border-white bg-[#0a0c10]/60 text-transparent opacity-0 group-hover:opacity-100 aria-pressed:bg-primary aria-pressed:text-primary-content aria-pressed:opacity-100 [&_svg]:size-3.5 [&_svg]:stroke-[2.5]"
                     tabIndex={-1}
                     aria-label={`${isSelected ? "Deselect" : "Select"} file ${fileId}`}
                     aria-pressed={isSelected}
@@ -1894,12 +1887,12 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         {selectionOverflow.above > 0 && (
           <button
             type="button"
-            className="page-selection-overflow-indicator page-selection-overflow-indicator-top"
+            className="absolute top-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
             onClick={() => scrollToSelectionEdge("top")}
             title={`Show ${selectionOverflow.above} selected file${selectionOverflow.above === 1 ? "" : "s"} above`}
             aria-label={`Show selected files above (${selectionOverflow.above})`}
           >
-            <ChevronUpIcon className="page-selection-overflow-icon" />
+            <ChevronUpIcon className="size-3.5" />
             <span>{selectionOverflow.above} selected</span>
           </button>
         )}
@@ -1907,13 +1900,13 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         {selectionOverflow.below > 0 && (
           <button
             type="button"
-            className="page-selection-overflow-indicator page-selection-overflow-indicator-bottom"
+            className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
             onClick={() => scrollToSelectionEdge("bottom")}
             title={`Show ${selectionOverflow.below} selected file${selectionOverflow.below === 1 ? "" : "s"} below`}
             aria-label={`Show selected files below (${selectionOverflow.below})`}
           >
             <span>{selectionOverflow.below} selected</span>
-            <ChevronDownIcon className="page-selection-overflow-icon" />
+            <ChevronDownIcon className="size-3.5" />
           </button>
         )}
       </div>

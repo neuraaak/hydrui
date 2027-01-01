@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { MinusIcon, XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -13,8 +14,6 @@ import { PageType, usePageStore } from "@/store/pageStore";
 import { useServicesStore } from "@/store/servicesStore";
 import { useToastStore } from "@/store/toastStore";
 import { useUIStateStore } from "@/store/uiStateStore";
-
-import "./index.css";
 
 interface ImportUrlModalProps {
   pageKey: string;
@@ -175,128 +174,131 @@ const ImportUrlsModal: React.FC<ImportUrlModalProps> = ({
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="import-urls-modal-container">
-        <div className="import-urls-modal-wrapper">
-          <div className="import-urls-modal-backdrop" onClick={onClose} />
+      <div className="modal-open modal z-50 overflow-y-auto">
+        <ModalBackdrop onClick={onClose} />
 
-          <div className="import-urls-modal-content">
-            {/* Header */}
-            <div className="import-urls-modal-header">
-              <h2 className="import-urls-modal-title">Import URLs</h2>
-              <button
-                onClick={onClose}
-                className="import-urls-modal-close-button"
+        <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-4xl overflow-visible p-0">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-base-300 p-4">
+            <h2 className="text-lg font-semibold">Import URLs</h2>
+            <button
+              onClick={onClose}
+              className="btn btn-square btn-ghost text-content-muted btn-sm hover:text-base-content"
+            >
+              <XIcon className="size-5" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div>
+            {/* URL input */}
+            <div className="flex flex-col gap-4 p-4">
+              <label
+                htmlFor="import-urls"
+                className="mb-2 block text-sm font-medium text-content-soft"
               >
-                <XIcon className="import-urls-modal-close-icon" />
-              </button>
+                URLs (one per line)
+              </label>
+              <textarea
+                id="import-urls"
+                className="textarea h-32 w-full"
+                placeholder="Enter URLs here..."
+                onChange={(e) => handleUrlInput(e.target.value)}
+                disabled={isImporting}
+              />
             </div>
 
-            {/* Content */}
-            <div>
-              {/* URL input */}
-              <div className="import-urls-modal-section import-urls-modal-space-y">
-                <label className="import-urls-modal-label">
-                  URLs (one per line)
-                </label>
-                <textarea
-                  className="import-urls-modal-textarea"
-                  placeholder="Enter URLs here..."
-                  onChange={(e) => handleUrlInput(e.target.value)}
+            {/* Tag services tabs */}
+            <div className="border-b border-base-300">
+              <div className="tabs-border tabs">
+                {tagServices.map(({ key, name }) => (
+                  <button
+                    key={key}
+                    onClick={() => setActiveServiceKey(key)}
+                    className={`tab font-medium ${
+                      activeServiceKey === key
+                        ? "tab-active text-primary-text"
+                        : "text-content-muted"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-4 p-4">
+              {/* Tag input for active service */}
+              {activeServiceKey && (
+                <TagInput
+                  serviceKey={activeServiceKey}
+                  value={tagsByService[activeServiceKey] || []}
+                  onChange={(tags) => handleTagInput(activeServiceKey, tags)}
                   disabled={isImporting}
                 />
-              </div>
-
-              {/* Tag services tabs */}
-              <div className="import-urls-modal-service-tabs">
-                <div className="import-urls-modal-tabs-list">
-                  {tagServices.map(({ key, name }) => (
-                    <button
-                      key={key}
-                      onClick={() => setActiveServiceKey(key)}
-                      className={`import-urls-modal-tab ${
-                        activeServiceKey === key
-                          ? "import-urls-modal-tab-active"
-                          : "import-urls-modal-tab-inactive"
-                      }`}
-                    >
-                      {name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="import-urls-modal-section import-urls-modal-space-y">
-                {/* Tag input for active service */}
-                {activeServiceKey && (
-                  <TagInput
-                    serviceKey={activeServiceKey}
-                    value={tagsByService[activeServiceKey] || []}
-                    onChange={(tags) => handleTagInput(activeServiceKey, tags)}
-                    disabled={isImporting}
-                  />
-                )}
-                {/* Tag list */}
-                <div className="import-urls-modal-tag-list">
-                  {!activeServiceKey ||
-                  !tagsByService[activeServiceKey] ||
-                  tagsByService[activeServiceKey].length === 0 ? (
-                    <div className="import-urls-modal-empty-message">
-                      No tags
-                    </div>
-                  ) : (
-                    <div className="import-urls-modal-tag-items">
-                      {tagsByService[activeServiceKey].map((tag) => {
-                        return (
-                          <div key={tag} className="import-urls-modal-tag-item">
-                            <TagLabel tag={tag} />
-                            <div className="import-urls-modal-tag-actions">
-                              <div className="import-urls-modal-tag-action-buttons">
-                                <button
-                                  onClick={() => handleRemoveTag(tag)}
-                                  className="import-urls-modal-remove-button"
-                                  title="Remove from all files"
-                                >
-                                  <MinusIcon className="import-urls-modal-action-icon" />
-                                </button>
-                              </div>
+              )}
+              {/* Tag list */}
+              <div className="flex-1 overflow-y-auto">
+                {!activeServiceKey ||
+                !tagsByService[activeServiceKey] ||
+                tagsByService[activeServiceKey].length === 0 ? (
+                  <div className="py-4 text-center text-content-muted">
+                    No tags
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    {tagsByService[activeServiceKey].map((tag) => {
+                      return (
+                        <div
+                          key={tag}
+                          className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300"
+                        >
+                          <TagLabel tag={tag} />
+                          <div className="flex items-center gap-2">
+                            <div className="flex gap-1">
+                              <button
+                                onClick={() => handleRemoveTag(tag)}
+                                className="p-1 text-content-muted hover:text-red-400"
+                                title="Remove from all files"
+                              >
+                                <MinusIcon className="size-4" />
+                              </button>
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Error message */}
-                {error && (
-                  <div className="import-urls-modal-error">{error}</div>
-                )}
-
-                {/* Progress */}
-                {isImporting && (
-                  <div className="import-urls-modal-progress">
-                    Importing URLs ({progress.completed} of {progress.total})...
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* Footer */}
-            <div className="import-urls-modal-footer">
-              <PushButton
-                onClick={onClose}
-                variant="secondary"
-                disabled={isImporting}
-              >
-                Cancel
-              </PushButton>
-              <PushButton
-                onClick={handleImport}
-                variant="primary"
-                disabled={urls.length === 0 || isImporting}
-              >
-                {isImporting ? "Importing..." : "Import"}
-              </PushButton>
+              {/* Error message */}
+              {error && <div className="text-sm text-red-400">{error}</div>}
+
+              {/* Progress */}
+              {isImporting && (
+                <div className="text-sm text-content-soft">
+                  Importing URLs ({progress.completed} of {progress.total})...
+                </div>
+              )}
             </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex justify-end gap-3 border-t border-base-300 p-4">
+            <PushButton
+              onClick={onClose}
+              variant="secondary"
+              disabled={isImporting}
+            >
+              Cancel
+            </PushButton>
+            <PushButton
+              onClick={handleImport}
+              variant="primary"
+              disabled={urls.length === 0 || isImporting}
+            >
+              {isImporting ? "Importing..." : "Import"}
+            </PushButton>
           </div>
         </div>
       </div>

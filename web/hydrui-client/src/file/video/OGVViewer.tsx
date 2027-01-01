@@ -54,14 +54,14 @@ export default function OGVViewer({
   }, [autoPlay, fileSize, fileUrl, loop]);
 
   return (
-    <div className="file-viewer-container">
+    <div className="relative size-full">
       {/* OGV Player */}
       {player && <PlayerChrome player={player} />}
 
       {/* Error Overlay */}
       {error && (
-        <div className="viewer-overlay">
-          <div className="viewer-error-message">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
+          <div className="rounded-field bg-red-900/20 p-4 text-red-400">
             Error playing video: {error}
           </div>
         </div>

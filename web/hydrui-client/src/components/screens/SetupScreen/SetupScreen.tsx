@@ -9,7 +9,6 @@ import { DEFAULT_ADDRESS, normalizeAddress } from "@/utils/address";
 import AccessStep from "./AccessStep";
 import AddressStep, { type ConnectionState } from "./AddressStep";
 import ReadyStep from "./ReadyStep";
-import "./index.css";
 
 const STEPS = ["Address", "Access", "Ready"];
 
@@ -107,11 +106,11 @@ const SetupScreen: React.FC = () => {
 
   return (
     <GateScreen>
-      <ol className="setup-steps" aria-label="Setup steps">
+      <ol className="flex gap-1.5" aria-label="Setup steps">
         {STEPS.map((name, index) => (
           <li
             key={name}
-            className={index <= step ? "reached" : ""}
+            className={`flex-1 text-[0.8rem] font-medium text-content-muted before:mb-2 before:block before:h-1 before:rounded-full before:transition-colors before:duration-300 aria-[current=step]:text-base-content ${index <= step ? "before:bg-primary-edge" : "before:bg-base-300"}`}
             aria-current={index === step ? "step" : undefined}
           >
             {name}
@@ -142,8 +141,8 @@ const SetupScreen: React.FC = () => {
           <ReadyStep access={access} onOpen={() => setAuthenticated(true)} />
         )}
       </div>
-      <p className="setup-privacy">
-        <ShieldCheckIcon aria-hidden="true" />
+      <p className="flex items-center justify-center gap-2 text-[0.8rem] text-content-muted">
+        <ShieldCheckIcon className="w-3.75 flex-none" aria-hidden="true" />
         The address and key stay in this browser.
       </p>
     </GateScreen>

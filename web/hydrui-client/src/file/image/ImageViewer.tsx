@@ -653,7 +653,8 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
       <div
         key={fileId}
         ref={containerRef}
-        className="image-viewer-container"
+        data-viewer="image"
+        className="relative size-full overflow-hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -672,7 +673,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
           ref={imageRef}
           src={fileUrl}
           alt={`File ${fileId}`}
-          className={`image-viewer-img ${isTransitioning ? "transitioning" : "normal"}`}
+          className={`pointer-events-none size-auto max-h-full max-w-full origin-top-left touch-none object-contain transition-opacity duration-200 select-none ${isTransitioning ? "opacity-20" : "opacity-100"}`}
           style={{
             transform: `translate(${translateX + edgeTranslationX}px, ${translateY}px) scale(${scale})`,
             transition: "opacity 200ms ease-in-out",

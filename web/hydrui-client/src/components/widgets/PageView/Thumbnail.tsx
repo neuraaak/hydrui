@@ -5,8 +5,6 @@ import type { FileMetadata } from "@/api/types";
 import { client } from "@/store/apiStore";
 import { formatDuration } from "@/utils/format";
 
-import "./index.css";
-
 interface ThumbnailProps {
   fileId: number;
   fileData?: FileMetadata | undefined;
@@ -38,7 +36,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
     return (
       <div className={className}>
         <div
-          className="thumbnail-container"
+          className="relative overflow-hidden rounded-thumbnail"
           style={{
             width: `${100 * Math.min(1, aspectRatio)}%`,
             height: `${100 / Math.max(1, aspectRatio)}%`,
@@ -47,7 +45,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
           <img
             src={thumbnailUrl}
             alt={`Thumbnail ${fileId}`}
-            className="thumbnail-image"
+            className="size-full object-contain"
             loading="lazy"
             draggable="false"
             onLoad={(e) => handleLoad(e.currentTarget)}
@@ -62,22 +60,25 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
             }}
           />
 
-          <div className="thumbnail-badges">
+          <div className="absolute right-1 bottom-1 flex max-w-[calc(100%-8px)] gap-1">
             {fileData?.duration ? (
-              <span className="thumbnail-badge">
+              <span className="flex h-4.5 items-center rounded-[min(var(--radius-field),6px)] bg-[#0a0c10]/78 px-1 text-[11px] leading-none text-white [&_svg]:size-3">
                 {formatDuration(Math.ceil(fileData.duration / 1000))}
               </span>
             ) : undefined}
             {isLiked && (
-              <span className="thumbnail-badge" title="Liked">
-                <HeartIcon
-                  fill="currentColor"
-                  className="thumbnail-badge-liked"
-                />
+              <span
+                className="flex h-4.5 items-center rounded-[min(var(--radius-field),6px)] bg-[#0a0c10]/78 px-1 text-[11px] leading-none text-white [&_svg]:size-3"
+                title="Liked"
+              >
+                <HeartIcon fill="currentColor" className="text-favourite" />
               </span>
             )}
             {fileData?.is_inbox && (
-              <span className="thumbnail-badge" title="In inbox">
+              <span
+                className="flex h-4.5 items-center rounded-[min(var(--radius-field),6px)] bg-[#0a0c10]/78 px-1 text-[11px] leading-none text-white [&_svg]:size-3"
+                title="In inbox"
+              >
                 <InboxIcon />
               </span>
             )}
@@ -85,14 +86,14 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
 
           {/* Loading overlay */}
           {isLoading && (
-            <div className="thumbnail-loading">
-              <div className="page-loading-spinner"></div>
+            <div className="absolute inset-0 flex items-center justify-center bg-base-content/10">
+              <div className="loading size-8 loading-spinner text-content-muted"></div>
             </div>
           )}
 
           {/* Error overlay */}
           {hasError && (
-            <div className="thumbnail-error">
+            <div className="absolute inset-0 flex items-center justify-center bg-red-500/10 text-sm text-red-400">
               <div>Failed to load</div>
             </div>
           )}

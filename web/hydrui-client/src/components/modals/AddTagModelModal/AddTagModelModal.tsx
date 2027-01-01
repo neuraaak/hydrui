@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useRef, useState } from "react";
 
@@ -5,8 +6,6 @@ import PushButton from "@/components/widgets/PushButton/PushButton";
 import { useShortcut } from "@/hooks/useShortcut";
 import { useModelMetaStore } from "@/store/modelMetaStore";
 import { useToastActions } from "@/store/toastStore";
-
-import "./index.css";
 
 interface AddTagModelModalProps {
   onClose: () => void;
@@ -55,49 +54,45 @@ const AddTagModelModal: React.FC<AddTagModelModalProps> = ({ onClose }) => {
   );
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="add-tag-model-modal-container">
-        <div className="add-tag-model-modal-wrapper">
-          <div className="add-tag-model-modal-backdrop" onClick={onClose} />
+      <div className="modal-open modal z-55 overflow-y-auto">
+        <ModalBackdrop onClick={onClose} />
 
-          <div className="add-tag-model-modal-content">
-            {/* Header */}
-            <div className="add-tag-model-modal-header">
-              <h3 className="add-tag-model-modal-title">
-                Install Model from URL
-              </h3>
-            </div>
+        <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-md overflow-visible p-0">
+          {/* Header */}
+          <div className="border-b border-base-300 p-4">
+            <h3 className="text-lg font-semibold">Install Model from URL</h3>
+          </div>
 
-            {/* Content */}
-            <div className="add-tag-model-modal-body">
-              <div className="add-tag-model-modal-url-input-container">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  placeholder="Enter URL to info.json or metadata.json file..."
-                  className="add-tag-model-modal-url-input"
-                  disabled={isLoading}
-                  onKeyDown={handleInputKeyDown}
-                />
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="add-tag-model-modal-footer">
-              <PushButton
-                onClick={onClose}
-                variant="secondary"
+          {/* Content */}
+          <div className="p-4">
+            <div className="flex gap-2">
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder="Enter URL to info.json or metadata.json file..."
+                className="input flex-1"
                 disabled={isLoading}
-              >
-                Cancel
-              </PushButton>
-              <PushButton
-                onClick={install}
-                variant="primary"
-                disabled={isLoading}
-              >
-                Add
-              </PushButton>
+                onKeyDown={handleInputKeyDown}
+              />
             </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex justify-end gap-2 border-t border-base-300 p-4">
+            <PushButton
+              onClick={onClose}
+              variant="secondary"
+              disabled={isLoading}
+            >
+              Cancel
+            </PushButton>
+            <PushButton
+              onClick={install}
+              variant="primary"
+              disabled={isLoading}
+            >
+              Add
+            </PushButton>
           </div>
         </div>
       </div>

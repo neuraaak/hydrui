@@ -1,8 +1,6 @@
 import { MinusIcon, PlusIcon } from "lucide-react";
 import React from "react";
 
-import "./index.css";
-
 interface IncDecRatingProps {
   value: number | null;
   readOnly?: boolean;
@@ -21,43 +19,43 @@ const IncDecRating: React.FC<IncDecRatingProps> = ({
     onChange((value ?? 0) + (increment ? 1 : -1));
   };
 
-  const getValueClass = () => {
-    if (value === null) return "neutral";
-    if (value > 0) return "positive";
-    if (value < 0) return "negative";
-    return "neutral";
+  const getValueColor = () => {
+    if (value === null) return "text-content-faint";
+    if (value > 0) return "text-green-500";
+    if (value < 0) return "text-red-500";
+    return "text-content-faint";
   };
 
   return (
-    <div className="incdec-rating-container">
+    <div className="flex items-center">
       <button
         onClick={() => handleClick(false)}
-        className={`rating-button incdec-rating-button-down ${readOnly ? "readonly" : ""} ${isLoading ? "loading" : ""} ${value === null || value >= 0 ? "inactive" : "active"}`}
+        className={`relative size-4 shrink-0 ${readOnly || isLoading ? "" : "transition-transform hover:scale-110"} ${readOnly ? "cursor-default" : ""} ${isLoading ? "opacity-50" : ""} ${value === null || value >= 0 ? "text-content-faint" : "text-red-500"}`}
         disabled={readOnly || isLoading}
         aria-label="Decrement rating"
       >
-        <MinusIcon className="rating-icon" />
+        <MinusIcon className="size-full" />
         {isLoading && (
-          <div className="rating-loading-spinner">
-            <div className="rating-spinner"></div>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="loading size-3 loading-spinner"></div>
           </div>
         )}
       </button>
       <span
-        className={`incdec-rating-value ${getValueClass()} ${isLoading ? "loading" : ""}`}
+        className={`text-sm font-medium ${getValueColor()} ${isLoading ? "opacity-50" : ""}`}
       >
         {value === null ? "—" : value}
       </span>
       <button
         onClick={() => handleClick(true)}
-        className={`rating-button incdec-rating-button-up ${readOnly ? "readonly" : ""} ${isLoading ? "loading" : ""} ${value === null || value <= 0 ? "inactive" : "active"}`}
+        className={`relative size-4 shrink-0 ${readOnly || isLoading ? "" : "transition-transform hover:scale-110"} ${readOnly ? "cursor-default" : ""} ${isLoading ? "opacity-50" : ""} ${value === null || value <= 0 ? "text-content-faint" : "text-green-500"}`}
         disabled={readOnly || isLoading}
         aria-label="Increment rating"
       >
-        <PlusIcon className="rating-icon" />
+        <PlusIcon className="size-full" />
         {isLoading && (
-          <div className="rating-loading-spinner">
-            <div className="rating-spinner"></div>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="loading size-3 loading-spinner"></div>
           </div>
         )}
       </button>

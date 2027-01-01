@@ -120,11 +120,14 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
   };
 
   return (
-    <div className="file-viewer-container">
+    <div className="relative size-full">
       {/* Controls */}
-      <div className="pdf-controls">
+      <div className="absolute top-4 right-4 z-10 flex gap-2">
         {!fitToWidth && (
-          <div className="pdf-control-button" onClick={handleScaleClick}>
+          <div
+            className="rounded-xs bg-base-200/50 p-2 text-base-content transition-colors hover:bg-base-200/75"
+            onClick={handleScaleClick}
+          >
             {isEditingScale ? (
               <input
                 type="text"
@@ -132,7 +135,7 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
                 onChange={handleScaleInputChange}
                 onBlur={handleScaleInputBlur}
                 onKeyDown={handleScaleInputKeyDown}
-                className="pdf-scale-input"
+                className="w-12 text-center"
                 autoFocus
               />
             ) : (
@@ -140,23 +143,29 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
             )}
           </div>
         )}
-        <button onClick={zoomOut} className="pdf-control-button">
+        <button
+          onClick={zoomOut}
+          className="rounded-xs bg-base-200/50 p-2 text-base-content transition-colors hover:bg-base-200/75"
+        >
           -
         </button>
         <button
           onClick={fitWidth}
-          className={`pdf-control-button ${fitToWidth ? "active" : ""}`}
+          className={`rounded-xs p-2 text-base-content transition-colors ${fitToWidth ? "bg-base-200/75" : "bg-base-200/50 hover:bg-base-200/75"}`}
         >
           Fit
         </button>
-        <button onClick={zoomIn} className="pdf-control-button">
+        <button
+          onClick={zoomIn}
+          className="rounded-xs bg-base-200/50 p-2 text-base-content transition-colors hover:bg-base-200/75"
+        >
           +
         </button>
       </div>
 
       {/* Document */}
       <div
-        className={`file-viewer-content pdf-viewer-content ${loading ? "hidden" : ""}`}
+        className="flex size-full flex-col items-center overflow-auto"
         ref={containerRef}
       >
         <Document
@@ -178,16 +187,16 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
 
       {/* Loading Overlay */}
       {loading && (
-        <div className="viewer-overlay">
-          <div className="viewer-loading-spinner-container">
-            <div className="viewer-loading-spinner"></div>
-            <div className="viewer-loading-progress-bar">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
+          <div className="flex flex-col items-center justify-center">
+            <div className="loading mb-4 size-12 loading-spinner text-primary-edge"></div>
+            <div className="mb-1 h-2.5 w-64 rounded-full bg-base-300">
               <div
-                className="viewer-loading-progress-bar-fill"
+                className="h-2.5 rounded-full bg-primary-edge"
                 style={{ width: `${progress || 0}%` }}
               ></div>
             </div>
-            <div className="viewer-loading-progress-text">
+            <div className="mb-2 text-sm text-content-soft">
               Loading PDF: {Math.round(progress || 0)}%
             </div>
           </div>
@@ -196,8 +205,8 @@ export default function PDFViewer({ fileUrl }: PDFViewerProps) {
 
       {/* Error Overlay */}
       {error && (
-        <div className="viewer-overlay">
-          <div className="viewer-error-message">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-base-100/75">
+          <div className="rounded-field bg-red-900/20 p-4 text-red-400">
             Error loading PDF: {error.message}
           </div>
         </div>

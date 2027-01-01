@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { ProviderConfig, createProvider } from "@/llm";
 
-import "./index.css";
-
 interface ModelInputProps {
   config: ProviderConfig;
   value: string;
@@ -130,7 +128,7 @@ const ModelInput: React.FC<ModelInputProps> = ({
   };
 
   return (
-    <div className={`model-input-container ${className}`}>
+    <div className={`relative ${className}`}>
       <input
         ref={inputRef}
         type="text"
@@ -143,20 +141,27 @@ const ModelInput: React.FC<ModelInputProps> = ({
         onKeyDown={handleKeyDown}
         onFocus={() => open(true)}
         placeholder="Model name..."
-        className="model-input-field"
+        className="input w-full"
         disabled={disabled}
       />
 
       {showSuggestions && (loading || filtered.length > 0) && (
-        <div ref={suggestionsRef} className="model-input-suggestions">
+        <div
+          ref={suggestionsRef}
+          className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-field border border-edge bg-base-300"
+        >
           {loading ? (
-            <div className="model-input-suggestion-note">Loading models...</div>
+            <div className="px-3 py-1.5 text-content-muted italic">
+              Loading models...
+            </div>
           ) : (
             filtered.map((model, index) => (
               <div
                 key={model}
-                className={`model-input-suggestion-item ${
-                  index === selectedIndex ? "selected" : ""
+                className={`cursor-pointer truncate px-3 py-1.5 ${
+                  index === selectedIndex
+                    ? "bg-primary text-primary-content"
+                    : "hover:bg-edge"
                 }`}
                 onClick={() => select(model)}
                 onMouseEnter={() => setSelectedIndex(index)}

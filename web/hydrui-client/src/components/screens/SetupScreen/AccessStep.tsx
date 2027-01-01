@@ -5,7 +5,13 @@ import type { AccessKeyInfo } from "@/api/types";
 import {
   GateError,
   GateField,
+  GateHeading,
 } from "@/components/screens/GateScreen/GateScreen";
+import {
+  GATE_LINK,
+  GATE_STEP,
+  GATE_SUBMIT,
+} from "@/components/screens/GateScreen/styles";
 import { client } from "@/store/apiStore";
 
 const KEY_LENGTH = 64;
@@ -29,23 +35,30 @@ const AccessStep: React.FC<AccessStepProps> = ({
   const [isPasting, setIsPasting] = useState(false);
 
   return (
-    <div className="gate-step">
+    <div className={GATE_STEP}>
       <div>
-        <h1 className="gate-heading" tabIndex={-1}>
-          Give Tucana access
-        </h1>
-        <p className="gate-intro setup-answered">
-          <CircleCheckIcon aria-hidden="true" />
+        <GateHeading>Give Tucana access</GateHeading>
+        <p className="flex gap-2 pt-2 text-content-soft">
+          <CircleCheckIcon
+            className="mt-1 w-4.25 flex-none self-start text-green-400"
+            aria-hidden="true"
+          />
           <span>
             hydrus answered at{" "}
-            <code>{address.replace(/^https?:\/\//i, "")}</code>
+            <code className="text-[0.9em] wrap-anywhere text-base-content">
+              {address.replace(/^https?:\/\//i, "")}
+            </code>
           </span>
         </p>
       </div>
 
-      <fieldset className="setup-ways" aria-label="How to get a key">
+      <fieldset
+        className="flex rounded-box border border-line bg-base-100 p-0.75"
+        aria-label="How to get a key"
+      >
         <button
           type="button"
+          className="h-10 flex-1 rounded-[max(2px,calc(var(--radius-box)-3px))] text-sm font-medium text-content-muted aria-pressed:bg-base-300 aria-pressed:text-base-content"
           aria-pressed={!isPasting}
           onClick={() => setIsPasting(false)}
         >
@@ -53,6 +66,7 @@ const AccessStep: React.FC<AccessStepProps> = ({
         </button>
         <button
           type="button"
+          className="h-10 flex-1 rounded-[max(2px,calc(var(--radius-box)-3px))] text-sm font-medium text-content-muted aria-pressed:bg-base-300 aria-pressed:text-base-content"
           aria-pressed={isPasting}
           onClick={() => setIsPasting(true)}
         >
@@ -66,7 +80,7 @@ const AccessStep: React.FC<AccessStepProps> = ({
         <AskHydrus onAccept={onAccept} />
       )}
 
-      <button type="button" className="gate-link" onClick={onBack}>
+      <button type="button" className={GATE_LINK} onClick={onBack}>
         Change the address
       </button>
     </div>
@@ -119,7 +133,7 @@ const AskHydrus: React.FC<{ onAccept: AcceptKey }> = ({ onAccept }) => {
 
   return (
     <>
-      <ol className="setup-instructions">
+      <ol className="flex flex-col gap-3.5 text-[0.925rem] text-content-soft [counter-reset:instruction] *:flex *:gap-3 *:[counter-increment:instruction] *:before:flex *:before:size-6 *:before:flex-none *:before:items-center *:before:justify-center *:before:rounded-full *:before:bg-base-300 *:before:text-[0.8rem] *:before:font-semibold *:before:text-base-content *:before:content-[counter(instruction)] [&_b]:font-semibold [&_b]:text-base-content">
         <li>
           <span>
             In hydrus, open <b>services</b>, then <b>review services</b>
@@ -138,17 +152,19 @@ const AskHydrus: React.FC<{ onAccept: AcceptKey }> = ({ onAccept }) => {
       {error && <GateError>{error}</GateError>}
       {pendingKey ? (
         <>
-          <output className="gate-status">
-            <span className="gate-spinner" />
+          <output className="flex items-center gap-3.5 rounded-field bg-primary-edge/14 px-4 py-3.5 text-content-soft">
+            <span className="loading size-5.5 flex-none text-primary-edge" />
             <span>
-              <strong>Approve “Tucana” in hydrus</strong>
+              <strong className="font-semibold text-base-content">
+                Approve “Tucana” in hydrus
+              </strong>
               <br />
               This page moves on by itself.
             </span>
           </output>
           <button
             type="button"
-            className="gate-link"
+            className={GATE_LINK}
             onClick={() => setPendingKey(null)}
           >
             Ask again
@@ -157,11 +173,11 @@ const AskHydrus: React.FC<{ onAccept: AcceptKey }> = ({ onAccept }) => {
       ) : (
         <button
           type="button"
-          className="gate-submit"
+          className={GATE_SUBMIT}
           disabled={isAsking}
           onClick={ask}
         >
-          <KeyRoundIcon aria-hidden="true" />
+          <KeyRoundIcon className="w-4.5" aria-hidden="true" />
           Request access
         </button>
       )}
@@ -201,7 +217,7 @@ const PasteKey: React.FC<{ onAccept: AcceptKey }> = ({ onAccept }) => {
   };
 
   return (
-    <form className="setup-paste" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-4.5" onSubmit={handleSubmit}>
       <GateField
         label="Access key"
         icon={KeyRoundIcon}
@@ -217,7 +233,7 @@ const PasteKey: React.FC<{ onAccept: AcceptKey }> = ({ onAccept }) => {
         }}
         required
       />
-      <button type="submit" className="gate-submit" disabled={isChecking}>
+      <button type="submit" className={GATE_SUBMIT} disabled={isChecking}>
         {isChecking ? "Checking" : "Check the key"}
       </button>
     </form>

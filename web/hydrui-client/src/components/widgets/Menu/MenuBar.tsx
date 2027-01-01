@@ -8,7 +8,6 @@ import {
 } from "@/store/contextMenuStore";
 
 import MenuList from "./MenuList";
-import "./index.css";
 
 interface MenuBarItemProps {
   label: string;
@@ -75,7 +74,7 @@ const MenuBarItem: React.FC<MenuBarItemProps> = ({
   return (
     <div
       ref={menuRef}
-      className={`menu-bar-item ${isOpen ? "active" : ""}`}
+      className={`flex h-control cursor-pointer items-center rounded-field px-3 text-sm select-none ${isOpen ? "bg-base-300" : "hover:bg-hover"}`}
       onMouseEnter={onMouseEnter}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
@@ -83,7 +82,10 @@ const MenuBarItem: React.FC<MenuBarItemProps> = ({
     >
       {label}
       {isOpen && (
-        <div className="submenu visible" style={menuStyle}>
+        <div
+          className="fixed min-w-50 rounded-box border border-edge bg-base-100 opacity-100 shadow-popup"
+          style={menuStyle}
+        >
           <MenuList
             items={items}
             level={0}
@@ -115,7 +117,7 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
     const handleClickOutside = (event: MouseEvent) => {
       if (activeMenu !== null) {
         const target = event.target as HTMLElement;
-        if (!target.closest(".menu-bar")) {
+        if (!target.closest("[data-menu-bar]")) {
           setActiveMenu(null);
         }
       }
@@ -199,8 +201,11 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
   );
 
   return (
-    <div className="menu-bar">
-      <img className="menu-bar-logo" src={logoUrl} alt="" />
+    <div
+      data-menu-bar
+      className="flex h-[calc(var(--control-height)+12px)] shrink-0 items-center gap-0.5 px-[calc(var(--gutter)+6px)]"
+    >
+      <img className="mr-2 ml-0.5 size-5" src={logoUrl} alt="" />
       {menus.map((menu, index) => (
         <MenuBarItem
           data-menu-item={index}
@@ -212,7 +217,7 @@ const MenuBar: React.FC<MenuBarProps> = ({ menus, children }) => {
           onClick={() => handleMenuClick(index)}
         />
       ))}
-      {children && <div className="menu-bar-actions">{children}</div>}
+      {children && <div className="ml-auto flex gap-0.5">{children}</div>}
     </div>
   );
 };

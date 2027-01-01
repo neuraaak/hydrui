@@ -10,8 +10,6 @@ import React, {
 
 import { MenuItem, useContextMenuStore } from "@/store/contextMenuStore";
 
-import "./index.css";
-
 interface MenuListProps {
   items: MenuItem[];
   level: number;
@@ -297,16 +295,14 @@ const MenuList: React.FC<MenuListProps> = ({
   return (
     <div
       ref={menuRef}
-      className="menu-list"
+      className="p-1 outline-hidden focus:outline-hidden"
       role="menu"
       aria-orientation="vertical"
       tabIndex={0}
     >
       {items.map((item) => {
         if (item.divider) {
-          return (
-            <div key={item.id} className="menu-divider" role="separator" />
-          );
+          return <hr key={item.id} className="my-1 border-line" />;
         }
 
         const isOpen = isSubmenuOpen(item.id);
@@ -316,7 +312,7 @@ const MenuList: React.FC<MenuListProps> = ({
         return (
           <div
             key={item.id}
-            className={`menu-item ${isActive ? "active" : ""} ${item.disabled ? "disabled" : ""}`}
+            className={`relative flex min-h-[calc(var(--row-height)+4px)] items-center rounded-field px-2.5 text-sm outline-hidden focus:outline-hidden ${isActive ? "bg-primary text-primary-content" : "text-base-content"} ${item.disabled ? "cursor-not-allowed text-content-faint!" : "cursor-pointer"}`}
             role="menuitem"
             aria-haspopup={!!item.items}
             aria-expanded={item.items ? isOpen : undefined}
@@ -334,9 +330,9 @@ const MenuList: React.FC<MenuListProps> = ({
             onMouseEnter={() => handleMouseEnter(item)}
             onMouseLeave={() => handleMouseLeave()}
           >
-            {item.icon && <span className="menu-icon">{item.icon}</span>}
-            <span className="menu-label">{item.label}</span>
-            {item.items && <ChevronRightIcon className="menu-chevron" />}
+            {item.icon && <span className="mr-2 size-4.5">{item.icon}</span>}
+            <span className="grow">{item.label}</span>
+            {item.items && <ChevronRightIcon className="ml-2 size-4" />}
 
             {/* Submenu */}
             {item.items && isOpen && (
@@ -344,7 +340,7 @@ const MenuList: React.FC<MenuListProps> = ({
                 ref={(el) => {
                   submenuRefs.current[item.id] = el;
                 }}
-                className="submenu visible"
+                className="fixed min-w-50 rounded-box border border-edge bg-base-100 opacity-100 shadow-popup"
                 style={{
                   ...submenuPositions[item.id],
                   zIndex: 50 + level,

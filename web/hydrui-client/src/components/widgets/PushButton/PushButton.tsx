@@ -1,5 +1,3 @@
-import "./index.css";
-
 interface PushButtonProps {
   children: React.ReactNode;
   className?: string;
@@ -8,6 +6,13 @@ interface PushButtonProps {
   disabled?: boolean;
   variant?: "primary" | "secondary" | "danger" | "muted" | undefined;
 }
+
+const VARIANTS = {
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  danger: "btn-error",
+  muted: "btn-ghost text-content-soft hover:text-base-content",
+};
 
 const PushButton: React.FC<PushButtonProps> = ({
   children,
@@ -20,7 +25,7 @@ const PushButton: React.FC<PushButtonProps> = ({
   return (
     <button
       type={type}
-      className={`push-button ${className ?? ""} ${variant}`}
+      className={`btn ${VARIANTS[variant]} ${className ?? ""}`}
       onClick={onClick}
       disabled={disabled}
     >

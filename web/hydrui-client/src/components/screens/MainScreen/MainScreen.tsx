@@ -22,8 +22,6 @@ import { MenuBarMenu } from "@/store/contextMenuStore";
 import { useUIStateActions, useUIStateStore } from "@/store/uiStateStore";
 import { isDemoMode, isServerMode } from "@/utils/modes";
 
-import "./index.css";
-
 const SIDEBAR_MIN = 150;
 
 const MainScreen = () => {
@@ -184,11 +182,14 @@ const MainScreen = () => {
   ];
 
   return (
-    <div className="main-screen" ref={mainRef}>
+    <div
+      className="flex h-dvh flex-col bg-base-200 text-base-content"
+      ref={mainRef}
+    >
       <MenuBar menus={menus}>
         <button
           type="button"
-          className="menu-bar-action"
+          className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content [&_svg]:size-4.5"
           aria-label="Side panel"
           title={sidebarWidth.hidden ? "Show side panel" : "Hide side panel"}
           aria-pressed={!sidebarWidth.hidden}
@@ -198,7 +199,7 @@ const MainScreen = () => {
         </button>
         <button
           type="button"
-          className="menu-bar-action"
+          className="flex size-control items-center justify-center rounded-field text-content-soft hover:bg-hover hover:text-base-content [&_svg]:size-4.5"
           aria-label="Settings"
           title="Settings"
           onClick={() => setShowSettingsModal(true)}
@@ -206,21 +207,21 @@ const MainScreen = () => {
           <SettingsIcon />
         </button>
       </MenuBar>
-      <div className="main-screen-content">
+      <div className="flex flex-1 overflow-hidden px-gutter">
         {sidebarWidth.hidden ? undefined : (
           <div
-            className="main-screen-sidebar"
+            className="overflow-y-auto max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:z-40 max-sm:h-[60dvh] max-sm:w-full! max-sm:rounded-t-box max-sm:rounded-b-none max-sm:border-t max-sm:border-edge max-sm:bg-base-200 max-sm:p-gutter max-sm:shadow-popup"
             style={{ width: sidebarWidth.pixels || `${sidebarWidth.percent}%` }}
           >
             <Sidebar />
           </div>
         )}
-        <div className="main-screen-divider">
+        <div className="w-gutter shrink-0 cursor-ew-resize max-sm:hidden">
           <svg
             width="10"
             height="100%"
             viewBox="0 0 10 20"
-            className="main-screen-divider-handle"
+            className="w-full opacity-0 hover:opacity-100"
             onMouseDown={handleMouseDown}
             onDoubleClick={handleDoubleClick}
           >
@@ -229,12 +230,12 @@ const MainScreen = () => {
             <circle cx="5" cy="14" r="2" fill="currentColor" opacity="0.4" />
           </svg>
         </div>
-        <div className="main-screen-tab-view">
+        <div className="flex-1 overflow-hidden">
           <TabView />
         </div>
       </div>
 
-      <div className="main-screen-status-bar">
+      <div className="shrink-0 px-gutter">
         <StatusBar />
       </div>
 

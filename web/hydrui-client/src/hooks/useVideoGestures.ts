@@ -37,7 +37,7 @@ interface Gesture {
 }
 
 function isOnControls(target: Element, player: HTMLVideoElement, y: number) {
-  if (target.closest("button, input, .player-chrome-controls-content")) {
+  if (target.closest("button, input, [data-player-controls]")) {
     return true;
   }
   if (target !== player || !player.controls) return false;

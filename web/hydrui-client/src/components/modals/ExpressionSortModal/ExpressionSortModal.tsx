@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { InfoIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useCallback, useRef, useState } from "react";
@@ -14,8 +15,6 @@ import { FileValue } from "@/utils/script/file";
 import { Parser } from "@/utils/script/parse";
 import { StandardResolver } from "@/utils/script/resolver";
 import { NumberValue, StringValue } from "@/utils/script/value";
-
-import "./index.css";
 
 interface ExpressionSortModalProps {
   onClose: () => void;
@@ -104,87 +103,85 @@ const ExpressionSortModal: React.FC<ExpressionSortModalProps> = ({
   ]);
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="expr-sort-modal-container">
-        <div className="expr-sort-modal-wrapper">
-          <div className="expr-sort-modal-backdrop" onClick={onClose} />
+      <div className="modal-open modal z-55 overflow-y-auto">
+        <ModalBackdrop onClick={onClose} />
 
-          <div className="expr-sort-modal-content">
-            {/* Header */}
-            <div className="expr-sort-modal-header">
-              <h3 className="expr-sort-modal-title">Expression Sort</h3>
+        <div className="modal-box my-4 max-h-none w-[calc(100%-2rem)] max-w-md overflow-visible p-0">
+          {/* Header */}
+          <div className="border-b border-base-300 p-4">
+            <h3 className="text-lg font-semibold">Expression Sort</h3>
+          </div>
+
+          {/* Content */}
+          <div className="p-4">
+            <ExprInput
+              onEnter={execute}
+              getPlaceholders={getPlaceholders}
+              expressionHistory={sortExpressionHistory}
+              savedExpressions={savedSortExpressions}
+              clearExpressionHistory={clearSortExpressionHistory}
+              saveExpression={saveSortExpression}
+              deleteExpression={deleteSortExpression}
+              disabled={isLoading}
+              ref={inputRef}
+            />
+            <div className="mt-2 text-[0.85rem] [&_code]:rounded-field [&_code]:bg-base-200 [&_code]:p-1 [&_code]:text-xs [&_h3]:text-base [&_ul]:ml-4 [&_ul]:list-[square]">
+              <h3>Hint</h3>
+              <p>
+                Enter an expression that evaluates to a string or number to sort
+                by for each file.
+              </p>
+              <ul>
+                <li>
+                  Sort by numeric range descending:{" "}
+                  <code>-file.numericRating</code>
+                </li>
+                <li>
+                  Sort files with a <code>tagme</code> tag first:{" "}
+                  <code>file.tags.contains(&quot;tagme&quot;) ? 0 : 1</code>
+                </li>
+                <li>
+                  Sort by SHA-256 hash: <code>file.hash</code>
+                </li>
+              </ul>
             </div>
+          </div>
 
-            {/* Content */}
-            <div className="expr-sort-modal-body">
-              <ExprInput
-                onEnter={execute}
-                getPlaceholders={getPlaceholders}
-                expressionHistory={sortExpressionHistory}
-                savedExpressions={savedSortExpressions}
-                clearExpressionHistory={clearSortExpressionHistory}
-                saveExpression={saveSortExpression}
-                deleteExpression={deleteSortExpression}
-                disabled={isLoading}
-                ref={inputRef}
-              />
-              <div className="expr-sort-modal-help">
-                <h3>Hint</h3>
-                <p>
-                  Enter an expression that evaluates to a string or number to
-                  sort by for each file.
-                </p>
-                <ul>
-                  <li>
-                    Sort by numeric range descending:{" "}
-                    <code>-file.numericRating</code>
-                  </li>
-                  <li>
-                    Sort files with a <code>tagme</code> tag first:{" "}
-                    <code>file.tags.contains(&quot;tagme&quot;) ? 0 : 1</code>
-                  </li>
-                  <li>
-                    Sort by SHA-256 hash: <code>file.hash</code>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="expr-sort-modal-footer">
-              <a
-                className="push-button primary"
+          {/* Footer */}
+          <div className="flex justify-end gap-2 border-t border-base-300 p-4">
+            <a
+              className="btn btn-primary"
+              style={{
+                marginRight: "auto",
+              }}
+              href={EXPRESSIONS_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <div
                 style={{
-                  marginRight: "auto",
+                  display: "flex",
+                  gap: "8px",
                 }}
-                href={EXPRESSIONS_URL}
-                target="_blank"
-                rel="noreferrer"
               >
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                  }}
-                >
-                  <InfoIcon width="20" height="20"></InfoIcon>
-                  Help
-                </div>
-              </a>
-              <PushButton
-                onClick={onClose}
-                variant="secondary"
-                disabled={isLoading}
-              >
-                Cancel
-              </PushButton>
-              <PushButton
-                onClick={execute}
-                variant="primary"
-                disabled={isLoading}
-              >
-                Sort
-              </PushButton>
-            </div>
+                <InfoIcon width="20" height="20"></InfoIcon>
+                Help
+              </div>
+            </a>
+            <PushButton
+              onClick={onClose}
+              variant="secondary"
+              disabled={isLoading}
+            >
+              Cancel
+            </PushButton>
+            <PushButton
+              onClick={execute}
+              variant="primary"
+              disabled={isLoading}
+            >
+              Sort
+            </PushButton>
           </div>
         </div>
       </div>

@@ -5,6 +5,8 @@ import {
   usePreferencesStore,
 } from "@/store/preferencesStore";
 
+import { SettingsSection } from "./SettingsSection";
+
 interface Option<T extends string> {
   value: T;
   label: string;
@@ -30,12 +32,10 @@ function AppearanceSettings() {
 
   return (
     <>
-      <fieldset>
-        <legend>Theme</legend>
+      <SettingsSection title="Theme">
         <ThemePicker />
-      </fieldset>
-      <fieldset>
-        <legend>Layout</legend>
+      </SettingsSection>
+      <SettingsSection title="Layout">
         <SegmentedControl
           name="appearance-density"
           label="Density"
@@ -52,7 +52,7 @@ function AppearanceSettings() {
           value={corners}
           onChange={(value) => setAppearance({ corners: value })}
         />
-      </fieldset>
+      </SettingsSection>
     </>
   );
 }
@@ -73,22 +73,25 @@ function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
 }>) {
   return (
-    <div className="appearance-row">
+    <div className="flex items-center justify-between gap-x-4 gap-y-2 not-first-of-type:border-t not-first-of-type:border-line not-first-of-type:pt-3 max-sm:flex-wrap">
       <div>
         <div id={`${name}-label`}>{label}</div>
         <p>{description}</p>
       </div>
       <div
-        className="appearance-segments"
+        className="flex rounded-field border border-edge bg-base-200 p-0.75 max-sm:w-full"
         role="radiogroup"
         aria-labelledby={`${name}-label`}
       >
         {options.map((option) => (
-          <label key={option.value} className="appearance-segment">
+          <label
+            key={option.value}
+            className="flex h-[calc(var(--control-height)-2px)] cursor-pointer items-center rounded-[max(2px,calc(var(--radius-field)-3px))] px-3.5 text-content-soft has-checked:bg-primary has-checked:text-primary-content has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text max-sm:h-10 max-sm:flex-1 max-sm:justify-center"
+          >
             <input
               type="radio"
               name={name}
-              className="appearance-radio"
+              className="pointer-events-none absolute opacity-0"
               checked={value === option.value}
               onChange={() => onChange(option.value)}
             />

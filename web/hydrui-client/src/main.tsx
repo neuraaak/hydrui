@@ -7,7 +7,6 @@ import { registerSW } from "virtual:pwa-register";
 import { App } from "./App";
 import "./index.css";
 import { useToastStore } from "./store/toastStore";
-import "./theme.css";
 import { initializeAppearance } from "./utils/appearance";
 import { isServerMode } from "./utils/modes";
 

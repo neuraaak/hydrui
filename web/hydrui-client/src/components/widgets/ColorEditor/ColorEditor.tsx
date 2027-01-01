@@ -1,7 +1,5 @@
 import React, { useCallback, useState } from "react";
 
-import "./index.css";
-
 interface ColorEditorProps {
   color: string;
   setColor: (color: string) => void;
@@ -170,15 +168,15 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
   );
 
   return (
-    <div className="color-editor">
-      <div className="color-editor-row">
+    <div className="flex flex-col">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="hex">Hex</label>
         <div
-          className="color-editor-row-colorswatch"
+          className="m-1 block size-6 border border-edge"
           style={{ backgroundColor: color }}
         ></div>
         <input
-          className="color-editor-row-hex-input"
+          className="input mr-2 w-[100px]"
           name="hex"
           type="text"
           value={colorInput}
@@ -186,10 +184,10 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
           onBlur={() => setColor(colorInput)}
         ></input>
       </div>
-      <div className="color-editor-row">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="red">Red</label>
         <input
-          className="color-editor-row-component-input"
+          className="input mr-2 w-[50px] px-2"
           name="red"
           type="text"
           value={redInput}
@@ -204,10 +202,10 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
           onChange={(e) => setRgb(parseInt(e.target.value) || 0, g, b)}
         ></input>
       </div>
-      <div className="color-editor-row">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="green">Green</label>
         <input
-          className="color-editor-row-component-input"
+          className="input mr-2 w-[50px] px-2"
           name="green"
           type="text"
           value={greenInput}
@@ -222,10 +220,10 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
           onChange={(e) => setRgb(r, parseInt(e.target.value) || 0, b)}
         ></input>
       </div>
-      <div className="color-editor-row">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="blue">Blue</label>
         <input
-          className="color-editor-row-component-input"
+          className="input mr-2 w-[50px] px-2"
           name="blue"
           type="text"
           value={blueInput}
@@ -240,10 +238,10 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
           onChange={(e) => setRgb(r, g, parseInt(e.target.value) || 0)}
         ></input>
       </div>
-      <div className="color-editor-row">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="hue">Hue</label>
         <input
-          className="color-editor-row-component-input"
+          className="input mr-2 w-[50px] px-2"
           name="hue"
           type="text"
           value={hsvHueInput}
@@ -258,10 +256,10 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
           onChange={(e) => setHsv(parseInt(e.target.value) || 0, s, v)}
         ></input>
       </div>
-      <div className="color-editor-row">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="saturation">Saturation</label>
         <input
-          className="color-editor-row-component-input"
+          className="input mr-2 w-[50px] px-2"
           name="saturation"
           type="text"
           value={hsvSaturationInput}
@@ -276,10 +274,10 @@ const ColorEditor: React.FC<ColorEditorProps> = ({ color, setColor }) => {
           onChange={(e) => setHsv(h, parseInt(e.target.value) || 0, v)}
         ></input>
       </div>
-      <div className="color-editor-row">
+      <div className="m-1 flex [&_label]:mr-2 [&_label]:w-25 [&_label]:font-bold [&_label]:after:[content:':']">
         <label htmlFor="value">Value</label>
         <input
-          className="color-editor-row-component-input"
+          className="input mr-2 w-[50px] px-2"
           name="value"
           type="text"
           value={hsvValueInput}

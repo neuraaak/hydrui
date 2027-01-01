@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import {
   DatabaseIcon,
   DownloadIcon,
@@ -42,7 +43,7 @@ import * as resolveTagColor from "@/utils/tagColors";
 import AddTagModelModal from "../AddTagModelModal/AddTagModelModal";
 import SetViewerOverrideModal from "../SetViewerOverrideModal/SetViewerOverrideModal";
 import AppearanceSettings from "./AppearanceSettings";
-import "./index.css";
+import { SettingsRow, SettingsSection } from "./SettingsSection";
 
 interface SettingsModalProps {
   onClose: () => void;
@@ -76,162 +77,161 @@ function SettingsModal({ onClose }: SettingsModalProps) {
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="settings-modal-container">
-        <div className="settings-modal-wrapper">
-          {/* Backdrop */}
-          <div className="settings-modal-backdrop" onClick={onClose} />
+      <div className="modal-open modal z-50">
+        {/* Backdrop */}
+        <ModalBackdrop onClick={onClose} />
 
-          {/* Modal */}
-          <div className="settings-modal-content">
-            {/* Header */}
-            <div className="settings-modal-header">
-              <h2 className="settings-modal-title">Settings</h2>
+        {/* Modal */}
+        <div className="modal-box grid h-[min(680px,calc(100dvh-2rem))] w-[calc(100%-2rem)] max-w-[900px] grid-cols-[200px_1fr] grid-rows-[auto_1fr_auto] overflow-hidden border border-edge p-0 shadow-popup max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:grid-cols-[1fr_auto] max-sm:grid-rows-[auto_auto_1fr_auto] max-sm:rounded-none max-sm:border-none">
+          {/* Header */}
+          <div className="col-span-full grid grid-cols-subgrid items-center">
+            <h2 className="bg-base-200 px-5 pt-4 pb-3 text-lg font-semibold max-sm:bg-transparent">
+              Settings
+            </h2>
+            <button
+              onClick={onClose}
+              className="btn mr-4 btn-square justify-self-end btn-ghost text-content-muted btn-sm hover:text-base-content"
+              aria-label="Close"
+            >
+              <XIcon className="size-5" />
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="row-[2_/_-1] bg-base-200 max-sm:col-span-full max-sm:row-[2] max-sm:overflow-x-auto max-sm:bg-transparent">
+            <div className="flex flex-col gap-0.5 px-2.5 max-sm:flex-row max-sm:pb-4">
               <button
-                onClick={onClose}
-                className="settings-modal-close-button"
-                aria-label="Close"
+                onClick={() => setActiveTab("general")}
+                className={`h-[calc(var(--control-height)+4px)] rounded-field px-2.5 text-left text-sm whitespace-nowrap ${
+                  activeTab === "general"
+                    ? "bg-primary text-primary-content"
+                    : "text-content-soft hover:bg-hover"
+                }`}
               >
-                <XIcon className="settings-modal-close-icon" />
+                General
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("appearance")}
+                className={`h-[calc(var(--control-height)+4px)] rounded-field px-2.5 text-left text-sm whitespace-nowrap ${
+                  activeTab === "appearance"
+                    ? "bg-primary text-primary-content"
+                    : "text-content-soft hover:bg-hover"
+                }`}
+              >
+                Appearance
+              </button>
+              <button
+                onClick={() => setActiveTab("pageview")}
+                className={`h-[calc(var(--control-height)+4px)] rounded-field px-2.5 text-left text-sm whitespace-nowrap ${
+                  activeTab === "pageview"
+                    ? "bg-primary text-primary-content"
+                    : "text-content-soft hover:bg-hover"
+                }`}
+              >
+                Page View
+              </button>
+              <button
+                onClick={() => setActiveTab("fileview")}
+                className={`h-[calc(var(--control-height)+4px)] rounded-field px-2.5 text-left text-sm whitespace-nowrap ${
+                  activeTab === "fileview"
+                    ? "bg-primary text-primary-content"
+                    : "text-content-soft hover:bg-hover"
+                }`}
+              >
+                File View
+              </button>
+              <button
+                onClick={() => setActiveTab("models")}
+                className={`h-[calc(var(--control-height)+4px)] rounded-field px-2.5 text-left text-sm whitespace-nowrap ${
+                  activeTab === "models"
+                    ? "bg-primary text-primary-content"
+                    : "text-content-soft hover:bg-hover"
+                }`}
+              >
+                Models
               </button>
             </div>
+          </div>
 
-            {/* Tabs */}
-            <div className="settings-modal-tabs">
-              <div className="settings-modal-tabs-list">
-                <button
-                  onClick={() => setActiveTab("general")}
-                  className={`settings-modal-tab ${
-                    activeTab === "general"
-                      ? "settings-modal-tab-active"
-                      : "settings-modal-tab-inactive"
-                  }`}
+          {/* Content */}
+          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-6 pb-6 max-sm:col-span-full max-sm:px-4 max-sm:pb-4">
+            {activeTab === "general" && (
+              <>
+                <SettingsSection title="Connection">
+                  {isServerMode ? (
+                    <>
+                      <p>Connected to the Tucana Server.</p>
+                      <div>
+                        <PushButton onClick={logout} variant="danger">
+                          Log Out
+                        </PushButton>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p>Currently connnected to {baseUrl}.</p>
+                      <div>
+                        <PushButton onClick={logout} variant="danger">
+                          Log Out
+                        </PushButton>
+                      </div>
+                    </>
+                  )}
+                </SettingsSection>
+                <StartupSettings />
+                <PrivacySettings />
+                <TagColorsEditor editColor={setEditingColor} />
+              </>
+            )}
+            {activeTab === "appearance" && <AppearanceSettings />}
+            {activeTab === "pageview" && (
+              <>
+                <PageViewSettings />
+              </>
+            )}
+            {activeTab === "fileview" && (
+              <>
+                <FileViewSettings
+                  setEditingViewerOverrideFileType={
+                    setEditingViewerOverrideFileType
+                  }
+                  setEditingPreviewerOverrideFileType={
+                    setEditingPreviewerOverrideFileType
+                  }
+                />
+              </>
+            )}
+            {activeTab === "models" && (
+              <>
+                <ErrorBoundary
+                  fallbackRender={({ error }) => (
+                    <p>
+                      An error occurred in the model manager: {String(error)}
+                    </p>
+                  )}
                 >
-                  General
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("appearance")}
-                  className={`settings-modal-tab ${
-                    activeTab === "appearance"
-                      ? "settings-modal-tab-active"
-                      : "settings-modal-tab-inactive"
-                  }`}
-                >
-                  Appearance
-                </button>
-                <button
-                  onClick={() => setActiveTab("pageview")}
-                  className={`settings-modal-tab ${
-                    activeTab === "pageview"
-                      ? "settings-modal-tab-active"
-                      : "settings-modal-tab-inactive"
-                  }`}
-                >
-                  Page View
-                </button>
-                <button
-                  onClick={() => setActiveTab("fileview")}
-                  className={`settings-modal-tab ${
-                    activeTab === "fileview"
-                      ? "settings-modal-tab-active"
-                      : "settings-modal-tab-inactive"
-                  }`}
-                >
-                  File View
-                </button>
-                <button
-                  onClick={() => setActiveTab("models")}
-                  className={`settings-modal-tab ${
-                    activeTab === "models"
-                      ? "settings-modal-tab-active"
-                      : "settings-modal-tab-inactive"
-                  }`}
-                >
-                  Models
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="settings-modal-content-area">
-              {activeTab === "general" && (
-                <>
-                  <fieldset>
-                    <legend>Connection</legend>
-                    {isServerMode ? (
-                      <>
-                        <p>Connected to the Tucana Server.</p>
-                        <div>
-                          <PushButton onClick={logout} variant="danger">
-                            Log Out
-                          </PushButton>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <p>Currently connnected to {baseUrl}.</p>
-                        <div className="buttons">
-                          <PushButton onClick={logout} variant="danger">
-                            Log Out
-                          </PushButton>
-                        </div>
-                      </>
-                    )}
-                  </fieldset>
-                  <StartupSettings />
-                  <PrivacySettings />
-                  <TagColorsEditor editColor={setEditingColor} />
-                </>
-              )}
-              {activeTab === "appearance" && <AppearanceSettings />}
-              {activeTab === "pageview" && (
-                <>
-                  <PageViewSettings />
-                </>
-              )}
-              {activeTab === "fileview" && (
-                <>
-                  <FileViewSettings
-                    setEditingViewerOverrideFileType={
-                      setEditingViewerOverrideFileType
-                    }
-                    setEditingPreviewerOverrideFileType={
-                      setEditingPreviewerOverrideFileType
-                    }
+                  <ModelsManager
+                    setShowAddTagsModelModal={setShowAddTagsModelModal}
                   />
-                </>
-              )}
-              {activeTab === "models" && (
-                <>
-                  <ErrorBoundary
-                    fallbackRender={({ error }) => (
-                      <p>
-                        An error occurred in the model manager: {String(error)}
-                      </p>
-                    )}
-                  >
-                    <ModelsManager
-                      setShowAddTagsModelModal={setShowAddTagsModelModal}
-                    />
-                  </ErrorBoundary>
-                  <ErrorBoundary
-                    fallbackRender={({ error }) => (
-                      <p>
-                        An error occurred in the model provider settings:{" "}
-                        {String(error)}
-                      </p>
-                    )}
-                  >
-                    <LanguageModelProviderSettings />
-                  </ErrorBoundary>
-                </>
-              )}
-            </div>
-            <div className="settings-modal-buttons">
-              <PushButton onClick={onClose} variant="secondary">
-                Close
-              </PushButton>
-            </div>
+                </ErrorBoundary>
+                <ErrorBoundary
+                  fallbackRender={({ error }) => (
+                    <p>
+                      An error occurred in the model provider settings:{" "}
+                      {String(error)}
+                    </p>
+                  )}
+                >
+                  <LanguageModelProviderSettings />
+                </ErrorBoundary>
+              </>
+            )}
+          </div>
+          <div className="flex justify-end gap-3 border-t border-line px-6 py-3 max-sm:col-span-full">
+            <PushButton onClick={onClose} variant="secondary">
+              Close
+            </PushButton>
           </div>
         </div>
 
@@ -310,14 +310,12 @@ function StartupSettings() {
   };
 
   return (
-    <fieldset className="settings-form">
-      <legend>Startup</legend>
+    <SettingsSection title="Startup">
       <p>These options take effect the next time Tucana loads.</p>
-      <div className="settings-row">
-        <label htmlFor="startup-tab">Open tab</label>
+      <SettingsRow label="Open tab" htmlFor="startup-tab">
         <select
           id="startup-tab"
-          className="settings-select-input"
+          className="select w-full max-w-md"
           value={startupTabMode === "last" ? "" : startupPageKey}
           onChange={handleStartupTabChange}
         >
@@ -338,12 +336,11 @@ function StartupSettings() {
             ))}
           </optgroup>
         </select>
-      </div>
-      <div className="settings-row">
-        <label htmlFor="startup-search-query">Search query</label>
+      </SettingsRow>
+      <SettingsRow label="Search query" htmlFor="startup-search-query">
         <select
           id="startup-search-query"
-          className="settings-select-input"
+          className="select w-full max-w-md"
           value={startupSearchMode}
           onChange={(event) =>
             setStartupSearchMode(
@@ -354,17 +351,18 @@ function StartupSettings() {
           <option value="last">Last search query</option>
           <option value="specific">Specific search query</option>
         </select>
-      </div>
+      </SettingsRow>
       {startupSearchMode === "specific" && (
-        <div className="settings-startup-query-editor">
+        <div className="relative ml-47 max-w-112 max-sm:ml-0">
           <SearchBar
             key={queryEditorRevision}
             searchTags={startupSearchTags}
             addSearchTag={addStartupSearchTag}
             removeSearchTag={removeStartupSearchTag}
           />
-          <div className="settings-startup-query-actions">
+          <div className="mt-2 flex gap-2">
             <PushButton
+              className="px-3"
               variant="secondary"
               onClick={() => {
                 setStartupSearchTags(currentSearchTags);
@@ -374,6 +372,7 @@ function StartupSettings() {
               Use Current Query
             </PushButton>
             <PushButton
+              className="px-3"
               variant="muted"
               disabled={startupSearchTags.length === 0}
               onClick={() => {
@@ -390,6 +389,7 @@ function StartupSettings() {
         <label>
           <input
             type="checkbox"
+            className="toggle mr-1.5"
             checked={searchOnStartup}
             onChange={(event) =>
               setSearchOnStartup(event.currentTarget.checked)
@@ -398,7 +398,7 @@ function StartupSettings() {
           Run the search automatically when Tucana loads
         </label>
       </div>
-    </fieldset>
+    </SettingsSection>
   );
 }
 
@@ -409,8 +409,7 @@ function PrivacySettings() {
   } = usePreferencesStore();
 
   return (
-    <fieldset>
-      <legend>Privacy and Security</legend>
+    <SettingsSection title="Privacy and Security">
       <p>
         Some actions (e.g. the &ldquo;Open in Photopea&rdquo; action) may need
         to pass information containing your hydrus network token to external web
@@ -427,6 +426,7 @@ function PrivacySettings() {
         <label>
           <input
             type="checkbox"
+            className="toggle mr-1.5"
             checked={allowTokenPassing}
             onChange={(e) => setAllowTokenPassing(e.currentTarget.checked)}
           />{" "}
@@ -434,7 +434,7 @@ function PrivacySettings() {
           webapps.
         </label>
       </div>
-    </fieldset>
+    </SettingsSection>
   );
 }
 
@@ -470,12 +470,10 @@ function PageViewSettings() {
 
   return (
     <>
-      <fieldset className="settings-form">
-        <legend>Display</legend>
-        <div className="settings-row">
-          <label>Thumbnail Size</label>
+      <SettingsSection title="Display">
+        <SettingsRow label="Thumbnail Size">
           <input
-            className="settings-text-input"
+            className="input w-[70px]"
             name="thumbnail-size"
             type="text"
             value={thumbnailSizeInput}
@@ -486,17 +484,19 @@ function PageViewSettings() {
           ></input>
           <input
             type="range"
+            className="max-w-80 flex-1 accent-primary-edge"
             min={10}
             max={1000}
             step={10}
             value={thumbnailSize}
             onChange={(e) => setThumbnailSize(parseInt(e.target.value) || 0)}
           ></input>
-        </div>
+        </SettingsRow>
         <div>
           <label>
             <input
               type="checkbox"
+              className="toggle mr-1.5"
               checked={useVirtualViewport}
               onChange={(e) => setVirtualViewport(e.currentTarget.checked)}
             />{" "}
@@ -507,13 +507,14 @@ function PageViewSettings() {
             can lead to increased scroll jank.
           </p>
         </div>
-      </fieldset>
-      <fieldset className="settings-form">
-        <legend>Processing</legend>
-        <div className="settings-row">
-          <label htmlFor="eager-load-threshold">Eager Load Threshold</label>
+      </SettingsSection>
+      <SettingsSection title="Processing">
+        <SettingsRow
+          label="Eager Load Threshold"
+          htmlFor="eager-load-threshold"
+        >
           <input
-            className="settings-text-input"
+            className="input w-[70px]"
             id="eager-load-threshold"
             name="eager-load-threshold"
             type="text"
@@ -523,7 +524,7 @@ function PageViewSettings() {
             }
             onBlur={() => setEagerLoadThreshold(eagerLoadThresholdInput)}
           ></input>
-        </div>
+        </SettingsRow>
         <p>
           Tucana eagerly loads all metadata for pages with up to{" "}
           {eagerLoadThreshold} files. By default, it will only load metadata for
@@ -534,6 +535,7 @@ function PageViewSettings() {
         <label>
           <input
             type="checkbox"
+            className="toggle mr-1.5"
             checked={eagerLoadUpToThreshold}
             onChange={(e) => setEagerLoadUpToThreshold(e.currentTarget.checked)}
           />{" "}
@@ -542,12 +544,13 @@ function PageViewSettings() {
         <label>
           <input
             type="checkbox"
+            className="toggle mr-1.5"
             checked={rememberResumedPages}
             onChange={(e) => setRememberResumedPages(e.currentTarget.checked)}
           />{" "}
           Automatically remember larger pages when I resume loading
         </label>
-      </fieldset>
+      </SettingsSection>
       <EagerLoadPagesSettings />
     </>
   );
@@ -582,18 +585,19 @@ function EagerLoadPagesSettings(): React.JSX.Element {
   const canAdd = availablePages.some(({ key }) => key === selectedKey);
 
   return (
-    <fieldset className="settings-form">
-      <legend>Eager Load Pages</legend>
+    <SettingsSection title="Eager Load Pages">
       <p>
         Pages added here will load all metadata entirely regardless of
         threshold.
       </p>
       {savedKeys.length === 0 ? (
-        <div className="settings-list settings-eager-load-list">
-          <p className="settings-list-row">No pages saved.</p>
+        <div className="flex max-h-[200px] min-h-[100px] flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1">
+          <p className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300">
+            No pages saved.
+          </p>
         </div>
       ) : (
-        <ul className="settings-list settings-eager-load-list" role="list">
+        <ul className="flex max-h-[200px] min-h-[100px] flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1">
           {savedKeys.map((key) => {
             let label = pageNames.get(key) ?? key;
             if (
@@ -606,11 +610,14 @@ function EagerLoadPagesSettings(): React.JSX.Element {
             }
 
             return (
-              <li className="settings-list-row" key={key}>
-                <span className="settings-eager-load-page-name">{label}</span>
+              <li
+                className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300"
+                key={key}
+              >
+                <span className="wrap-anywhere">{label}</span>
                 <button
                   type="button"
-                  className="settings-list-remove-button"
+                  className="size-6 shrink-0 p-1 text-content-muted hover:text-red-400 focus-visible:text-red-400"
                   aria-label={`Remove ${label}`}
                   title={`Remove ${label}`}
                   onClick={() => removeEagerLoadPageKey(key)}
@@ -622,11 +629,14 @@ function EagerLoadPagesSettings(): React.JSX.Element {
           })}
         </ul>
       )}
-      <div className="settings-row settings-eager-load-picker">
-        <label htmlFor="eager-load-page">Page to add</label>
+      <SettingsRow
+        label="Page to add"
+        htmlFor="eager-load-page"
+        className="flex-wrap"
+      >
         <select
           id="eager-load-page"
-          className="settings-select-input"
+          className="select w-full max-w-md"
           value={canAdd ? selectedKey : ""}
           onChange={(e) => setSelectedKey(e.currentTarget.value)}
         >
@@ -647,8 +657,8 @@ function EagerLoadPagesSettings(): React.JSX.Element {
         >
           Add
         </PushButton>
-      </div>
-    </fieldset>
+      </SettingsRow>
+    </SettingsSection>
   );
 }
 
@@ -679,18 +689,20 @@ function FileTypesEditor() {
   } = usePreferencesStore();
 
   return (
-    <fieldset>
-      <legend>File Types to Automatically Preview</legend>
+    <SettingsSection title="File Types to Automatically Preview">
       <FileTypeInput onAdd={addAutopreviewFileType} />
-      <ul className="settings-modal-file-type-items">
+      <ul className="mb-2 flex max-h-50 min-h-25 flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1 focus:outline-2 focus:outline-offset-2 focus:outline-primary-text">
         {Array.from(autopreviewFileTypes)
           .sort()
           .map((fileType) => (
-            <li className="settings-modal-file-type-item" key={fileType}>
+            <li
+              className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300 [&>span]:grow"
+              key={fileType}
+            >
               {filetypeEnumToString.get(fileType)}
               <button
                 onClick={() => removeAutopreviewFileType(fileType)}
-                className="settings-modal-file-type-remove-button"
+                className="size-6 p-1 text-content-muted hover:text-red-400"
                 title="Disable auto-preview for mimetype"
               >
                 <MinusIcon className="h-4 w-4" />
@@ -703,7 +715,7 @@ function FileTypesEditor() {
           Reset to Default
         </PushButton>
       </div>
-    </fieldset>
+    </SettingsSection>
   );
 }
 
@@ -719,24 +731,27 @@ function FileTypeOverrideList({
   return (
     <>
       <FileTypeInput onAdd={edit} />
-      <ul className="settings-modal-file-type-items">
+      <ul className="mb-2 flex max-h-50 min-h-25 flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1 focus:outline-2 focus:outline-offset-2 focus:outline-primary-text">
         {Array.from(overrides.entries())
           .sort()
           .map(([fileType, viewer]) => (
-            <li className="settings-modal-file-type-item" key={fileType}>
+            <li
+              className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300 [&>span]:grow"
+              key={fileType}
+            >
               <span>
                 <b>{filetypeEnumToString.get(fileType)}:</b> Use {viewer}
               </span>
               <button
                 onClick={() => edit(fileType)}
-                className="settings-modal-file-type-edit-button"
+                className="size-6 p-1 text-content-muted hover:text-primary-text"
                 title="Edit override for mimetype"
               >
                 <PencilIcon />
               </button>
               <button
                 onClick={() => remove(fileType)}
-                className="settings-modal-file-type-remove-button"
+                className="size-6 p-1 text-content-muted hover:text-red-400"
                 title="Remove override for mimetype"
               >
                 <MinusIcon />
@@ -759,8 +774,7 @@ function ViewerOverride({
   } = usePreferencesStore();
 
   return (
-    <fieldset>
-      <legend>Override File Viewer for File Types</legend>
+    <SettingsSection title="Override File Viewer for File Types">
       <FileTypeOverrideList
         edit={edit}
         remove={deleteFileTypeViewerOverride}
@@ -771,7 +785,7 @@ function ViewerOverride({
           Clear
         </PushButton>
       </div>
-    </fieldset>
+    </SettingsSection>
   );
 }
 
@@ -789,8 +803,7 @@ function PreviewerOverride({
   } = usePreferencesStore();
 
   return (
-    <fieldset>
-      <legend>Override File Previewer for File Types</legend>
+    <SettingsSection title="Override File Previewer for File Types">
       <FileTypeOverrideList
         edit={edit}
         remove={deleteFileTypePreviewerOverride}
@@ -801,7 +814,7 @@ function PreviewerOverride({
           Clear
         </PushButton>
       </div>
-    </fieldset>
+    </SettingsSection>
   );
 }
 
@@ -831,33 +844,32 @@ const TagColorsEditor: React.FC<{
   );
 
   return (
-    <fieldset>
-      <div className="settings-modal-namespace-input-container">
+    <SettingsSection title="Tag Namespace Colors">
+      <div className="flex gap-2">
         <input
           ref={namespaceInputRef}
           type="text"
-          className="settings-modal-namespace-input"
+          className="input mb-2 flex-1"
           placeholder="Namespace to add..."
           onKeyDown={handleInputKeyDown}
         />
       </div>
-      <legend>Tag Namespace Colors</legend>
-      <ul className="settings-modal-namespace-colors">
-        <li className="settings-modal-namespace-colors-item">
+      <ul className="mb-2 flex max-h-50 flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1 focus:outline-2 focus:outline-offset-2 focus:outline-primary-text">
+        <li className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300">
           <ColorSwatch
             color={resolveTagColor.defaultNamespacedColor(tagColors)}
             onClick={() => editColor(true)}
           />
-          <div className="settings-modal-namespace-colors-namespace">
+          <div className="mr-auto px-2">
             <em>default (namespace)</em>
           </div>
         </li>
-        <li className="settings-modal-namespace-colors-item">
+        <li className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300">
           <ColorSwatch
             color={resolveTagColor.defaultUnnamespacedColor(tagColors)}
             onClick={() => editColor(false)}
           />
-          <div className="settings-modal-namespace-colors-namespace">
+          <div className="mr-auto px-2">
             <em>default (no namespace)</em>
           </div>
         </li>
@@ -865,19 +877,17 @@ const TagColorsEditor: React.FC<{
           .sort()
           .map((namespace) => (
             <li
-              className="settings-modal-namespace-colors-item"
+              className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300"
               key={namespace}
             >
               <ColorSwatch
                 color={resolveTagColor.namespaceColor(namespace, tagColors)}
                 onClick={() => editColor(namespace)}
               />
-              <div className="settings-modal-namespace-colors-namespace">
-                {namespace}
-              </div>
+              <div className="mr-auto px-2">{namespace}</div>
               <button
                 onClick={() => clearNamespaceColor(namespace)}
-                className="settings-modal-namespace-colors-remove-button"
+                className="size-6 p-1 text-content-muted hover:text-red-400"
                 title="Remove color from tag namespace"
               >
                 <MinusIcon className="h-4 w-4" />
@@ -890,7 +900,7 @@ const TagColorsEditor: React.FC<{
           Reset to Default
         </PushButton>
       </div>
-    </fieldset>
+    </SettingsSection>
   );
 };
 
@@ -903,7 +913,7 @@ function ColorSwatch({
 }) {
   return (
     <button
-      className="settings-modal-namespace-colors-colorswatch"
+      className="block size-4 border border-edge"
       style={{ backgroundColor: color }}
       tabIndex={0}
       onClick={onClick}
@@ -1021,8 +1031,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
 
   return (
     <>
-      <fieldset className="settings-form">
-        <legend>Tagging Models</legend>
+      <SettingsSection title="Tagging Models">
         <p>
           Tucana can suggest tags for images using tagging models that run
           locally in your web browser. Please note that model weights are
@@ -1048,7 +1057,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
           </p>
         ) : undefined}
         <div
-          className={`settings-model-dropzone ${dropActive ? "dropping" : ""}`}
+          className="relative"
           onDragOver={(e) => {
             if (isLoading) {
               return;
@@ -1075,16 +1084,19 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
             }
           }}
         >
-          <div className="settings-model-dropzone-overlay">
-            <div className="settings-model-dropzone-text">
+          {dropActive && (
+            <div className="absolute inset-0 flex items-center justify-center bg-edge opacity-75 select-none">
               Drop zipped models here to install.
             </div>
-          </div>
-          <div className="settings-list">
+          )}
+          <div className="flex h-[200px] flex-col gap-1 overflow-y-auto rounded-field border border-base-300 bg-base-200/60 p-1">
             {tagModelNames.map((name) => (
-              <div className="settings-list-row" key={name}>
-                <div className="settings-model-row-name">
-                  <DatabaseIcon width="24" height="24"></DatabaseIcon>
+              <div
+                className="flex items-center justify-between rounded-field px-2 py-1 hover:bg-base-300"
+                key={name}
+              >
+                <div className="flex gap-2">
+                  <DatabaseIcon className="size-6 shrink-0" />
                   {name}
                   {tagModels[name]?.url
                     ? tagModels[name].modelPath
@@ -1092,12 +1104,12 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
                       : " (not cached)"
                     : " (local)"}
                 </div>
-                <div className="settings-model-row-right">
+                <div className="flex items-center gap-2">
                   {tagModels[name]?.url ? (
                     tagModels[name].modelPath ? (
                       <button
                         onClick={() => clearFiles(name)}
-                        className="settings-model-row-clear-button"
+                        className="size-6 p-1 text-content-muted hover:text-red-400"
                         title="Clear all cached files"
                         disabled={isLoading}
                       >
@@ -1106,7 +1118,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
                     ) : (
                       <button
                         onClick={() => download(name)}
-                        className="settings-model-row-download-button"
+                        className="size-6 p-1 text-content-muted hover:text-green-400"
                         title="Download model into cache"
                         disabled={isLoading || isServerMode}
                       >
@@ -1117,7 +1129,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
 
                   <button
                     onClick={() => uninstall(name)}
-                    className="settings-list-remove-button"
+                    className="size-6 shrink-0 p-1 text-content-muted hover:text-red-400 focus-visible:text-red-400"
                     title="Remove model"
                     disabled={isLoading}
                   >
@@ -1128,7 +1140,7 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
             ))}
           </div>
         </div>
-        <div className="settings-model-actions">
+        <div className="flex justify-start gap-3 pt-2">
           {isServerMode ? undefined : (
             <PushButton
               onClick={() => setShowAddTagsModelModal(true)}
@@ -1165,19 +1177,19 @@ function ModelsManager({ setShowAddTagsModelModal }: ModelsManagerProps) {
             }}
           />
           <a
-            className="push-button primary"
+            className="btn btn-primary"
             style={{ marginLeft: "auto" }}
             href={MODEL_DOWNLOADS_URL}
             target="_blank"
             rel="noreferrer"
           >
-            <div style={{ display: "flex", gap: "8px" }}>
+            <div className="flex items-center gap-2 whitespace-nowrap">
               Model Downloads
-              <ExternalLinkIcon width="20" height="20"></ExternalLinkIcon>
+              <ExternalLinkIcon className="size-5" />
             </div>
           </a>
         </div>
-      </fieldset>
+      </SettingsSection>
     </>
   );
 }
@@ -1234,17 +1246,14 @@ function LanguageModelProviderSettings() {
     return (
       <>
         <GlobalTranscriptionSettings />
-        <fieldset className="settings-form">
-          <legend>Language Model Provider</legend>
+        <SettingsSection title="Language Model Provider">
           <p>
             In server mode, language model connection settings and credentials
             are managed by Tucana Server.
           </p>
           {provider ? (
-            <fieldset className="settings-llm-provider">
-              <legend>{provider.name}</legend>
-              <div className="settings-row">
-                <label>Model</label>
+            <SettingsSection nested title={provider.name}>
+              <SettingsRow label="Model" labelWidth="w-[100px]">
                 <span>{provider.model}</span>
                 <PushButton
                   onClick={() => fetchModels(provider)}
@@ -1252,8 +1261,8 @@ function LanguageModelProviderSettings() {
                 >
                   Test
                 </PushButton>
-              </div>
-              <details className="settings-llm-transcription">
+              </SettingsRow>
+              <details className="[&>summary]:cursor-pointer [&>summary]:px-0 [&>summary]:py-2.5 [&>summary]:text-sm [&>summary]:font-medium [&>summary]:text-content-soft [&>summary]:select-none open:[&>summary]:mb-2.5 open:[&>summary]:text-base-content">
                 <summary>Overrides</summary>
                 <ProviderTranscriptionOptions
                   provider={provider}
@@ -1266,13 +1275,13 @@ function LanguageModelProviderSettings() {
                   allowModelOverride={false}
                 />
               </details>
-            </fieldset>
+            </SettingsSection>
           ) : (
             <p>
               <em>No language model provider is configured on the server.</em>
             </p>
           )}
-        </fieldset>
+        </SettingsSection>
       </>
     );
   }
@@ -1280,8 +1289,7 @@ function LanguageModelProviderSettings() {
   return (
     <>
       <GlobalTranscriptionSettings />
-      <fieldset className="settings-form">
-        <legend>Language Model Providers</legend>
+      <SettingsSection title="Language Model Providers">
         <p>
           Some features, such as image transcription, can use models that are
           too large to run in your web browser. To use them, configure a model
@@ -1293,53 +1301,57 @@ function LanguageModelProviderSettings() {
             <em>No providers configured.</em>
           </p>
         ) : (
-          <div className="settings-llm-providers">
+          <div className="flex flex-col gap-3">
             {providers.map((p) => (
-              <fieldset key={p.id} className="settings-llm-provider">
-                <legend>
-                  <label>
+              <SettingsSection
+                key={p.id}
+                nested
+                title={
+                  <label className="flex cursor-pointer items-center gap-1.5">
                     <input
                       type="radio"
                       name="llm-selected"
+                      className="accent-primary-edge"
                       checked={selectedId === p.id}
                       onChange={() => selectProvider(p.id)}
-                    />{" "}
+                    />
                     {p.name || "Unnamed"}
                   </label>
-                </legend>
-                <div className="settings-row">
-                  <label>Name</label>
+                }
+              >
+                <SettingsRow label="Name" labelWidth="w-[100px]">
                   <input
                     type="text"
+                    className="input flex-1"
                     value={p.name}
                     onChange={(e) =>
                       updateProvider(p.id, { name: e.target.value })
                     }
                   />
-                </div>
-                <div className="settings-row">
-                  <label>Base URL</label>
+                </SettingsRow>
+                <SettingsRow label="Base URL" labelWidth="w-[100px]">
                   <input
                     type="text"
+                    className="input flex-1"
                     value={p.baseUrl}
                     onChange={(e) =>
                       updateProvider(p.id, { baseUrl: e.target.value })
                     }
                   />
-                </div>
-                <div className="settings-row">
-                  <label>API Key</label>
+                </SettingsRow>
+                <SettingsRow label="API Key" labelWidth="w-[100px]">
                   <input
                     type="password"
+                    className="input flex-1"
                     value={p.apiKey}
                     onChange={(e) =>
                       updateProvider(p.id, { apiKey: e.target.value })
                     }
                   />
-                </div>
-                <div className="settings-row">
-                  <label>Model</label>
+                </SettingsRow>
+                <SettingsRow label="Model" labelWidth="w-[100px]">
                   <ModelInput
+                    className="flex-1"
                     config={p}
                     value={p.model}
                     onChange={(model) => updateProvider(p.id, { model })}
@@ -1350,8 +1362,8 @@ function LanguageModelProviderSettings() {
                   >
                     Test
                   </PushButton>
-                </div>
-                <details className="settings-llm-transcription">
+                </SettingsRow>
+                <details className="[&>summary]:cursor-pointer [&>summary]:px-0 [&>summary]:py-2.5 [&>summary]:text-sm [&>summary]:font-medium [&>summary]:text-content-soft [&>summary]:select-none open:[&>summary]:mb-2.5 open:[&>summary]:text-base-content">
                   <summary>Overrides</summary>
                   <ProviderTranscriptionOptions
                     provider={p}
@@ -1363,7 +1375,7 @@ function LanguageModelProviderSettings() {
                     }
                   />
                 </details>
-                <div className="settings-llm-actions">
+                <div className="flex justify-start gap-3 pt-2">
                   <PushButton
                     onClick={() => removeProvider(p.id)}
                     variant="danger"
@@ -1371,14 +1383,14 @@ function LanguageModelProviderSettings() {
                     Remove
                   </PushButton>
                 </div>
-              </fieldset>
+              </SettingsSection>
             ))}
           </div>
         )}
-        <div className="settings-llm-actions">
+        <div className="flex justify-start gap-3 pt-2">
           <PushButton onClick={handleAdd}>Add Provider</PushButton>
         </div>
-      </fieldset>
+      </SettingsSection>
     </>
   );
 }
@@ -1397,15 +1409,15 @@ function GlobalTranscriptionSettings() {
   }, [translationLanguage]);
 
   return (
-    <fieldset className="settings-form settings-transcription-global">
-      <legend>Image Transcription</legend>
-      <div className="settings-row">
-        <label htmlFor="settings-transcription-language">
-          Translation language
-        </label>
-        <div className="settings-transcription-language-input">
+    <SettingsSection title="Image Transcription">
+      <SettingsRow
+        label="Translation language"
+        htmlFor="settings-transcription-language"
+      >
+        <div className="flex flex-col gap-1">
           <input
             id="settings-transcription-language"
+            className="input w-48 aria-invalid:border-red-500"
             type="text"
             value={languageInput}
             onChange={(event) => setLanguageInput(event.currentTarget.value)}
@@ -1422,18 +1434,18 @@ function GlobalTranscriptionSettings() {
             spellCheck={false}
           />
           {!canonicalLanguage && (
-            <small className="settings-transcription-language-error">
+            <small className="text-red-400">
               Enter a valid BCP-47 language tag.
             </small>
           )}
         </div>
-      </div>
+      </SettingsRow>
       <SystemPromptInput
         id="settings-transcription-system-prompt"
         value={systemPrompt}
         onChange={setTranscriptionSystemPrompt}
         rows={5}
       />
-    </fieldset>
+    </SettingsSection>
   );
 }

@@ -16,7 +16,6 @@ import {
 import { saveRating } from "@/utils/saveRating";
 
 import { getFileDomains, getFileTimeImported } from "./fileMetadata";
-import "./index.css";
 
 interface FilePreviewProps {
   // Shows this file instead of the active one.
@@ -92,25 +91,33 @@ const FilePreview: React.FC<FilePreviewProps> = ({
   };
 
   if (!activeFileId) {
-    return <div className="file-preview-empty-message">No file selected</div>;
+    return (
+      <div className="grow rounded-box bg-base-100 py-4 text-center text-sm text-content-muted">
+        No file selected
+      </div>
+    );
   }
 
   if (isLoadingFiles && !fileData) {
     return (
-      <div className="file-preview-loading">
-        <div className="file-preview-spinner"></div>
+      <div className="flex h-1/2 grow items-center justify-center rounded-box bg-base-100">
+        <div className="loading size-8 loading-spinner text-content-muted"></div>
       </div>
     );
   }
 
   if (!fileData) {
-    return <div className="file-preview-empty-message">File not found</div>;
+    return (
+      <div className="grow rounded-box bg-base-100 py-4 text-center text-sm text-content-muted">
+        File not found
+      </div>
+    );
   }
 
   return (
-    <div className="file-preview-container">
+    <div className="flex grow flex-col overflow-x-hidden overflow-y-auto rounded-box bg-base-100 p-panel">
       {!detailsOnly && (
-        <div className="file-preview-viewer">
+        <div className="relative flex min-h-25 grow items-center justify-center overflow-hidden rounded-thumbnail bg-base-200">
           <FileViewer
             fileId={activeFileId}
             fileData={fileData}
@@ -120,43 +127,43 @@ const FilePreview: React.FC<FilePreviewProps> = ({
 
           {/* Error overlay */}
           {hasError && (
-            <div className="file-preview-error-overlay">
-              <div className="file-preview-error-message">
-                Failed to load file
-              </div>
+            <div className="absolute inset-0 flex items-center justify-center bg-red-500/10">
+              <div className="text-red-400">Failed to load file</div>
             </div>
           )}
         </div>
       )}
 
-      <div className="file-preview-metadata">
-        <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Dimensions</span>
-          <span className="file-preview-metadata-value">
+      <div className={`flex-none text-xs ${detailsOnly ? "" : "mt-panel"}`}>
+        <div className="mb-1 flex justify-between gap-2 leading-4">
+          <span className="shrink-0 text-content-muted">Dimensions</span>
+          <span className="min-w-0 text-right wrap-anywhere text-base-content">
             {fileData.width} × {fileData.height}
           </span>
         </div>
-        <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Size</span>
-          <span className="file-preview-metadata-value">
+        <div className="mb-1 flex justify-between gap-2 leading-4">
+          <span className="shrink-0 text-content-muted">Size</span>
+          <span className="min-w-0 text-right wrap-anywhere text-base-content">
             {formatFileSize(fileData.size)}
           </span>
         </div>
-        <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Type</span>
-          <span className="file-preview-metadata-value">{fileData.mime}</span>
+        <div className="mb-1 flex justify-between gap-2 leading-4">
+          <span className="shrink-0 text-content-muted">Type</span>
+          <span className="min-w-0 text-right wrap-anywhere text-base-content">
+            {fileData.mime}
+          </span>
         </div>
         {fileData.duration && (
-          <div className="file-preview-metadata-row">
-            <span className="file-preview-metadata-label">Duration</span>
-            <span className="file-preview-metadata-value">
+          <div className="mb-1 flex justify-between gap-2 leading-4">
+            <span className="shrink-0 text-content-muted">Duration</span>
+            <span className="min-w-0 text-right wrap-anywhere text-base-content">
               {formatDuration(Math.ceil(fileData.duration / 1000))}
             </span>
           </div>
         )}
-        <div className="file-preview-metadata-row">
-          <span className="file-preview-metadata-label">Status</span>
-          <span className="file-preview-metadata-value">
+        <div className="mb-1 flex justify-between gap-2 leading-4">
+          <span className="shrink-0 text-content-muted">Status</span>
+          <span className="min-w-0 text-right wrap-anywhere text-base-content">
             {fileData.is_deleted
               ? "Deleted"
               : fileData.is_trashed
@@ -167,9 +174,9 @@ const FilePreview: React.FC<FilePreviewProps> = ({
           </span>
         </div>
         {domains.length > 0 && (
-          <div className="file-preview-metadata-row">
-            <span className="file-preview-metadata-label">Domains</span>
-            <span className="file-preview-metadata-value">
+          <div className="mb-1 flex justify-between gap-2 leading-4">
+            <span className="shrink-0 text-content-muted">Domains</span>
+            <span className="min-w-0 text-right wrap-anywhere text-base-content">
               {domains.map((domain, index) => {
                 const formattedTime =
                   domain.timeImported !== undefined
@@ -212,10 +219,13 @@ const FilePreview: React.FC<FilePreviewProps> = ({
             return null;
           }
           return (
-            <div className="file-preview-metadata-row" key={label}>
-              <span className="file-preview-metadata-label">{label}</span>
+            <div
+              className="mb-1 flex justify-between gap-2 leading-4"
+              key={label}
+            >
+              <span className="shrink-0 text-content-muted">{label}</span>
               <span
-                className="file-preview-metadata-value"
+                className="min-w-0 text-right wrap-anywhere text-base-content"
                 title={formatTimestampFull(timestamp) || undefined}
               >
                 {formatted}
@@ -227,14 +237,14 @@ const FilePreview: React.FC<FilePreviewProps> = ({
         {/* Ratings section */}
         {ratings.length > 0 && (
           <>
-            <div className="file-preview-ratings-divider"></div>
+            <div className="my-2 border-t border-line"></div>
             <div className="file-preview-ratings-list">
               {ratings.map((rating) => (
                 <div
-                  className="file-preview-rating-item"
+                  className="mb-1 flex items-center justify-between"
                   key={rating.serviceKey}
                 >
-                  <span className="file-preview-rating-label">
+                  <span className="text-xs text-content-muted">
                     {rating.serviceName}
                   </span>
 

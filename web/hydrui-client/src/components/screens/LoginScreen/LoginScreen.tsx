@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import GateScreen, {
   GateError,
   GateField,
+  GateHeading,
 } from "@/components/screens/GateScreen/GateScreen";
+import { GATE_STEP, GATE_SUBMIT } from "@/components/screens/GateScreen/styles";
 import { client, useApiActions, verifyAuthentication } from "@/store/apiStore";
 
 const LoginScreen: React.FC = () => {
@@ -45,10 +47,12 @@ const LoginScreen: React.FC = () => {
 
   return (
     <GateScreen>
-      <form className="gate-step" onSubmit={handleSubmit}>
+      <form className={GATE_STEP} onSubmit={handleSubmit}>
         <div>
-          <h1 className="gate-heading">Sign in to Tucana</h1>
-          <p className="gate-intro">Use the account set up on this server.</p>
+          <GateHeading>Sign in to Tucana</GateHeading>
+          <p className="pt-2 text-content-soft">
+            Use the account set up on this server.
+          </p>
         </div>
         <GateField
           label="Username"
@@ -70,7 +74,7 @@ const LoginScreen: React.FC = () => {
           required
         />
         {error && <GateError>{error}</GateError>}
-        <button type="submit" className="gate-submit" disabled={isLoading}>
+        <button type="submit" className={GATE_SUBMIT} disabled={isLoading}>
           {isLoading ? "Signing in" : "Sign in"}
         </button>
       </form>

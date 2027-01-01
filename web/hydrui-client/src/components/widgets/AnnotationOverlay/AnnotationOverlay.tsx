@@ -40,7 +40,6 @@ import {
 } from "@/store/transcriptionTranscriptStore";
 
 import { fitAnnotationFontSize } from "./fitText";
-import "./index.css";
 import {
   formatTranscriptionCompletion,
   formatTranscriptionProgress,
@@ -544,12 +543,12 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
 
   return (
     <>
-      <div className="annotation-toolbar">
+      <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-field bg-base-200/70 p-1">
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           title={visible ? "Hide annotations" : "Show annotations"}
-          className={`annotation-toolbar-button ${visible ? "active" : ""}`}
+          className={`size-7 rounded-field p-1 enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5 ${visible ? "text-primary-text" : "text-content-soft"}`}
           disabled={annotations.length === 0 && !editing}
         >
           <MessageSquareTextIcon />
@@ -560,7 +559,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
               type="button"
               onClick={addNote}
               title="Add note"
-              className="annotation-toolbar-button"
+              className="size-7 rounded-field p-1 text-content-soft enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5"
               disabled={!fileData.width || !fileData.height}
             >
               <PlusIcon />
@@ -570,16 +569,16 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
                 type="button"
                 onClick={cancelTranscribe}
                 title="Cancel transcription"
-                className="annotation-toolbar-button active"
+                className="size-7 rounded-field p-1 text-primary-text enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5"
               >
-                <SparklesIcon className="pulse" />
+                <SparklesIcon className="animate-pulse" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowTranscribeModal(true)}
                 title="Transcribe text in image"
-                className="annotation-toolbar-button"
+                className="size-7 rounded-field p-1 text-content-soft enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5"
               >
                 <SparklesIcon />
               </button>
@@ -589,7 +588,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
                 type="button"
                 onClick={openTranscript}
                 title="View latest transcription transcript"
-                className="annotation-toolbar-button"
+                className="size-7 rounded-field p-1 text-content-soft enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5"
               >
                 <FileTextIcon />
               </button>
@@ -598,7 +597,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
               type="button"
               onClick={handleSave}
               disabled={!dirty || saving || transcribing}
-              className="annotation-toolbar-text-button"
+              className="rounded-field border border-edge px-2 py-1 text-sm text-base-content enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? "Saving..." : "Save"}
             </button>
@@ -606,7 +605,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
               type="button"
               onClick={handleDone}
               disabled={saving}
-              className="annotation-toolbar-text-button"
+              className="rounded-field border border-edge px-2 py-1 text-sm text-base-content enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40"
             >
               Done
             </button>
@@ -618,7 +617,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
               setEditing(true);
               setVisible(true);
             }}
-            className="annotation-toolbar-text-button"
+            className="rounded-field border border-edge px-2 py-1 text-sm text-base-content enabled:hover:bg-base-300 enabled:hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40"
           >
             Edit
           </button>
@@ -626,7 +625,7 @@ const AnnotationOverlay: React.FC<AnnotationOverlayProps> = ({
       </div>
       {showOverlay && (
         <div
-          className={`annotation-overlay ${editing ? "editing" : ""}`}
+          className={`absolute top-0 left-0 z-10 origin-top-left ${editing ? "pointer-events-auto" : "pointer-events-none"}`}
           style={{
             width: `${displayWidth}px`,
             height: `${displayHeight}px`,
@@ -760,7 +759,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
 
   return (
     <div
-      className={`annotation-note ${note.$pending ? "pending" : ""}`}
+      className={`pointer-events-auto absolute flex flex-col overflow-hidden border bg-black/40 text-white backdrop-blur-[1px] text-shadow-2xs ${note.$pending ? "border-dashed border-primary-text/70" : "border-yellow-400/70"}`}
       style={{
         left: `${note.x * scaleX}px`,
         top: `${note.y * scaleY}px`,
@@ -770,7 +769,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
     >
       {editing && (
         <div
-          className="annotation-note-handle"
+          className="flex h-4 shrink-0 cursor-move touch-none items-center justify-end bg-yellow-400/60"
           onPointerDown={onPointerDown("move")}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -778,7 +777,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
         >
           <button
             type="button"
-            className="annotation-note-remove"
+            className="size-4 p-0.5 text-base-200 [&_svg]:size-full"
             title="Remove note"
             onClick={(e) => {
               e.stopPropagation();
@@ -794,7 +793,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
       {editing ? (
         <textarea
           ref={setTextRef}
-          className="annotation-note-text"
+          className="flex-1 resize-none overflow-auto border-none bg-black/40 px-1 py-0.5 text-sm leading-[1.2] wrap-break-word whitespace-pre-wrap [color:inherit] outline-hidden backdrop-blur-[3px] text-shadow-[0_0.5px_1px_rgba(0,0,0,0.5)]"
           value={note.body}
           onPointerDown={stopEventPropagation}
           onClick={stopEventPropagation}
@@ -809,7 +808,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
       ) : (
         <div
           ref={setTextRef}
-          className="annotation-note-text"
+          className="flex-1 resize-none overflow-auto border-none px-1 py-0.5 text-sm leading-[1.2] wrap-break-word whitespace-pre-wrap [color:inherit] outline-hidden"
           onPointerDown={stopEventPropagation}
           onClick={stopEventPropagation}
           onTouchStart={stopEventPropagation}
@@ -823,7 +822,7 @@ export const NoteBox: React.FC<NoteBoxProps> = ({
       )}
       {editing && (
         <div
-          className="annotation-note-resize"
+          className="absolute right-0 bottom-0 size-3 cursor-nwse-resize touch-none bg-yellow-400"
           onPointerDown={onPointerDown("resize")}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

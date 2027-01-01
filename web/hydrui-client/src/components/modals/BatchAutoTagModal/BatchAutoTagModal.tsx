@@ -1,3 +1,4 @@
+import ModalBackdrop from "@/components/widgets/ModalBackdrop/ModalBackdrop";
 import { XIcon } from "lucide-react";
 import { FocusTrap } from "focus-trap-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -16,8 +17,6 @@ import { useToastActions } from "@/store/toastStore";
 import { useUIStateStore } from "@/store/uiStateStore";
 import { type AutotagWorker } from "@/utils/autotag/worker";
 import { isServerMode } from "@/utils/modes";
-
-import "./index.css";
 
 interface BatchAutoTagModalProps {
   files: FileMetadata[];
@@ -193,122 +192,116 @@ const BatchAutoTagModal: React.FC<BatchAutoTagModalProps> = ({
 
   return (
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      <div className="batch-autotag-modal-container">
-        <div className="batch-autotag-modal-wrapper">
-          <div className="batch-autotag-modal-backdrop" onClick={onClose} />
+      <div className="modal-open modal z-50 overflow-y-auto">
+        <ModalBackdrop onClick={onClose} />
 
-          <div className="batch-autotag-modal-content">
-            {/* Header */}
-            <div className="batch-autotag-modal-header">
-              <h2 className="batch-autotag-modal-title">
-                Batch Autotag ({files.length} file
-                {files.length !== 1 ? "s" : ""})
-              </h2>
-              <button
-                onClick={onClose}
-                className="batch-autotag-modal-close-button"
-              >
-                <XIcon className="batch-autotag-modal-close-icon" />
-              </button>
-            </div>
+        <div className="modal-box my-4 flex max-h-none w-[calc(100%-2rem)] max-w-4xl flex-col overflow-visible p-0">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-base-300 p-4">
+            <h2 className="text-lg font-semibold text-base-content">
+              Batch Autotag ({files.length} file
+              {files.length !== 1 ? "s" : ""})
+            </h2>
+            <button
+              onClick={onClose}
+              className="btn btn-square btn-ghost text-content-muted btn-sm hover:text-base-content"
+            >
+              <XIcon className="size-5" />
+            </button>
+          </div>
 
-            {/* Content */}
-            <div className="batch-autotag-modal-content-area">
-              <div className="batch-autotag-modal-form">
-                <div className="batch-autotag-modal-form-row">
+          {/* Content */}
+          <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4">
+            <div className="batch-autotag-modal-form">
+              <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                <p>
+                  <b>Note:</b> Autotagging is experimental.
+                </p>
+              </div>
+              {isServerMode ? (
+                <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
                   <p>
-                    <b>Note:</b> Autotagging is experimental.
+                    <b>
+                      Tucana is in server mode and is not allowed to download
+                      models. Please install models in Tucana → Settings before
+                      using Autotag.
+                    </b>
                   </p>
                 </div>
-                {isServerMode ? (
-                  <div className="batch-autotag-modal-form-row">
-                    <p>
-                      <b>
-                        Tucana is in server mode and is not allowed to download
-                        models. Please install models in Tucana → Settings
-                        before using Autotag.
-                      </b>
-                    </p>
-                  </div>
-                ) : undefined}
-                <div className="batch-autotag-modal-form-row">
-                  <label>Tag Service</label>
-                  <div className="batch-autotag-modal-form-control">
-                    <select
-                      className="batch-autotag-modal-model-select"
-                      value={activeServiceKey ?? ""}
-                      onChange={(e) =>
-                        setActiveServiceKey(e.currentTarget.value)
-                      }
-                    >
-                      {tagServices.map((service) => (
-                        <option key={service.key} value={service.key}>
-                          {service.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              ) : undefined}
+              <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                <label>Tag Service</label>
+                <div className="flex flex-1 flex-col gap-2">
+                  <select
+                    className="select w-full"
+                    value={activeServiceKey ?? ""}
+                    onChange={(e) => setActiveServiceKey(e.currentTarget.value)}
+                  >
+                    {tagServices.map((service) => (
+                      <option key={service.key} value={service.key}>
+                        {service.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <div className="batch-autotag-modal-form-row">
-                  <label>Model</label>
-                  <div className="batch-autotag-modal-form-control">
-                    <select
-                      className="batch-autotag-modal-model-select"
-                      value={autotagModel}
-                      onChange={(e) => setAutotagModel(e.currentTarget.value)}
-                    >
-                      {tagModelNames.map((name) => (
-                        <option value={name} key={name}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                    <p>
-                      You can configure available tagging models in Settings.
-                    </p>
-                  </div>
+              </div>
+              <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                <label>Model</label>
+                <div className="flex flex-1 flex-col gap-2">
+                  <select
+                    className="select w-full"
+                    value={autotagModel}
+                    onChange={(e) => setAutotagModel(e.currentTarget.value)}
+                  >
+                    {tagModelNames.map((name) => (
+                      <option value={name} key={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <p>You can configure available tagging models in Settings.</p>
                 </div>
-                <div className="batch-autotag-modal-form-row">
-                  <label>Threshold</label>
-                  <div className="batch-autotag-modal-form-control">
-                    <input
-                      className="batch-autotag-modal-number-input"
-                      type="number"
-                      min="0"
-                      max="1"
-                      step="0.01"
-                      value={autotagThreshold}
-                      onChange={(e) =>
-                        setAutotagThreshold(Number(e.currentTarget.value))
-                      }
-                    />
-                    <input
-                      className="batch-autotag-modal-range-input"
-                      type="range"
-                      min="0"
-                      max="1"
-                      step="0.01"
-                      value={autotagThreshold}
-                      onChange={(e) =>
-                        setAutotagThreshold(Number(e.currentTarget.value))
-                      }
-                    />
-                  </div>
+              </div>
+              <div className="mb-4 flex items-center gap-4 [&_label]:min-w-30 [&_label]:text-content-soft">
+                <label>Threshold</label>
+                <div className="flex flex-1 flex-col gap-2">
+                  <input
+                    className="input w-full"
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={autotagThreshold}
+                    onChange={(e) =>
+                      setAutotagThreshold(Number(e.currentTarget.value))
+                    }
+                  />
+                  <input
+                    className="batch-autotag-modal-range-input"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={autotagThreshold}
+                    onChange={(e) =>
+                      setAutotagThreshold(Number(e.currentTarget.value))
+                    }
+                  />
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Footer */}
-            <div className="batch-autotag-modal-footer">
-              <div className="batch-autotag-modal-footer-content">
-                <div className="batch-autotag-modal-footer-buttons">
-                  <PushButton onClick={onClose} variant="secondary">
-                    Cancel
-                  </PushButton>
-                  <PushButton onClick={processAutotag} variant="primary">
-                    Process
-                  </PushButton>
-                </div>
+          {/* Footer */}
+          <div className="border-t border-base-300 p-4">
+            <div className="flex items-center justify-between">
+              <div className="ml-auto flex gap-2">
+                <PushButton onClick={onClose} variant="secondary">
+                  Cancel
+                </PushButton>
+                <PushButton onClick={processAutotag} variant="primary">
+                  Process
+                </PushButton>
               </div>
             </div>
           </div>

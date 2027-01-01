@@ -7,8 +7,6 @@ import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
 import { formatFileSize } from "@/utils/format";
 
-import "./index.css";
-
 const StatusBar: React.FC = () => {
   const { searchTags, searchStatus } = useSearchStore();
   const {
@@ -53,31 +51,28 @@ const StatusBar: React.FC = () => {
   const isSearching = pageType === "search" && searchStatus === "loading";
 
   return (
-    <div className="status-bar">
-      <div className="status-bar-info">
+    <div className="flex h-[calc(var(--control-height)+12px)] items-center justify-between gap-3 px-2 text-sm whitespace-nowrap text-content-soft max-sm:has-[#selection-actions:not(:empty)]:[&>:not(#selection-actions)]:hidden">
+      <div className="flex min-w-0 items-center">
         {metadataLoadController && !isSearching && (
           <button
             onClick={handlePauseToggle}
-            className="status-bar-pause-button"
+            className="mr-1 flex items-center justify-center rounded-field text-content-soft hover:text-base-content"
             title={isLoadingPaused ? "Resume loading" : "Pause loading"}
           >
             {isLoadingPaused ? (
-              <PlayIcon fill="currentColor" className="status-bar-pause-icon" />
+              <PlayIcon fill="currentColor" className="size-4" />
             ) : (
-              <PauseIcon
-                fill="currentColor"
-                className="status-bar-pause-icon"
-              />
+              <PauseIcon fill="currentColor" className="size-4" />
             )}
           </button>
         )}
-        <div className="status-bar-section">
+        <div className="mr-3 overflow-hidden text-ellipsis">
           {pageType === "search" ? (
             // Search mode status
             searchStatus === "loading" || isLoadingFiles ? (
-              <span className="status-bar-info">
+              <span className="flex min-w-0 items-center">
                 {(searchStatus === "loading" || isLoadingAwake) && (
-                  <div className="status-bar-loading-spinner"></div>
+                  <div className="loading mr-2 size-3.5 loading-spinner text-primary-edge"></div>
                 )}
                 {!isSearching &&
                 isLoadingFiles &&
@@ -88,40 +83,40 @@ const StatusBar: React.FC = () => {
                   : "Searching..."}
                 <button
                   onClick={cancelCurrentPageLoad}
-                  className="status-bar-cancel-button"
+                  className="ml-2 rounded-field text-red-400 hover:bg-red-500/20 hover:text-red-300"
                   title="Cancel loading"
                 >
-                  <XIcon className="status-bar-cancel-icon" />
+                  <XIcon className="size-4" />
                 </button>
               </span>
             ) : searchStatus === "initial" ? (
-              <span className="status-bar-text-muted">No search active</span>
+              <span className="text-content-muted">No search active</span>
             ) : loadedFiles.length > 0 ? (
               <span>
                 {loadedFiles.length} file{loadedFiles.length !== 1 ? "s" : ""}
                 {searchTags.length > 0 && (
-                  <span className="status-bar-text-muted status-bar-text-indent">
+                  <span className="ml-1 text-content-muted">
                     for {searchTags.join(", ")}
                   </span>
                 )}
               </span>
             ) : searchTags.length > 0 ? (
-              <span className="status-bar-text-muted">
+              <span className="text-content-muted">
                 No results for {searchTags.join(", ")}
               </span>
             ) : (
-              <span className="status-bar-text-muted">No search active</span>
+              <span className="text-content-muted">No search active</span>
             )
           ) : (
             // Page mode status
-            <span className="status-bar-info">
+            <span className="flex min-w-0 items-center">
               {pageName && (
-                <span className="status-bar-text-highlight">{pageName}:</span>
+                <span className="mr-1 text-primary-soft">{pageName}:</span>
               )}
               {isLoadingFiles ? (
-                <span className="status-bar-info">
+                <span className="flex min-w-0 items-center">
                   {isLoadingAwake && (
-                    <div className="status-bar-loading-spinner"></div>
+                    <div className="loading mr-2 size-3.5 loading-spinner text-primary-edge"></div>
                   )}
                   {loadedFileCount < totalFileCount
                     ? isLoadingPaused
@@ -130,14 +125,14 @@ const StatusBar: React.FC = () => {
                     : "Loading..."}
                   <button
                     onClick={cancelCurrentPageLoad}
-                    className="status-bar-cancel-button"
+                    className="ml-2 rounded-field text-red-400 hover:bg-red-500/20 hover:text-red-300"
                     title="Cancel loading"
                   >
-                    <XIcon className="status-bar-cancel-icon" />
+                    <XIcon className="size-4" />
                   </button>
                 </span>
               ) : error ? (
-                <span className="status-bar-text-error">{error}</span>
+                <span className="text-red-400">{error}</span>
               ) : loadedFiles.length > 0 ? (
                 `${loadedFiles.length} file${loadedFiles.length !== 1 ? "s" : ""}`
               ) : (
@@ -149,32 +144,31 @@ const StatusBar: React.FC = () => {
 
         {loadedFiles.length > 0 &&
           fileStats.images + fileStats.videos + fileStats.other > 0 && (
-            <div className="status-bar-file-stats">
+            <div className="text-xs text-content-muted max-[1100px]:hidden">
               {fileStats.images > 0 && (
-                <span className="status-bar-file-stat">
-                  {fileStats.images} images
-                </span>
+                <span className="mr-2">{fileStats.images} images</span>
               )}
               {fileStats.videos > 0 && (
-                <span className="status-bar-file-stat">
-                  {fileStats.videos} videos
-                </span>
+                <span className="mr-2">{fileStats.videos} videos</span>
               )}
               {fileStats.other > 0 && <span>{fileStats.other} other</span>}
             </div>
           )}
       </div>
 
-      <div id={SELECTION_ACTIONS_ID} className="selection-actions"></div>
+      <div
+        id={SELECTION_ACTIONS_ID}
+        className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto empty:hidden max-sm:flex-1 max-sm:justify-between"
+      ></div>
 
       {fileStats.totalSize > 0 && (
-        <div className="status-bar-total-size">
+        <div className="ml-auto text-xs text-content-muted max-[1100px]:hidden">
           {formatFileSize(fileStats.totalSize)}
         </div>
       )}
       <input
         type="range"
-        className="status-bar-thumbnail-size"
+        className="w-24 shrink-0 accent-primary-text max-[1100px]:ml-auto"
         aria-label="Thumbnail size"
         title="Thumbnail size"
         min={60}

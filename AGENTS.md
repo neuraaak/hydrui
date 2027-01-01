@@ -25,6 +25,7 @@ The Go checks need `internal/webdata/client.pack`: run `pnpm generate:pack` once
 ## Project conventions
 
 - Keep the diff with the original project small, so that its updates still merge. Do not reformat, rename or move original code without a reason.
+- Style the client with Tailwind utilities and daisyUI components, in the `className` of the element. Do not add a CSS file per component. Use the color, radius and size names of `web/hydrui-client/src/theme.css`, which follow the theme, density and corners settings, rather than fixed values.
 - The application is called Tucana. Keep the `hydrui` identifiers listed in `docs/architecture.md`: saved data, configuration and upstream merges depend on them.
 - Links to the repository and its documentation come from `web/hydrui-client/src/constants/links.ts`.
 - Keep the credit to the original project in `README.md` and in the About window, and leave the notice in `LICENSE` as it is.

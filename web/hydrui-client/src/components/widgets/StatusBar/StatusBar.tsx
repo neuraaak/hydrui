@@ -1,7 +1,6 @@
 import { PauseIcon, PlayIcon, XIcon } from "lucide-react";
 import React from "react";
 
-import { SELECTION_ACTIONS_ID } from "@/components/widgets/PageView/SelectionActions";
 import { usePageStore } from "@/store/pageStore";
 import { usePreferencesStore } from "@/store/preferencesStore";
 import { useSearchStore } from "@/store/searchStore";
@@ -51,7 +50,7 @@ const StatusBar: React.FC = () => {
   const isSearching = pageType === "search" && searchStatus === "loading";
 
   return (
-    <div className="flex h-[calc(var(--control-height)+12px)] items-center justify-between gap-3 px-2 text-sm whitespace-nowrap text-content-soft max-sm:has-[#selection-actions:not(:empty)]:[&>:not(#selection-actions)]:hidden">
+    <div className="flex h-[calc(var(--control-height)+12px)] items-center justify-between gap-3 px-2 text-sm whitespace-nowrap text-content-soft">
       <div className="flex min-w-0 items-center">
         {metadataLoadController && !isSearching && (
           <button
@@ -155,11 +154,6 @@ const StatusBar: React.FC = () => {
             </div>
           )}
       </div>
-
-      <div
-        id={SELECTION_ACTIONS_ID}
-        className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto empty:hidden max-sm:flex-1 max-sm:justify-between"
-      ></div>
 
       {fileStats.totalSize > 0 && (
         <div className="ml-auto text-xs text-content-muted max-[1100px]:hidden">

@@ -90,6 +90,9 @@ const TABLE_HEADER_HEIGHT = 36;
 const getFileRatio = (file: FileMetadata | undefined) =>
   file?.width && file.height ? file.width / file.height : undefined;
 
+// Height that the floating actions hide at the end of the page, in pixels.
+const SELECTION_ACTIONS_SPACE = 64;
+
 // Referentially stable empty array.
 const EMPTY_ARRAY: never[] = [];
 
@@ -1386,6 +1389,16 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
     setModalIndex(-1);
   };
 
+  const selectedSize = useMemo(
+    () =>
+      selectedFiles.reduce(
+        (size, id) =>
+          size + (loadedFiles[fileIdToIndex.get(id) ?? -1]?.size ?? 0),
+        0,
+      ),
+    [fileIdToIndex, loadedFiles, selectedFiles],
+  );
+
   useEffect(() => {
     if (modalIndex !== -1) return;
     const lastViewedFileId = pendingViewerSelectionRef.current;
@@ -1774,7 +1787,9 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
               {/* Gives the view the height of all the files */}
               <div
                 className="pointer-events-none absolute top-0 w-px"
-                style={{ height: `${layout.height}px` }}
+                style={{
+                  height: `${layout.height + (selectedFiles.length > 0 ? SELECTION_ACTIONS_SPACE : 0)}px`,
+                }}
               />
             </>
           )}
@@ -1796,7 +1811,7 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
         {selectionOverflow.below > 0 && (
           <button
             type="button"
-            className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
+            className="absolute bottom-18 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-primary-text bg-primary-tint px-2.5 py-1 text-sm leading-none text-primary-soft opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary-text"
             onClick={() => scrollToSelectionEdge("bottom")}
             title={`Show ${selectionOverflow.below} selected file${selectionOverflow.below === 1 ? "" : "s"} below`}
             aria-label={`Show selected files below (${selectionOverflow.below})`}
@@ -1805,24 +1820,25 @@ const PageViewImpl: React.FC<PageViewProps> = ({ pageKey }) => {
             <ChevronDownIcon className="size-3.5" />
           </button>
         )}
-      </div>
 
-      {primaryFileId !== undefined && (
-        <SelectionActions
-          count={selectedFiles.length}
-          archived={selectedFiles.every(
-            (id) =>
-              loadedFiles[fileIdToIndex.get(id) ?? -1]?.is_inbox === false,
-          )}
-          onOpen={() => handleFileDoubleClick(primaryFileId)}
-          onAction={runSelectionAction}
-          onMore={(event) => handleFileContextMenu(event, primaryFileId)}
-          onClear={() => {
-            clearSelectedFiles(pageKey);
-            setActiveFileId(pageKey, null);
-          }}
-        />
-      )}
+        {primaryFileId !== undefined && (
+          <SelectionActions
+            count={selectedFiles.length}
+            totalSize={selectedSize}
+            archived={selectedFiles.every(
+              (id) =>
+                loadedFiles[fileIdToIndex.get(id) ?? -1]?.is_inbox === false,
+            )}
+            onOpen={() => handleFileDoubleClick(primaryFileId)}
+            onAction={runSelectionAction}
+            onMore={(event) => handleFileContextMenu(event, primaryFileId)}
+            onClear={() => {
+              clearSelectedFiles(pageKey);
+              setActiveFileId(pageKey, null);
+            }}
+          />
+        )}
+      </div>
 
       {modalIndex !== -1 && fileIds[modalIndex] && (
         <FileViewerModal

@@ -204,4 +204,26 @@ describe("useShortcut", () => {
     hook2.unmount();
     expect(removeEventListenerMock).toHaveBeenCalledTimes(1);
   });
+
+  it("should block the shortcuts below an exclusive instance", () => {
+    window.addEventListener = originalAddEventListener;
+    window.removeEventListener = originalRemoveEventListener;
+
+    const callback = vi.fn();
+    const below = renderHook(() => useShortcut({ Delete: callback }));
+    const above = renderHook(() =>
+      useShortcut({ a: vi.fn() }, { exclusive: true }),
+    );
+    const press = () =>
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete" }));
+
+    press();
+    expect(callback).not.toHaveBeenCalled();
+
+    above.unmount();
+    press();
+    expect(callback).toHaveBeenCalledTimes(1);
+
+    below.unmount();
+  });
 });

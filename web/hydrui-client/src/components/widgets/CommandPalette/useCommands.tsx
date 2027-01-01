@@ -4,6 +4,7 @@ import {
   GalleryHorizontalEndIcon,
   InfoIcon,
   LayoutGridIcon,
+  ListChecksIcon,
   LogOutIcon,
   MoonIcon,
   PanelLeftIcon,
@@ -34,6 +35,7 @@ export interface CommandGroup {
 }
 
 interface AppActions {
+  openReview: () => void;
   toggleSidePanel: () => void;
   openSettings: () => void;
   openAbout: () => void;
@@ -57,6 +59,7 @@ function listPages(tabs: Tab[], parents: string[] = []): [string, Tab][] {
 }
 
 export function useCommands({
+  openReview,
   toggleSidePanel,
   openSettings,
   openAbout,
@@ -73,12 +76,20 @@ export function useCommands({
   return [
     {
       label: "Go to",
-      items: listPages(tabs).map(([name, { key, type }]) => ({
-        id: `page-${key}`,
-        label: name,
-        icon: PAGE_ICONS[type],
-        run: () => setPage(key, type),
-      })),
+      items: [
+        {
+          id: "review",
+          label: "Review the inbox",
+          icon: <ListChecksIcon />,
+          run: openReview,
+        },
+        ...listPages(tabs).map(([name, { key, type }]) => ({
+          id: `page-${key}`,
+          label: name,
+          icon: PAGE_ICONS[type],
+          run: () => setPage(key, type),
+        })),
+      ],
     },
     {
       label: "View",

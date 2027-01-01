@@ -34,6 +34,7 @@ import { SEEK_SECONDS, seekMedia } from "@/utils/seekMedia";
 import { getFileTitle } from "@/utils/tagGroups";
 
 import Filmstrip from "./Filmstrip";
+import { useOpenFromTile } from "./useOpenFromTile";
 import ViewerTags from "./ViewerTags";
 
 interface FileViewerModalProps {
@@ -298,6 +299,8 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     "Control+ArrowRight": () => seekMedia(previewRef.current, SEEK_SECONDS),
   });
 
+  useOpenFromTile(previewRef, fileId, fileData);
+
   useEffect(() => {
     const preview = previewRef.current;
     if (!preview) return;
@@ -334,7 +337,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
       <div
         data-file-viewer
-        className="fixed inset-0 z-50 flex flex-col bg-viewer"
+        className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-viewer motion-reduce:animate-none"
       >
         {/* Header */}
         <div className="grid min-h-[calc(var(--control-height)+12px)] grid-cols-[1fr_auto_1fr] items-center gap-2 px-[calc(var(--gutter)+6px)] max-[1000px]:grid-cols-[auto_1fr_auto]">

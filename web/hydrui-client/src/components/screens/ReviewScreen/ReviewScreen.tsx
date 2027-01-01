@@ -178,12 +178,12 @@ function ReviewScreen({ onClose }: Readonly<{ onClose: () => void }>) {
           className="relative mx-4 mt-4 mb-2.5 flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden select-none [-webkit-touch-callout:none]"
         >
           {fileId !== undefined && fileData ? (
-            <FileViewer
+            <div
               key={fileId}
-              fileId={fileId}
-              fileData={fileData}
-              {...gestures}
-            />
+              className="flex size-full animate-card-in items-center justify-center motion-reduce:animate-none"
+            >
+              <FileViewer fileId={fileId} fileData={fileData} {...gestures} />
+            </div>
           ) : (
             <div className="loading size-8 loading-spinner text-content-muted" />
           )}
@@ -245,7 +245,7 @@ function ReviewScreen({ onClose }: Readonly<{ onClose: () => void }>) {
     >
       <div
         data-file-viewer
-        className="fixed inset-0 z-40 flex flex-col bg-viewer text-base-content"
+        className="fixed inset-0 z-40 flex animate-fade-in flex-col bg-viewer text-base-content motion-reduce:animate-none"
       >
         <header className="shrink-0 px-3">
           <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center text-sm font-medium [&_svg]:size-4.5">

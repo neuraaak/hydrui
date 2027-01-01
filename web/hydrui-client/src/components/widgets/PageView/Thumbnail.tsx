@@ -61,7 +61,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = React.memo(
           <img
             src={thumbnailUrl}
             alt={`Thumbnail ${fileId}`}
-            className={`relative size-full ${fill ? "object-cover" : "object-contain"}`}
+            className={`relative size-full ${fill ? "object-cover motion-safe:transition-[scale] motion-safe:duration-350 motion-safe:group-hover:scale-104" : "object-contain"}`}
             loading="lazy"
             draggable="false"
             onLoad={(e) => handleLoad(e.currentTarget)}

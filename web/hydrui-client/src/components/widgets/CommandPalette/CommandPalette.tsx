@@ -180,10 +180,10 @@ function CommandPalette({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/50" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 animate-fade-in bg-black/50 motion-reduce:animate-none" />
         <Dialog.Popup
           aria-label="Command palette"
-          className="fixed top-[12dvh] left-1/2 z-50 flex max-h-[min(30rem,70dvh)] w-[min(37.5rem,calc(100%-1rem))] -translate-x-1/2 flex-col overflow-hidden rounded-box border border-edge bg-base-100 text-base-content shadow-popup outline-hidden max-sm:top-2"
+          className="fixed top-[12dvh] left-1/2 z-50 flex max-h-[min(30rem,70dvh)] w-[min(37.5rem,calc(100%-1rem))] -translate-x-1/2 animate-card-in flex-col overflow-hidden rounded-box border border-edge bg-base-100 text-base-content shadow-popup outline-hidden motion-reduce:animate-none max-sm:top-2"
         >
           <PaletteContent onOpenChange={onOpenChange} {...content} />
         </Dialog.Popup>

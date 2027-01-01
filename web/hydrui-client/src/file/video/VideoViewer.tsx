@@ -1,7 +1,10 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 
 import { FileMetadata } from "@/api/types";
+import { TOUCH_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { client } from "@/store/apiStore";
+
+import { TouchVideoPlayer } from "./TouchVideoPlayer";
 
 const OGVViewer = lazy(() => import("./OGVViewer"));
 
@@ -19,6 +22,7 @@ const VideoViewer: React.FC<VideoViewerProps> = ({
   loop = true,
 }) => {
   const fileUrl = client.getFileUrl(fileId);
+  const isTouch = useMediaQuery(TOUCH_QUERY);
   const [canPlay, setCanPlay] = useState(false);
   const [useOgv, setUseOgv] = useState(false);
 
@@ -46,14 +50,11 @@ const VideoViewer: React.FC<VideoViewerProps> = ({
   }, []);
 
   const handleError = useCallback(
-    (event: React.SyntheticEvent<HTMLVideoElement>) => {
+    (error: MediaError | null) => {
       if (!canPlay) {
         setUseOgv(true);
       }
-      if (
-        event.currentTarget.error?.code ===
-        MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
-      ) {
+      if (error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
         setUseOgv(true);
       }
     },
@@ -75,16 +76,29 @@ const VideoViewer: React.FC<VideoViewerProps> = ({
       </Suspense>
     );
   }
+  // Audio files keep the native controls, which stay visible.
+  if (isTouch && !fileData.mime?.startsWith("audio/")) {
+    return (
+      <TouchVideoPlayer
+        fileUrl={fileUrl}
+        autoPlay={autoPlay}
+        loop={loop}
+        onCanPlay={handleCanPlay}
+        onError={handleError}
+      />
+    );
+  }
   return (
     <video
       src={fileUrl}
       controls
+      playsInline
       className="size-auto max-h-full max-w-full object-contain"
       autoPlay={autoPlay}
       loop={loop}
       preload="auto"
       onCanPlay={handleCanPlay}
-      onError={handleError}
+      onError={(event) => handleError(event.currentTarget.error)}
       crossOrigin="anonymous"
     />
   );
